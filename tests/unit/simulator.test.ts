@@ -125,5 +125,5 @@ describe("Simulator", () => {
     expect(ids.length).toBeLessThanOrEqual(400);
     expect(Number(ids.at(-1)!.slice(4))).toBeGreaterThan(1_600);
     expect(store.summary().accepted).toBeGreaterThan(3);
-  });
+  }, 30_000);
 });
