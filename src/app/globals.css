@@ -1519,6 +1519,34 @@
     }
   }
 
+  /* ---------- Login ---------- */
+
+  .field {
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    margin-top: 0.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 1.125rem;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: box-shadow 160ms linear;
+  }
+  .field:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    margin: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1534,94 +1562,4 @@
     /* Not a very short one: that would animate every property of every element. */
     transition: none !important;
   }
-}
-
-/* First version. Goes away with its last page. */
-@theme inline {
-  --color-canvas: #f3f5f5;
-  --color-surface: #ffffff;
-  --color-muted: #55625f;
-  --color-control: #83908d;
-  --color-brand: #0d5c56;
-  --color-brand-strong: #08433f;
-  --color-brand-soft: #e0efed;
-  --color-danger: #b3261e;
-  --color-danger-strong: #8c1d17;
-  --color-danger-soft: #fdecea;
-
-  --color-pending: #7a4d00;
-  --color-pending-soft: #fdf0cf;
-  --color-accepted: #17539c;
-  --color-accepted-soft: #e3eefb;
-  --color-completed: #006c10;
-  --color-completed-soft: #e1f4e4;
-  --color-cancelled: #4b5563;
-  --color-cancelled-soft: #e9ebee;
-}
-
-/* Map markers are plain HTML strings handed to Leaflet, so they are styled here. */
-.leaflet-container {
-  font-family: var(--font-sans);
-  background: #e4e9e8;
-}
-
-.leaflet-marker-icon:focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
-  border-radius: 999px;
-}
-
-.map-pin {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 999px;
-  border: 2px solid #fff;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  box-shadow: 0 1px 4px rgb(20 32 31 / 0.45);
-}
-
-.map-pin[data-tone="available"] {
-  background: var(--color-completed);
-}
-.map-pin[data-tone="busy"] {
-  background: var(--color-accepted);
-}
-.map-pin[data-tone="offline"] {
-  background: var(--color-cancelled);
-}
-.map-pin[data-tone="pickup"] {
-  background: var(--color-brand);
-  border-radius: 6px;
-}
-.map-pin[data-tone="destination"] {
-  background: var(--color-ink);
-  border-radius: 6px;
-}
-.map-pin[data-stale="true"] {
-  background: #fff;
-  border: 2px dashed var(--color-pending);
-  color: var(--color-pending);
-}
-.map-pin[data-selected="true"] {
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 6px var(--color-ink);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .leaflet-marker-icon.moves {
-    transition: transform 1.8s linear;
-  }
-  .leaflet-zoom-anim .leaflet-marker-icon.moves {
-    transition: none;
-  }
-}
-
-/* Quieter street tiles, so the markers are the most prominent thing on the map. */
-.leaflet-tile-pane {
-  filter: saturate(0.35) brightness(1.08) contrast(0.9);
 }

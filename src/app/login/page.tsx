@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LoginForm } from "@/components/login-form";
+import type { CSSProperties } from "react";
+import { DotText } from "@/components/dots/dot-text";
+import { LoginForm } from "@/components/login/login-form";
+import { LoginWall } from "@/components/login/login-wall";
+import { Words } from "@/components/ui/words";
 import { safeReturnPath } from "@/lib/navigation";
 import { getCurrentUser } from "@/server/auth";
 
@@ -12,10 +16,36 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect(returnTo);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Operations dashboard</h1>
-      <p className="mt-1 text-muted">Sign in with your test account.</p>
-      <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
-    </main>
+    <div className="grid min-h-dvh gap-3 p-3 lg:grid-cols-[minmax(26rem,5fr)_7fr]">
+      <main className="flex flex-col px-3 py-6 max-lg:order-last sm:px-10 lg:px-12 lg:py-10">
+        <DotText text="EOMS" className="h-7 w-fit max-lg:hidden" />
+        <div className="my-auto w-full max-w-md py-6 max-lg:mx-auto">
+          <h1 className="display text-[clamp(2.75rem,5vw,4.5rem)]">
+            <Words text="Sign in" />
+          </h1>
+          <div className="rise" style={{ "--i": 3 } as CSSProperties}>
+            <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
+          </div>
+        </div>
+        <p className="text-sm text-soft">
+          Test accounts are in the README. Map data ©{" "}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            rel="noreferrer"
+            className="underline underline-offset-4"
+          >
+            OpenStreetMap contributors
+          </a>
+          , OpenMapTiles and OpenFreeMap.
+        </p>
+      </main>
+      <aside className="board relative flex min-h-56 flex-col justify-between overflow-hidden rounded-panel p-6 sm:p-9 lg:min-h-0">
+        <LoginWall />
+        <DotText text="EOMS" className="pointer-events-none relative h-6 w-fit lg:hidden" />
+        <p className="display corner-label pointer-events-none bottom-0 left-0 rounded-tr-panel text-[clamp(1.75rem,4.6vw,4.75rem)]">
+          London, live.
+        </p>
+      </aside>
+    </div>
   );
 }
