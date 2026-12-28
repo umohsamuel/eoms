@@ -13,9 +13,9 @@ export function LiveSkeleton() {
 
 export function ProviderRowsSkeleton() {
   return (
-    <Loading label="Loading providers…" className="p-2.5">
+    <Loading label="Loading providers…" className="p-3">
       {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} className="flex h-20 gap-3.5 px-3 pt-3">
+        <div key={index} className="flex h-20 gap-3 px-3 pt-3">
           <Skeleton index={index} className="size-8 shrink-0 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton index={index} className="h-4 w-32" />

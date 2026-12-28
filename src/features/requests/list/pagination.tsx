@@ -17,7 +17,7 @@ export function Pagination({ meta, pageSize, disabled, onPage, onPageSize }: Pro
   const page = meta?.page ?? 1;
   const totalPages = meta?.totalPages ?? 1;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line px-3 pt-4 pb-1 sm:px-4">
+    <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line p-3 pt-4">
       <p role="status" className="text-soft">
         {meta
           ? `${plural(meta.totalItems, "request")}, page ${page} of ${totalPages}`
@@ -29,16 +29,16 @@ export function Pagination({ meta, pageSize, disabled, onPage, onPageSize }: Pro
           aria-label="Rows per page"
           value={pageSize}
           onChange={(event) => onPageSize(Number(event.target.value))}
-          className="h-10 rounded-full bg-well px-3 font-medium text-ink"
+          className="h-control rounded-full bg-panel outlined px-3 font-medium text-ink"
         >
           {[...new Set([...PAGE_SIZES, pageSize])].map((size) => (
             <option key={size}>{size}</option>
           ))}
         </select>
       </label>
-      <nav aria-label="Pages" className="ml-auto flex items-center gap-1">
+      <nav aria-label="Pages" className="ml-auto flex items-center gap-2">
         <Button
-          variant="quiet"
+          variant="secondary"
           onClick={() => onPage(page - 1)}
           disabled={disabled || page <= 1}
           aria-label="Previous page"
@@ -69,7 +69,7 @@ export function Pagination({ meta, pageSize, disabled, onPage, onPageSize }: Pro
           </ol>
         )}
         <Button
-          variant="quiet"
+          variant="secondary"
           onClick={() => onPage(page + 1)}
           disabled={disabled || page >= totalPages}
           aria-label="Next page"

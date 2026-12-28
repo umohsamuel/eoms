@@ -13,7 +13,7 @@ import { formatCoordinates } from "@/lib/format";
 import type { Place } from "@/types/geo";
 import type { ServiceRequest } from "@/types/requests";
 
-const padding = (width: number) => ({ top: 92, right: 56, bottom: width < 560 ? 232 : 152, left: 56 });
+const padding = (width: number) => ({ top: 92, right: 56, bottom: width < 560 ? 240 : 160, left: 56 });
 
 export function RouteMap({ request }: { request: ServiceRequest }) {
   const courier = useCourierOf(request.id);
@@ -41,7 +41,7 @@ export function RouteMap({ request }: { request: ServiceRequest }) {
       )}
       <MapControls className="absolute top-4 right-4" />
       <MapCredit />
-      <dl className="pointer-events-none absolute inset-x-3 bottom-9 grid gap-2 sm:grid-cols-2">
+      <dl className="pointer-events-none absolute inset-x-4 bottom-12 grid gap-2 sm:grid-cols-2">
         <Address end="pickup" label="Pickup" place={pickup} />
         <Address end="destination" label="Destination" place={destination} />
       </dl>

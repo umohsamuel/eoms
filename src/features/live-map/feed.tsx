@@ -13,7 +13,7 @@ export function PauseButton() {
   const { pause, resume } = useConnectionControls();
   const Icon = paused ? Play : Pause;
   return (
-    <Button variant="quiet" onClick={paused ? resume : pause} className="map-bar min-h-[3.25rem] px-5">
+    <Button variant="quiet" onClick={paused ? resume : pause} className="map-bar min-h-[3.25rem] px-4">
       <Icon aria-hidden className="size-4" />
       {paused ? "Resume updates" : "Pause updates"}
     </Button>
@@ -25,7 +25,7 @@ export function FeedCounters() {
   return (
     <p
       data-testid="feed-counters"
-      className="mt-auto border-t border-line px-5 py-4 text-sm text-soft tabular-nums"
+      className="mt-auto border-t border-line px-4 py-4 text-sm text-soft tabular-nums"
     >
       {applied} updates applied since this page opened. Ignored {duplicate} duplicate and {outdated}{" "}
       out-of-date.

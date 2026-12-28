@@ -7,7 +7,7 @@ export function Crash({ onRetry, className }: { onRetry: () => void; className?:
   return (
     <div
       className={clsx(
-        "block-attention flex flex-col justify-between rounded-panel p-7 sm:p-12",
+        "block-attention flex flex-col justify-between rounded-panel p-inset",
         "[--unlit:color-mix(in_srgb,currentColor_11%,transparent)]",
         className,
       )}
@@ -16,7 +16,7 @@ export function Crash({ onRetry, className }: { onRetry: () => void; className?:
         <DotText text="500" className="w-full max-w-4xl" />
       </Brushable>
       <div className="mt-12">
-        <h1 className="display text-[clamp(2rem,5vw,4rem)]">This page stopped working</h1>
+        <h1 className="display text-page">This page stopped working</h1>
         <p className="mt-4 text-lg">
           Try again. If it keeps happening, reload the browser tab.
         </p>

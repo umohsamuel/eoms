@@ -15,7 +15,7 @@ type Props = {
 export function Panel({ title, note, aside, className, children }: Props) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={clsx("panel p-6 sm:p-7", className)}>
+    <section aria-labelledby={id} className={clsx("panel p-inset", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex-[1_1_12rem]">
           <h2 id={id} className="title">

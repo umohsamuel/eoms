@@ -24,7 +24,7 @@ export function RequestTrends({ lives, now }: { lives: Life[]; now: number }) {
   return (
     <>
       <StatusCards lives={lives} time={time} />
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid gap-gutter xl:grid-cols-2">
         <OpenRequests history={history} rewind={rewind} />
         <RequestMix lives={lives} time={time} now={now} />
       </div>

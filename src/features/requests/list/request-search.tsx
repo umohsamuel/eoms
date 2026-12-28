@@ -34,7 +34,7 @@ export function RequestSearch({ value, onChange }: Props) {
         maxLength={100}
         onChange={(event) => setText(event.target.value)}
         placeholder="ID, customer or provider"
-        className="h-11 w-full rounded-full bg-panel pr-4 pl-12 font-medium placeholder:font-normal placeholder:text-soft max-sm:text-base"
+        className="h-11 w-full rounded-full bg-panel outlined pr-4 pl-12 font-medium placeholder:font-normal placeholder:text-soft max-sm:text-base"
       />
     </label>
   );

@@ -34,8 +34,28 @@
 
   --focus: var(--ink);
 
+  /*
+   * Space comes in steps of 4, 8, 12, 16, 24, 32, 48 and 64 px. Two of them have a job:
+   * the gutter is between blocks, the inset is between the edge of a block and its content.
+   */
+  --gutter: 1rem;
+  --inset: 1rem;
+  --control: 2.75rem;
+  --top-bar: 4rem;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-flip: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --inset: 1.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --top-bar: 5rem;
+  }
 }
 
 :root[data-theme="light"] {
@@ -65,6 +85,17 @@
   --color-progress-block: var(--progress-block);
   --color-on-progress: var(--on-progress);
 
-  --radius-panel: 1.75rem;
-  --radius-inner: 1rem;
+  --spacing-gutter: var(--gutter);
+  --spacing-inset: var(--inset);
+  --spacing-control: var(--control);
+  --spacing-top-bar: var(--top-bar);
+
+  /* Blocks, things inside a block, marks in a chart. Controls are fully round. */
+  --radius-panel: 1.5rem;
+  --radius-inner: 0.75rem;
+  --radius-mark: 0.25rem;
+
+  /* Below these come `title` for blocks, the body text, `text-sm` and `text-xs`. */
+  --text-page: clamp(2.25rem, 5vw, 4.5rem);
+  --text-lead: clamp(1.5rem, 2.4vw, 2rem);
 }

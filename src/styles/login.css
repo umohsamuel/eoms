@@ -1,13 +1,7 @@
 @layer components {
   .corner-label {
     position: absolute;
-    padding: 1.25rem 1.5rem;
+    padding: var(--inset);
     background: var(--board);
-  }
-
-  @media (min-width: 40rem) {
-    .corner-label {
-      padding: 1.75rem 2.25rem 1.75rem 2rem;
-    }
   }
 }

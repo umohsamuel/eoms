@@ -22,7 +22,7 @@ export function StatusCounts({ shown }: { shown: boolean }) {
           <Link
             href={requestsRoute({ status })}
             title={REQUEST_STATUS_LABELS[status]}
-            className="flex h-9 items-center gap-2 rounded-full px-2.5 font-semibold transition-colors hover:bg-panel"
+            className="flex h-9 items-center gap-2 rounded-full px-2 font-semibold transition-colors hover:bg-panel"
           >
             <RequestGlyph status={status} />
             <span className="sr-only">{REQUEST_STATUS_LABELS[status]}: </span>

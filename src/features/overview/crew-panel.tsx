@@ -15,8 +15,8 @@ import { activityOf } from "@/lib/activity";
 import type { ProviderStatus } from "@/types/providers";
 
 const GROUPS: { status: ProviderStatus; label: string }[] = [
-  { status: "busy", label: "on a job" },
-  { status: "available", label: "free" },
+  { status: "busy", label: "busy" },
+  { status: "available", label: "available" },
   { status: "offline", label: "offline" },
 ];
 
@@ -26,7 +26,7 @@ export function CrewPanel() {
 
   return (
     <Panel
-      title="Where the crew is"
+      title="Where providers are"
       note={
         providers && (
           <ul className="flex flex-wrap gap-x-4">
@@ -50,7 +50,7 @@ export function CrewPanel() {
     >
       <QueryError query={query} subject="Providers" className="mt-4" />
       <StreetMap
-        className="mt-5 min-h-[20rem] flex-1 rounded-inner"
+        className="mt-4 min-h-80 flex-1 rounded-inner"
         label="Map of where every provider is"
         gestures="none"
         subject={SERVICE_AREA}

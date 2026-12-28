@@ -8,7 +8,7 @@ export function RequestLink({ id, className }: { id: string; className?: string 
     <Link
       href={requestRoute(id)}
       prefetch={false}
-      className={clsx("rounded-sm font-semibold tabular-nums underline-offset-4", className)}
+      className={clsx("link font-semibold tabular-nums", className)}
     >
       {id}
     </Link>

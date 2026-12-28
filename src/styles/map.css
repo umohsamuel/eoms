@@ -18,22 +18,22 @@
     box-shadow: var(--map-shadow);
   }
   .map-card {
-    padding: 0.75rem 1.125rem;
-    border-radius: 1.125rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-inner);
     background: var(--panel);
     box-shadow: var(--map-shadow);
     pointer-events: auto;
   }
   .map-credit {
     position: absolute;
-    bottom: 0.625rem;
-    left: 0.75rem;
+    bottom: 0.75rem;
+    left: 1rem;
     display: flex;
     gap: 0.3em;
-    padding: 0.125rem 0.625rem;
+    padding: 0.125rem 0.5rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--panel) 88%, transparent);
-    font-size: clamp(0.5625rem, 2.9cqw, 0.6875rem);
+    font-size: clamp(0.5625rem, 2.9cqw, 0.75rem);
     white-space: nowrap;
     color: var(--ink-soft);
   }
@@ -65,9 +65,9 @@
     border-radius: 999px;
     background: var(--pin);
     color: var(--pin-ink);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     transition:
       transform 260ms var(--ease-out),
       background-color 200ms linear;
@@ -112,11 +112,11 @@
     position: absolute;
     top: 50%;
     left: calc(100% + 0.75rem);
-    padding: 0.1875rem 0.625rem;
+    padding: 0.125rem 0.75rem;
     border-radius: 999px;
     background: var(--panel);
     box-shadow: var(--map-shadow);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     white-space: nowrap;
     opacity: 0;

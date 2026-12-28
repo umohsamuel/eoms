@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect(returnTo);
 
   return (
-    <div className="grid min-h-dvh gap-3 p-3 lg:grid-cols-[minmax(26rem,5fr)_7fr]">
+    <div className="grid min-h-dvh gap-gutter p-4 lg:grid-cols-[minmax(26rem,5fr)_7fr]">
       <JsonLd
         data={{
           "@type": "WebApplication",
@@ -35,14 +35,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           operatingSystem: "Any",
         }}
       />
-      <main className="flex flex-col px-3 py-6 max-lg:order-last sm:px-10 lg:px-12 lg:py-10">
+      <main className="flex flex-col px-inset py-6 max-lg:order-last lg:px-12 lg:py-8">
         <Wordmark className="h-7 w-fit max-lg:hidden" />
         <div className="my-auto w-full max-w-md py-6 max-lg:mx-auto">
-          <h1 className="display text-[clamp(2.75rem,5vw,4.5rem)]">
+          <h1 className="display text-page">
             <Words text="Sign in" />
           </h1>
           <div className="rise" style={{ "--i": 3 } as CSSProperties}>
-            <p className="mt-3 text-pretty text-soft sm:mt-4 sm:text-lg">{SITE.description}</p>
+            <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
             <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
           </div>
         </div>
@@ -51,17 +51,17 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <a
             href="https://www.openstreetmap.org/copyright"
             rel="noreferrer"
-            className="underline underline-offset-4"
+            className="link"
           >
             OpenStreetMap contributors
           </a>
           , OpenMapTiles and OpenFreeMap.
         </p>
       </main>
-      <aside className="board relative flex min-h-56 flex-col justify-between overflow-hidden rounded-panel p-6 sm:p-9 lg:min-h-0">
+      <aside className="board relative flex min-h-56 flex-col justify-between overflow-hidden rounded-panel p-inset lg:min-h-0">
         <LoginWall />
         <Wordmark className="pointer-events-none relative h-6 w-fit lg:hidden" />
-        <p className="display corner-label pointer-events-none bottom-0 left-0 rounded-tr-panel text-[clamp(1.75rem,4.6vw,4.75rem)]">
+        <p className="display corner-label pointer-events-none bottom-0 left-0 rounded-tr-panel text-page">
           London, live.
         </p>
       </aside>

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { RequestGlyph } from "@/components/domain/status";
@@ -13,14 +13,14 @@ import { closedInLastHour, usualWait, waitingLongest } from "./insights";
 export function StatusCards({ lives, time }: { lives: Life[]; time: number }) {
   const counts = countsAt(lives, time);
   return (
-    <ul aria-label="Requests by status" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+    <ul aria-label="Requests by status" className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
       {REQUEST_STATUSES.map((status, index) => (
         <li key={status} className="rise" style={{ "--i": index } as CSSProperties}>
           <Link href={requestsRoute({ status })} className="status-block stat-card group" data-status={status}>
-            <span className="flex items-center gap-2.5 font-semibold">
+            <span className="flex items-center gap-2 font-semibold">
               <RequestGlyph status={status} />
               {REQUEST_STATUS_LABELS[status]}
-              <ArrowUpRight aria-hidden className="stat-arrow" />
+              <ArrowRight aria-hidden className="stat-arrow" />
             </span>
             <span className="stat-value display">
               <span key={counts[status]} data-testid={`count-${status}`}>
@@ -42,7 +42,7 @@ function describe(status: RequestStatus, lives: Life[], time: number): string {
   }
   if (status === "accepted") {
     const minutes = usualWait(lives, time);
-    return minutes === null ? "None so far" : `Usually accepted in ${Math.round(minutes)} min`;
+    return minutes === null ? "None so far" : `Usual wait ${Math.round(minutes)} min`;
   }
   return `${closedInLastHour(lives, status, time) || "None"} in the last hour`;
 }

@@ -16,14 +16,14 @@ export function WaitingList({ lives, now }: { lives: Life[]; now: number }) {
       title="Waiting longest"
       note={
         waiting.length > 0
-          ? "People without a courier, and for how long."
+          ? "People without a provider, and for how long."
           : "Nobody is waiting. New requests appear here as they come in."
       }
       aside={
         waiting.length > SHOWN && (
           <Link
             href={requestsRoute({ status: "pending", sort: "createdAt", order: "asc" })}
-            className="font-semibold underline underline-offset-4"
+            className="link font-semibold"
           >
             See all {waiting.length}
           </Link>

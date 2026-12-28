@@ -15,7 +15,7 @@ export function ErrorState({ title, message, onRetry, retrying, className }: Err
     <div
       role="alert"
       className={clsx(
-        "flex flex-wrap items-center gap-x-6 gap-y-4 rounded-inner bg-well p-5 text-ink",
+        "flex flex-wrap items-center gap-x-6 gap-y-4 rounded-inner bg-well p-4 text-ink",
         className,
       )}
     >

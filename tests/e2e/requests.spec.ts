@@ -88,7 +88,7 @@ test("the overview goes back in time, by hand or as a replay, and returns to now
 
   const time = page.getByRole("slider", { name: "Time shown" });
   await time.press("Home");
-  await expect(time).toHaveAttribute("aria-valuetext", /^\d\d:\d\d, \d+ waiting, \d+ on the way$/);
+  await expect(time).toHaveAttribute("aria-valuetext", /^\d\d:\d\d, \d+ pending, \d+ accepted$/);
   await expect(page.getByText(/^Counts and charts at \d\d:\d\d$/)).toBeVisible();
   await expect(pending).not.toHaveText("12");
   await expect(page.getByTestId("count-completed")).not.toHaveText("12");

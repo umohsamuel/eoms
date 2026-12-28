@@ -21,7 +21,7 @@ export const columns = column.columns([
     header: "Request",
     cell: ({ row: { original } }) => (
       <Lines below={original.service}>
-        <RequestLink id={original.id} className="hover:underline" />
+        <RequestLink id={original.id} />
       </Lines>
     ),
   }),

@@ -33,9 +33,9 @@ export function SignOut({ compact = false }: { compact?: boolean }) {
           onClick={signOut}
           disabled={busy}
           title="Sign out"
-          className="flex h-12 w-full items-center gap-4 rounded-full px-[1.125rem] font-medium text-soft transition-colors hover:text-ink disabled:opacity-50"
+          className="flex h-control w-full items-center gap-4 rounded-full px-4 font-medium text-soft transition-colors hover:text-ink disabled:opacity-50"
         >
-          <LogOut aria-hidden className="size-5 shrink-0" />
+          <LogOut aria-hidden className="h-5 w-5.5 shrink-0" />
           <span className="rail-label">{busy ? "Signing out…" : "Sign out"}</span>
         </button>
       )}

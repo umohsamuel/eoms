@@ -65,7 +65,7 @@ function ProviderGlyph({
 
 function Status({ glyph, children }: { glyph: ReactNode; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2.5 font-medium whitespace-nowrap">
+    <span className="flex items-center gap-2 font-medium whitespace-nowrap">
       {glyph}
       {children}
     </span>

@@ -31,7 +31,7 @@ export function AppShell({ user: initialUser, children }: { user: User; children
     <div className="shell">
       <a
         href="#content"
-        className="sr-only z-50 rounded-full bg-ink px-6 py-3 font-semibold text-ground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-ink px-6 py-3 font-semibold text-ground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
       >
         Skip to content
       </a>
@@ -48,7 +48,7 @@ export function AppShell({ user: initialUser, children }: { user: User; children
           {children}
         </main>
       </div>
-      <div className="board fixed inset-x-3 bottom-3 z-40 rounded-full p-1.5 md:hidden">
+      <div className="board fixed inset-x-4 bottom-4 z-40 rounded-full p-1 md:hidden">
         <Navigation layout="bottom" />
       </div>
       {menu.used && <CommandMenu open={menu.open} onOpenChange={menu.setOpen} />}

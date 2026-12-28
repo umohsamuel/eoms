@@ -34,17 +34,17 @@ export function Overview() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <div className="pt-2 pb-4 sm:pt-4 sm:pb-6">
+    <div className="space-y-gutter">
+      <div className="pt-2 pb-2">
         <Headline lives={lives} now={now} />
       </div>
       <QueryError query={query} subject="The overview" />
       <RequestTrends lives={lives} now={now} />
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-gutter xl:grid-cols-2">
         <WaitingList lives={lives} now={now} />
         <CrewPanel />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-gutter xl:grid-cols-2">
         <AcceptTimes lives={lives} />
         <ActivityFeed lives={lives} />
       </div>

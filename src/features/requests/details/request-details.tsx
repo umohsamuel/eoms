@@ -25,7 +25,7 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
     return (
       <>
         <BackLink />
-        <h1 className="display mt-6 mb-8 text-5xl">{id}</h1>
+        <h1 className="display mt-4 mb-6 text-page">{id}</h1>
         {missing ? (
           <ErrorState title="Request not found" message={error.message} />
         ) : (
@@ -36,13 +36,13 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
   }
 
   return (
-    <div className="space-y-4 pt-1 sm:space-y-5">
+    <div className="space-y-gutter">
       <QueryError query={query} subject="This request" />
       <StatusHero status={request?.status}>
         <BackLink />
         <RequestTitle>{id}</RequestTitle>
         {request ? (
-          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
             <div>
               <p role="status" className="text-lg">
                 <RequestStatusBadge key={request.status} status={request.status} />
@@ -64,7 +64,7 @@ function BackLink() {
   return (
     <Link
       href={ROUTES.requests}
-      className="group inline-flex min-h-11 items-center gap-2.5 rounded-full font-semibold"
+      className="group inline-flex min-h-11 items-center gap-2 rounded-full font-semibold"
     >
       <ArrowLeft
         aria-hidden

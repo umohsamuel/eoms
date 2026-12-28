@@ -40,7 +40,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
   }
 
   return (
-    <form method="post" onSubmit={handleSubmit} className="mt-10 space-y-6">
+    <form method="post" onSubmit={handleSubmit} className="mt-8 space-y-6">
       {sessionExpired && !error && (
         <Notice tone="info" role="status">
           Your session expired. Sign in again to pick up where you left off.
@@ -67,7 +67,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
           </IconButton>
         }
       />
-      <Button type="submit" disabled={submitting} className="min-h-14 w-full text-base">
+      <Button type="submit" disabled={submitting} className="min-h-12 w-full text-base">
         {submitting ? "Signing in…" : "Sign in"}
       </Button>
       <div ref={curtain} aria-hidden className="curtain" />

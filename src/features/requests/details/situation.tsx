@@ -12,7 +12,7 @@ export function Situation({ request }: { request: ServiceRequest }) {
   const now = useNow(5 * SECOND);
   const courier = useCourierOf(request.id);
   return (
-    <p className="wide mt-2 max-w-2xl text-[clamp(1.375rem,2.4vw,2rem)] leading-tight font-semibold tracking-tight text-balance">
+    <p className="wide mt-2 max-w-2xl text-lead leading-tight font-semibold tracking-tight text-balance">
       {describe(request, now, courier && activityOf(courier))}
     </p>
   );

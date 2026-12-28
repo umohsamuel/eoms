@@ -35,7 +35,7 @@ export function ProviderRow({ provider, job, selected, index, onSelect }: Props)
         className="mt-0.5"
       />
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             aria-pressed={selected}
@@ -52,7 +52,7 @@ export function ProviderRow({ provider, job, selected, index, onSelect }: Props)
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
           <LastSeen at={lastLocationAt} />
           {activeRequestId && (
-            <RequestLink id={activeRequestId} className="relative z-10 underline" />
+            <RequestLink id={activeRequestId} className="relative z-10" />
           )}
         </div>
         {selected && (

@@ -10,11 +10,11 @@ import type { OpenCount } from "./insights";
 import { statusSeries } from "./status-series";
 import type { Rewind } from "./use-rewind";
 
-const WAITING = statusSeries("pending", "Waiting");
-const MOVING = statusSeries("accepted", "On the way");
+const PENDING = statusSeries("pending");
+const ACCEPTED = statusSeries("accepted");
 const LABEL_EVERY = 30 * MINUTE;
 /** Leaves room for "Now" at the end of the axis. */
-const LAST_LABEL = 0.92;
+const LAST_LABEL = 0.86;
 const TABLE_ROWS = 12;
 
 export function OpenRequests({ history, rewind }: { history: OpenCount[]; rewind: Rewind }) {
@@ -28,18 +28,18 @@ export function OpenRequests({ history, rewind }: { history: OpenCount[]; rewind
       title="Open requests, last 2 hours"
       note="Drag along the chart to go back in time."
       aside={
-        <Button variant="quiet" onClick={replaying ? rewind.stop : rewind.play}>
+        <Button variant="secondary" onClick={replaying ? rewind.stop : rewind.play}>
           {replaying ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
           {replaying ? "Pause" : "Replay"}
         </Button>
       }
     >
-      <Legend mark="line" series={[WAITING, MOVING]} />
+      <Legend mark="line" series={[PENDING, ACCEPTED]} />
       <LineChart
-        label={`Up to ${peak} requests were waiting at once. Now ${describe(history[last])}.`}
+        label={`Up to ${peak} requests were pending at once. Now ${describe(history[last])}.`}
         lines={[
-          { ...WAITING, values: history.map(({ pending }) => pending) },
-          { ...MOVING, values: history.map(({ accepted }) => accepted) },
+          { ...PENDING, values: history.map(({ pending }) => pending) },
+          { ...ACCEPTED, values: history.map(({ accepted }) => accepted) },
         ]}
         nameOf={nameOf}
         axis={axisLabels(history)}
@@ -58,7 +58,7 @@ export function OpenRequests({ history, rewind }: { history: OpenCount[]; rewind
       </LineChart>
       <ChartTable
         caption="Open requests, last 2 hours"
-        head={["Time", WAITING.label, MOVING.label]}
+        head={["Time", PENDING.label, ACCEPTED.label]}
         rows={history
           .map(({ pending, accepted }, index) => [nameOf(index), pending, accepted])
           .filter((_, index) => (last - index) % (history.length / TABLE_ROWS) === 0)
@@ -68,7 +68,7 @@ export function OpenRequests({ history, rewind }: { history: OpenCount[]; rewind
   );
 }
 
-const describe = ({ pending, accepted }: OpenCount) => `${pending} waiting, ${accepted} on the way`;
+const describe = ({ pending, accepted }: OpenCount) => `${pending} pending, ${accepted} accepted`;
 
 function axisLabels(history: OpenCount[]) {
   const last = history.length - 1;

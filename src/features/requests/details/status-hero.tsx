@@ -9,7 +9,7 @@ export function StatusHero({ status, children }: Props) {
     <section
       aria-label="Request"
       data-status={status}
-      className="status-block rounded-panel p-6 pt-4 sm:p-9 sm:pt-6"
+      className="status-block rounded-panel p-inset pt-3"
     >
       {children}
     </section>
@@ -18,6 +18,6 @@ export function StatusHero({ status, children }: Props) {
 
 export function RequestTitle({ children }: { children: string }) {
   return (
-    <h1 className="display mt-6 text-[clamp(3.25rem,10vw,8.5rem)] tabular-nums">{children}</h1>
+    <h1 className="display mt-4 text-page tabular-nums">{children}</h1>
   );
 }

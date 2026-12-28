@@ -23,7 +23,7 @@ export function ConnectionBanner() {
   return (
     <Notice
       tone="attention"
-      className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5 pr-2.5"
+      className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2 pr-2"
     >
       <p>{text}</p>
       <Button variant="secondary" onClick={resume}>

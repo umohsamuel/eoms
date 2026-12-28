@@ -15,16 +15,16 @@ export function RosterRow({ provider, record, index }: Props) {
   return (
     <li className="roster-row rise" style={{ "--i": index } as CSSProperties}>
       <div data-provider={id} className="roster-name">
-        <h2 className="display text-[clamp(1.75rem,3.4vw,3rem)]">
+        <h2 className="display text-lead">
           <span>{name}</span>
         </h2>
-        <p className="mt-1.5 text-soft">
+        <p className="mt-1 text-soft">
           {vehicle},{" "}
           <Link
             href={liveProviderRoute(id)}
             prefetch={false}
             aria-label={`Show on map: ${name}`}
-            className="text-ink underline underline-offset-4"
+            className="link text-ink after:absolute after:inset-0 after:rounded-inner"
           >
             show on map
           </Link>
@@ -34,7 +34,7 @@ export function RosterRow({ provider, record, index }: Props) {
         <ProviderStatusBadge status={status} />
         <p className="mt-1 text-soft">
           {activeRequestId ? (
-            <RequestLink id={activeRequestId} className="text-ink underline" />
+            <RequestLink id={activeRequestId} className="relative z-10 text-ink" />
           ) : (
             "No job"
           )}

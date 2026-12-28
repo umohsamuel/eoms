@@ -11,7 +11,7 @@ export function AcceptTimes({ lives }: { lives: Life[] }) {
       title="Time to accept"
       note={
         waits.length > 0
-          ? "The usual wait before a courier takes the job."
+          ? "The usual wait before a provider accepts."
           : "Nothing has been accepted yet."
       }
     >

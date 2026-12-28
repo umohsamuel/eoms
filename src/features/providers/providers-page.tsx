@@ -63,7 +63,7 @@ export function ProvidersPage() {
       <QueryError query={query} subject="Providers" className="mb-4" />
       {!providers && !error && <RosterSkeleton />}
       {providers?.length === 0 && <EmptyState title="No providers are registered" />}
-      <ul className="roster">
+      <ul className="panel p-1 empty:hidden sm:p-3">
         {providers?.map((provider, index) => (
           <RosterRow
             key={provider.id}

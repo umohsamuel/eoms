@@ -57,10 +57,10 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
               <PlacePin end="destination" place={job.destination} />
             </>
           )}
-          <h1 className="display live-title text-3xl sm:text-5xl">
+          <h1 className="display live-title text-page">
             <Words text="Live map" />
           </h1>
-          <div className="absolute bottom-10 left-3 flex flex-wrap items-center gap-2 sm:left-4">
+          <div className="absolute bottom-12 left-4 flex flex-wrap items-center gap-2">
             <MapControls />
             <PauseButton />
           </div>
@@ -69,10 +69,10 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
       </div>
 
       <div className="live-list panel">
-        <QueryError query={query} subject="Providers" className="m-2.5" />
+        <QueryError query={query} subject="Providers" className="m-3" />
         {providers?.length === 0 && <EmptyState title="No providers are registered" />}
         {providers && providers.length > 0 && (
-          <ul aria-label="Providers" className="p-2.5">
+          <ul aria-label="Providers" className="p-3">
             {providers.map((provider, index) => (
               <ProviderRow
                 key={provider.id}

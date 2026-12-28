@@ -24,10 +24,10 @@ export function RequestsTable({ query, onChange }: Props) {
   const table = useRequestsTable(data, query, onChange);
   const { highlight, handlers } = useRowHighlight();
 
-  if (error && !data) return <QueryError query={requests} subject="Requests" className="mt-5" />;
+  if (error && !data) return <QueryError query={requests} subject="Requests" className="mt-4" />;
 
   return (
-    <section aria-label="Request list" className="panel mt-5 p-3 sm:p-4">
+    <section aria-label="Request list" className="panel mt-4 p-1 sm:p-3">
       <QueryError query={requests} subject="This list" className="mb-3" />
       <div className="relative">
         <div ref={highlight} aria-hidden className="row-highlight" />

@@ -14,7 +14,7 @@ const LABELS: Record<ConnectionStatus, string> = {
 export function ConnectionLabel() {
   const status = useConnectionStatus();
   return (
-    <p role="status" className="flex items-center gap-2.5 font-semibold whitespace-nowrap">
+    <p role="status" className="flex items-center gap-2 font-semibold whitespace-nowrap">
       <span
         aria-hidden
         className={clsx(

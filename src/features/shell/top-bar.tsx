@@ -20,7 +20,7 @@ type Props = {
 
 export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
   return (
-    <header className="top-bar sticky top-0 z-30 flex h-[4.75rem] items-center gap-2 pt-1">
+    <header className="top-bar sticky top-0 z-30 flex h-top-bar items-center gap-2 md:pt-4">
       <IconButton label="Toggle sidebar width" onClick={onToggleRail} className="-ml-2 max-md:hidden">
         <PanelLeft aria-hidden className="size-5" />
       </IconButton>
@@ -36,11 +36,11 @@ export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
           type="button"
           onClick={onSearch}
           aria-keyshortcuts="Meta+K Control+K"
-          className="flex h-11 items-center gap-3 rounded-full bg-panel pr-2.5 pl-4 text-soft transition-colors hover:text-ink max-lg:hidden"
+          className="flex h-control items-center gap-3 rounded-full bg-panel outlined pr-2 pl-4 text-soft transition-colors hover:text-ink max-lg:hidden"
         >
           <Search aria-hidden className="size-4" />
           Find a request
-          <kbd className="ml-4 rounded-full bg-well px-2.5 py-0.5 font-sans text-xs font-medium">
+          <kbd className="ml-4 rounded-full bg-well px-2 py-0.5 font-sans text-xs font-medium">
             Ctrl K
           </kbd>
         </button>

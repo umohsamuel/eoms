@@ -51,14 +51,14 @@ export function CancelRequest({ request, role }: { request: ServiceRequest; role
         )}
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="dialog-overlay" />
-          <AlertDialog.Content className="dialog panel p-7 sm:p-8">
-            <AlertDialog.Title className="display text-4xl">Cancel {request.id}?</AlertDialog.Title>
+          <AlertDialog.Content className="dialog panel p-inset">
+            <AlertDialog.Title className="display text-lead">Cancel {request.id}?</AlertDialog.Title>
             <AlertDialog.Description className="mt-4 text-base text-soft">
               {request.customer}&rsquo;s request will not be offered to providers. This cannot be
               undone.
             </AlertDialog.Description>
             {cancel.error && (
-              <Notice tone="attention" role="alert" className="mt-5">
+              <Notice tone="attention" role="alert" className="mt-4">
                 {cancel.error.message}
               </Notice>
             )}

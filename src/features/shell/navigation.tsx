@@ -18,7 +18,7 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
         aria-hidden
         className={clsx(
           "nav-pill absolute top-0 left-0 rounded-full bg-ink",
-          vertical ? "h-12 w-full" : "h-full w-1/4",
+          vertical ? "h-control w-full" : "h-full w-1/4",
         )}
         style={{
           transform: `translate${vertical ? "Y" : "X"}(${position * 100}%)`,
@@ -34,8 +34,8 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
           className={clsx(
             "relative flex items-center font-medium transition-colors duration-200",
             vertical
-              ? "h-12 gap-4 rounded-full px-[1.0625rem]"
-              : "h-14 flex-col justify-center gap-0.5 rounded-full text-[0.6875rem]",
+              ? "h-control gap-4 rounded-full px-4"
+              : "h-14 flex-col justify-center gap-0.5 rounded-full text-xs",
             id === active ? "text-board" : "text-soft hover:text-ink",
           )}
         >
@@ -57,7 +57,7 @@ function WaitingBadge({ vertical }: { vertical: boolean }) {
         "rounded-full bg-attention-block font-semibold text-on-attention",
         vertical
           ? "rail-badge px-2 text-xs leading-5"
-          : "absolute top-1 left-[calc(50%+0.375rem)] px-1.5 text-[0.625rem] leading-4",
+          : "absolute top-1 left-[calc(50%+0.375rem)] px-1 text-xs leading-4",
       )}
     >
       {counts.pending}

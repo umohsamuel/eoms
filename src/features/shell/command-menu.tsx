@@ -83,7 +83,7 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
                 className="h-16 flex-1 bg-transparent text-lg outline-none placeholder:text-soft"
               />
             </div>
-            <Command.List className="command-list max-h-[min(28rem,60dvh)] overflow-y-auto overscroll-contain border-t border-line p-2.5">
+            <Command.List className="command-list max-h-[min(28rem,60dvh)] overflow-y-auto overscroll-contain border-t border-line p-3">
               <Command.Empty className="px-4 py-8 text-center text-soft">
                 Nothing matches “{text}”.
               </Command.Empty>
@@ -150,7 +150,7 @@ function Item({
     <Command.Item
       value={value}
       onSelect={onSelect}
-      className="flex h-12 cursor-pointer items-center gap-3.5 rounded-full px-4 data-[selected=true]:bg-well"
+      className="flex h-control cursor-pointer items-center gap-3 rounded-inner px-3 data-[selected=true]:bg-well"
     >
       {children}
     </Command.Item>

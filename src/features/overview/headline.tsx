@@ -11,10 +11,10 @@ export function Headline({ lives, now }: { lives: Life[]; now: number }) {
     : "Nobody is waiting.";
   const detail = longest
     ? `${longest.item.customer} has waited ${formatDuration(now - longest.created)}.`
-    : "Every request has a courier.";
+    : "Every request has a provider.";
 
   return (
-    <h1 className="display text-[clamp(2.125rem,4.6vw,4.5rem)]">
+    <h1 className="display text-page">
       <span className="sr-only">Overview: </span>
       <Words text={lead} />
       <span className="text-soft">

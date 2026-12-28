@@ -13,7 +13,7 @@ export function RequestFacts({ request }: { request: ServiceRequest }) {
   const { customer, service, provider, pickup, destination, updatedAt } = request;
   const { data: directions } = useDirections({ from: pickup, to: destination });
   return (
-    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[7fr_5fr]">
+    <div className="grid gap-gutter lg:grid-cols-[7fr_5fr]">
       <RouteMap request={request} />
       <Panel title="Journey" className="flex flex-col">
         <Journey request={request} />

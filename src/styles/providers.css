@@ -1,62 +1,32 @@
 @layer components {
-  .roster {
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
-    overflow-x: clip;
-  }
-
   .roster-row {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 0.75rem 1.5rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
     align-items: start;
-    padding-block: 1.25rem;
+    padding: 1rem 0.75rem;
+    transition: background-color 160ms linear;
+  }
+  .roster-row + .roster-row {
     border-top: 1px solid var(--line);
+  }
+  .roster-row:hover {
+    border-radius: var(--radius-inner);
+    background: var(--well);
   }
 
   .roster-name {
     grid-column: 1 / -1;
-    transition: transform 320ms var(--ease-out);
   }
 
   @media (min-width: 70rem) {
     .roster-row {
       grid-template-columns: minmax(0, 5fr) 2.5fr 3fr 2.5fr;
       align-items: center;
-      padding-block: 0;
     }
-  }
-
-  @media (min-width: 70rem) {
     .roster-name {
       grid-column: auto;
-      padding-block: 1.5rem;
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .roster-name {
-        animation: line-up linear backwards;
-        animation-timeline: view();
-        animation-range: entry 0% cover 28%;
-      }
-    }
-  }
-
-  @keyframes line-up {
-    from {
-      transform: translateX(min(9rem, 18vw));
-    }
-  }
-
-  @media (hover: hover) {
-    .roster:hover .roster-row:not(:hover) .roster-name {
-      color: var(--ink-soft);
-    }
-    .roster-row:hover .roster-name {
-      transform: translateX(0.75rem);
     }
   }
 

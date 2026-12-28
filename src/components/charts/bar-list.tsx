@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { Route } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -21,7 +22,7 @@ export function BarList({ bars, color }: { bars: Bar[]; color: string }) {
         const content = (
           <>
             <span className="truncate">
-              <span className="font-semibold">{label}</span>
+              <span className={clsx("font-semibold", href && "link")}>{label}</span>
               {detail && <span className="ml-2 text-soft">{detail}</span>}
             </span>
             <span className="font-semibold tabular-nums">{text}</span>

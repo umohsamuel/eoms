@@ -26,7 +26,7 @@ export const PAGES: Record<PageId, Page> = {
   providers: {
     href: ROUTES.providers,
     label: "Providers",
-    description: "Everyone in the crew, what they have completed, and how fast.",
+    description: "Every provider, what they have completed, and how fast.",
   },
 };
 

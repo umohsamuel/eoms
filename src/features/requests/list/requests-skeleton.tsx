@@ -31,7 +31,7 @@ export function RequestsSkeleton() {
   return (
     <Loading label="Loading requests…">
       <div className="@container">
-        <div className="display pt-2 pb-6 text-[clamp(2.75rem,6vw,5.5rem)] sm:pt-4 sm:pb-8">
+        <div className="display pt-2 pb-6 text-page">
           <Skeleton className="h-[1lh] w-[4.3em] max-w-full" />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,7 +48,7 @@ export function RequestsSkeleton() {
           <Skeleton index={6} className="h-11 min-w-64 flex-1 rounded-full lg:max-w-88" />
         </div>
       </div>
-      <div className="panel mt-5 p-3 sm:p-4">
+      <div className="panel mt-4 p-1 sm:p-3">
         <table role="presentation" className="requests-table">
           <thead>
             <tr>

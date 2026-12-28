@@ -12,11 +12,11 @@ import { SignOut } from "./sign-out";
 
 export function Rail({ user }: { user: User }) {
   return (
-    <aside className="rail board fixed inset-y-3 left-3 z-40 hidden flex-col overflow-hidden rounded-panel p-3 md:flex">
+    <aside className="rail board fixed inset-y-4 left-4 z-40 hidden flex-col overflow-hidden rounded-panel p-3 md:flex">
       <Link
         href={HOME_ROUTE}
         aria-label="EOMS, overview"
-        className="rail-mark mt-2 mb-9 ml-[1.0625rem] w-fit rounded-sm text-ink"
+        className="rail-mark mt-2 mb-8 ml-4 w-fit rounded-mark text-ink"
       >
         <Wordmark className="h-[1.625rem]" />
       </Link>
@@ -25,10 +25,10 @@ export function Rail({ user }: { user: User }) {
 
       <div className="mt-auto space-y-3">
         <LivePanel />
-        <div className="flex items-center gap-3.5 pl-1">
+        <div className="flex items-center gap-3 pl-4">
           <span
             aria-hidden
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-ink font-semibold text-board"
+            className="rail-avatar grid size-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-board"
           >
             {initials(user.name)}
           </span>

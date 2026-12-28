@@ -13,7 +13,7 @@ export function Notice({ tone, role, className, children }: Props) {
     <div
       role={role}
       className={clsx(
-        "rounded-inner px-5 py-3.5 font-medium",
+        "rounded-inner px-4 py-3 font-medium",
         tone === "attention" ? "rise block-attention" : "bg-well",
         className,
       )}
