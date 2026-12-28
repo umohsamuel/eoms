@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/constants/session";
 import { rejectCrossOrigin } from "@/server/route";
 import { getRuntime } from "@/server/runtime";
-import { SESSION_COOKIE } from "@/server/sessions";
 
 export async function POST(request: NextRequest) {
   const crossOrigin = rejectCrossOrigin(request);

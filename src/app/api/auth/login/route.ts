@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { SESSION_COOKIE } from "@/constants/session";
 import { apiError, json } from "@/server/http";
 import { rejectCrossOrigin, simulateLatency } from "@/server/route";
 import { getRuntime } from "@/server/runtime";
-import { SESSION_COOKIE, toSessionInfo } from "@/server/sessions";
+import { toSessionInfo } from "@/server/sessions";
 import { verifyCredentials } from "@/server/users";
 import type { SessionInfo } from "@/types/auth";
 

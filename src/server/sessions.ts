@@ -3,7 +3,6 @@ import { HOUR, SECOND } from "@/constants/time";
 import type { SessionInfo, User } from "@/types/auth";
 import { env } from "./env";
 
-export const SESSION_COOKIE = "ops_session";
 const KEEP_EXPIRED_MS = HOUR;
 
 export type Session = { id: string; user: User; expiresAt: number };

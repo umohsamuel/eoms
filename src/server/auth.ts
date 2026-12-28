@@ -2,9 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { loginRoute } from "@/constants/routes";
+import { SESSION_COOKIE } from "@/constants/session";
 import type { User } from "@/types/auth";
 import { getRuntime } from "./runtime";
-import { SESSION_COOKIE, type SessionLookup } from "./sessions";
+import type { SessionLookup } from "./sessions";
 
 async function findSession(): Promise<SessionLookup> {
   const cookie = (await cookies()).get(SESSION_COOKIE);

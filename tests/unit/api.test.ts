@@ -11,8 +11,8 @@ import { GET as board } from "@/app/api/requests/board/route";
 import { GET as list } from "@/app/api/requests/route";
 import { GET as summary } from "@/app/api/requests/summary/route";
 import { POST as testControls } from "@/app/api/test-controls/route";
+import { SESSION_COOKIE } from "@/constants/session";
 import { getRuntime } from "@/server/runtime";
-import { SESSION_COOKIE } from "@/server/sessions";
 import type { RequestStatus } from "@/types/requests";
 
 const ORIGIN = "http://localhost:3000";

@@ -1,11 +1,12 @@
 import "server-only";
 import type { NextRequest, NextResponse } from "next/server";
 import { ROLE_LABELS } from "@/constants/roles";
+import { SESSION_COOKIE } from "@/constants/session";
 import type { Role } from "@/types/auth";
 import { env } from "./env";
 import { apiError } from "./http";
 import { getRuntime } from "./runtime";
-import { SESSION_COOKIE, type Session } from "./sessions";
+import type { Session } from "./sessions";
 
 type Call<Params> = { request: NextRequest; params: Params; session: Session };
 
