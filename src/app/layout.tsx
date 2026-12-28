@@ -27,6 +27,7 @@ const restoreChoices = `try{
 var root=document.documentElement,theme=localStorage.getItem("theme"),rail=localStorage.getItem("rail");
 if(theme==="light"||theme==="dark")root.dataset.theme=theme;
 if(rail==="wide"||rail==="narrow")root.dataset.rail=rail;
+if(!sessionStorage.getItem("booted"))root.dataset.boot="";
 }catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
