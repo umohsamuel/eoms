@@ -1,0 +1,70 @@
+import type {
+  ApiErrorBody,
+  MeResponse,
+  ProvidersResponse,
+  RequestListQuery,
+  RequestListResponse,
+  RequestResponse,
+  RequestSummaryResponse,
+} from "./contracts";
+
+export class ApiError extends Error {
+  constructor(
+    /** HTTP status, or 0 when no response arrived. */
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, { credentials: "same-origin", ...init });
+  } catch (cause) {
+    if (init?.signal?.aborted) throw cause;
+    throw new ApiError(0, "network_error", "Could not reach the server. Check your connection.");
+  }
+  if (response.status === 204) return undefined as T;
+
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = (body as ApiErrorBody | null)?.error;
+    throw new ApiError(
+      response.status,
+      error?.code ?? "unexpected_error",
+      error?.message ?? "The server could not complete this request.",
+    );
+  }
+  return body as T;
+}
+
+const post = (body?: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export const api = {
+  login: (email: string, password: string) =>
+    request<MeResponse>("/api/auth/login", post({ email, password })),
+  logout: () => request<void>("/api/auth/logout", post()),
+  me: (signal?: AbortSignal) => request<MeResponse>("/api/auth/me", { signal }),
+  listRequests: (query: RequestListQuery, signal?: AbortSignal) => {
+    const params = new URLSearchParams(
+      Object.entries(query).map(([key, value]) => [key, String(value)]),
+    );
+    return request<RequestListResponse>(`/api/requests?${params}`, { signal });
+  },
+  requestSummary: (signal?: AbortSignal) =>
+    request<RequestSummaryResponse>("/api/requests/summary", { signal }),
+  getRequest: (id: string, signal?: AbortSignal) =>
+    request<RequestResponse>(`/api/requests/${encodeURIComponent(id)}`, { signal }),
+  cancelRequest: (id: string) =>
+    request<RequestResponse>(`/api/requests/${encodeURIComponent(id)}/cancel`, post()),
+  listProviders: (signal?: AbortSignal) =>
+    request<ProvidersResponse>("/api/providers", { signal }),
+};
