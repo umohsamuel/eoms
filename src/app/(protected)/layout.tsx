@@ -1,5 +1,5 @@
-import { AppShell } from "@/components/shell/app-shell";
 import { API_ROUTES } from "@/constants/api";
+import { AppShell } from "@/features/shell/app-shell";
 import { RealtimeProvider } from "@/realtime/realtime-provider";
 import { getCurrentUser } from "@/server/auth";
 import { preloadData } from "@/server/preload";
