@@ -1,6 +1,35 @@
 import type { Page } from "@playwright/test";
 import { control, expect, expectLive, firstPendingId, signIn, test } from "./helpers";
 
+const NOWHERE = { label: "Nowhere", lat: 0, lng: 0 };
+
+type Point = { x: number; y: number };
+type Coordinates = { lat: number; lng: number };
+
+const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Web Mercator, the projection of every street map, up to its scale and origin. */
+const project = ({ lat, lng }: Coordinates): Point => ({
+  x: lng / 360,
+  y: -Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI),
+});
+
+/** Works out where places are on the screen, from the pins of a request. */
+async function readScale(page: Page, requestId: string): Promise<(place: Coordinates) => Point> {
+  const { data } = await (await page.request.get(`/api/requests/${requestId}`)).json();
+  const tipOf = async (end: string) => {
+    const box = (await page.getByTitle(new RegExp(`^${end}: `)).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height };
+  };
+  const [a, b] = [project(data.pickup), project(data.destination)];
+  const [tipA, tipB] = [await tipOf("Pickup"), await tipOf("Destination")];
+  const scale = apart(tipA, tipB) / apart(a, b);
+  return (place) => {
+    const { x, y } = project(place);
+    return { x: tipA.x + (x - a.x) * scale, y: tipA.y + (y - a.y) * scale };
+  };
+}
+
 async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<void>) {
   const map = page.getByRole("region", { name: "Map of provider locations" });
   const box = (await map.boundingBox())!;
@@ -14,10 +43,60 @@ async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<
   await page.mouse.up();
 }
 
-test("markers and locations move without a refresh, and old events are ignored", async ({ page }) => {
-  await signIn(page, "viewer", "/live");
+test("a courier turns at the corners instead of crossing the houses", async ({ page }) => {
+  await signIn(page, "viewer", "/live?provider=PRV-05");
+  const marker = page.getByRole("button", { name: /^Isla Drummond, / });
+  await expect(page.getByTitle(/^Destination: /)).toBeVisible();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  // The next stretch after these has the sharpest corner of her way.
+  await control(page, { action: "tick", count: 5 });
+  await page.waitForTimeout(2_300);
+  const toScreen = await readScale(page, "REQ-1027");
+
+  const watch = marker.evaluate(async (element) => {
+    const seen: { x: number; y: number }[] = [];
+    for (const start = performance.now(); performance.now() - start < 2_800; ) {
+      await new Promise(requestAnimationFrame);
+      const { x, y, width, height } = element.getBoundingClientRect();
+      seen.push({ x: x + width / 2, y: y + height / 2 });
+    }
+    return seen;
+  });
+  await control(page, { action: "tick", count: 1 });
+  const seen = await watch;
+
+  const { data: providers } = await (await page.request.get("/api/providers")).json();
+  const { trail } = providers.find(({ id }: { id: string }) => id === "PRV-05");
+  expect(trail.length).toBeGreaterThan(3);
+  for (const corner of trail.map(toScreen)) {
+    expect(Math.min(...seen.map((place) => apart(place, corner)))).toBeLessThan(2.5);
+  }
+});
+
+test("a courier hands over at the destination and then waits there", async ({ page }) => {
+  await signIn(page, "viewer", "/live?provider=PRV-01");
   const row = page.getByTestId("provider-PRV-01");
-  const position = row.locator("p").first();
+  const position = row.getByTestId("coordinates");
+  await expect(row).toContainText("Delivering to King's Cross Station", { ignoreCase: true });
+
+  await control(page, { action: "tick", count: 36 });
+  await expect(row).toContainText("Handing over at King's Cross Station", { ignoreCase: true });
+  const destination = await position.innerText();
+
+  await control(page, { action: "tick", count: 5 });
+  await expect(row).toContainText("Waiting at King's Cross Station", { ignoreCase: true });
+  await expect(row).toContainText("Available");
+  await expect(row.getByRole("link")).toHaveCount(0);
+
+  await control(page, { action: "tick", count: 5 });
+  await expect(row).toContainText("Waiting at King's Cross Station", { ignoreCase: true });
+  await expect(position).toHaveText(destination);
+});
+
+test("markers and locations move without a refresh, and old events are ignored", async ({ page }) => {
+  await signIn(page, "viewer", "/live?provider=PRV-01");
+  const row = page.getByTestId("provider-PRV-01");
+  const position = row.getByTestId("coordinates");
   const marker = page.getByRole("button", { name: "Nadia Osei, " });
   await expect(page.getByTestId("provider-marker")).toHaveCount(8);
 
@@ -39,6 +118,9 @@ test("markers and locations move without a refresh, and old events are ignored",
       changes: {
         status: "offline",
         position: { lat: 0, lng: 0 },
+        trail: [{ lat: 0, lng: 0 }],
+        leg: { from: NOWHERE, to: NOWHERE, driven: 0 },
+        stage: null,
         lastLocationAt: "2020-01-01T00:00:00.000Z",
         activeRequestId: null,
       },
@@ -101,8 +183,6 @@ test("a courier under way stays on course while the map is dragged", async ({ pa
     const [courier, parked] = [await place("Nadia Osei"), await place("Tom Ashworth")];
     return { x: courier.x - parked.x, y: courier.y - parked.y };
   };
-  const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-    Math.hypot(a.x - b.x, a.y - b.y);
   await expect(page.getByTestId("provider-marker")).toHaveCount(8);
   const start = await course();
 
@@ -150,8 +230,8 @@ test("pages at rest leave the browser alone", async ({ page, context }) => {
 });
 
 test("resynchronises what it missed while disconnected", async ({ page }) => {
-  await signIn(page, "viewer", "/live");
-  const position = page.getByTestId("provider-PRV-01").locator("p").first();
+  await signIn(page, "viewer", "/live?provider=PRV-01");
+  const position = page.getByTestId("coordinates");
   const before = await position.innerText();
 
   await page.getByRole("button", { name: "Pause updates" }).click();

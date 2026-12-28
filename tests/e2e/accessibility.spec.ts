@@ -46,7 +46,7 @@ const PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
       await expect(page.getByTestId("provider-marker")).toHaveCount(8);
       await check(page);
       await page.getByTestId("provider-PRV-01").getByRole("button").click();
-      await expect(page.getByTestId("provider-PRV-01").getByText(/ to /)).toBeVisible();
+      await expect(page.getByText("Furniture move for Beatriz Sousa")).toBeVisible();
     },
   },
   {
