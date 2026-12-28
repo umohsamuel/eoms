@@ -43,6 +43,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** Shared with the server, which has the browser fetch some of these ahead of time. */
+export const apiPaths = {
+  requests: (query: RequestListQuery) =>
+    `/api/requests?${new URLSearchParams(
+      Object.entries(query).map(([key, value]) => [key, String(value)]),
+    )}`,
+  request: (id: string) => `/api/requests/${encodeURIComponent(id)}`,
+  summary: "/api/requests/summary",
+  board: "/api/requests/board",
+  providers: "/api/providers",
+};
+
 const post = (body?: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -54,20 +66,14 @@ export const api = {
     request<MeResponse>("/api/auth/login", post({ email, password })),
   logout: () => request<void>("/api/auth/logout", post()),
   me: (signal?: AbortSignal) => request<MeResponse>("/api/auth/me", { signal }),
-  listRequests: (query: RequestListQuery, signal?: AbortSignal) => {
-    const params = new URLSearchParams(
-      Object.entries(query).map(([key, value]) => [key, String(value)]),
-    );
-    return request<RequestListResponse>(`/api/requests?${params}`, { signal });
-  },
+  listRequests: (query: RequestListQuery, signal?: AbortSignal) =>
+    request<RequestListResponse>(apiPaths.requests(query), { signal }),
   requestSummary: (signal?: AbortSignal) =>
-    request<RequestSummaryResponse>("/api/requests/summary", { signal }),
-  requestBoard: (signal?: AbortSignal) =>
-    request<BoardResponse>("/api/requests/board", { signal }),
+    request<RequestSummaryResponse>(apiPaths.summary, { signal }),
+  requestBoard: (signal?: AbortSignal) => request<BoardResponse>(apiPaths.board, { signal }),
   getRequest: (id: string, signal?: AbortSignal) =>
-    request<RequestResponse>(`/api/requests/${encodeURIComponent(id)}`, { signal }),
-  cancelRequest: (id: string) =>
-    request<RequestResponse>(`/api/requests/${encodeURIComponent(id)}/cancel`, post()),
+    request<RequestResponse>(apiPaths.request(id), { signal }),
+  cancelRequest: (id: string) => request<RequestResponse>(`${apiPaths.request(id)}/cancel`, post()),
   listProviders: (signal?: AbortSignal) =>
-    request<ProvidersResponse>("/api/providers", { signal }),
+    request<ProvidersResponse>(apiPaths.providers, { signal }),
 };
