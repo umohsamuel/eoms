@@ -8,6 +8,9 @@ export const MAP_STYLES = {
   dark: `${TILE_HOST}/styles/dark`,
 };
 
+/** Says where the tiles are. Both styles read it. */
+export const TILE_INDEX = `${TILE_HOST}/planet`;
+
 export const MAP_ZOOM = { min: 8, max: 18, closest: 15 };
 
 /** Opposite corners of the part of London that the couriers work in. */

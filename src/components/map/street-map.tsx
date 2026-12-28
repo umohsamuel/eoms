@@ -9,6 +9,7 @@ import { TILE_HOST } from "@/constants/map";
 import { useTheme } from "@/hooks/use-theme";
 import { onceInView } from "@/lib/scroll";
 import type { Coordinates } from "@/types/geo";
+import { loadMap } from "./load-map";
 import {
   MapContext,
   type Gestures,
@@ -60,7 +61,7 @@ export function StreetMap({
     let closed = false;
     const open = async () => {
       try {
-        const { openMap } = await import("./maplibre");
+        const { openMap } = await loadMap();
         if (closed) return;
         opened = openMap(element, { label, gestures, padding, onStreets: setStreets });
         setMap(opened);

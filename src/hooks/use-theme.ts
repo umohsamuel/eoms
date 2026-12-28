@@ -9,7 +9,7 @@ export type Theme = "light" | "dark";
 const CHANGED = "themechange";
 const DARK = "(prefers-color-scheme: dark)";
 
-function currentTheme(): Theme {
+export function currentTheme(): Theme {
   const chosen = document.documentElement.dataset.theme;
   if (chosen === "light" || chosen === "dark") return chosen;
   return window.matchMedia(DARK).matches ? "dark" : "light";

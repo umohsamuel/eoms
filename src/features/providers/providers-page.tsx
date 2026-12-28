@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { loadMap } from "@/components/map/load-map";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QueryError } from "@/components/ui/error-state";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -46,8 +47,18 @@ export function ProvidersPage() {
     if (id) setLastPointedId(id);
   };
 
+  /** The mouse is on its way to a name, and the round map should not be empty when it gets there. */
+  const prepare = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" && porthole.current?.checkVisibility()) void loadMap();
+  };
+
   return (
-    <div onPointerOver={point} onPointerMove={point} onPointerLeave={() => setPointedId(null)}>
+    <div
+      onPointerEnter={prepare}
+      onPointerOver={point}
+      onPointerMove={point}
+      onPointerLeave={() => setPointedId(null)}
+    >
       <PageHeading>Providers</PageHeading>
       <QueryError query={query} subject="Providers" className="mb-4" />
       {!providers && !error && <RosterSkeleton />}
