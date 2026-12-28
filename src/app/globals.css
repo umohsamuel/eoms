@@ -568,18 +568,6 @@
     }
   }
 
-  /* ---------- Map ---------- */
-
-  .dot-map {
-    --map-ground: var(--board);
-    --map-land: #356552;
-    --map-water: #a78ce5;
-    --map-park: #437c63;
-    --map-road: #2a5746;
-    --map-label: #b9cfc2;
-    --map-route: #e4efe7;
-  }
-
   /* ---------- Segmented control ---------- */
 
   .segmented {
