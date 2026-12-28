@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { PAGE_SIZES } from "@/constants/requests";
 import { plural } from "@/lib/format";
 import type { PageMeta } from "@/types/api";
@@ -23,19 +24,16 @@ export function Pagination({ meta, pageSize, disabled, onPage, onPageSize }: Pro
           ? `${plural(meta.totalItems, "request")}, page ${page} of ${totalPages}`
           : "Loading requests…"}
       </p>
-      <label className="flex items-center gap-2 text-soft">
-        Rows
-        <select
-          aria-label="Rows per page"
-          value={pageSize}
-          onChange={(event) => onPageSize(Number(event.target.value))}
-          className="h-control rounded-full bg-panel outlined px-3 font-medium text-ink"
-        >
-          {[...new Set([...PAGE_SIZES, pageSize])].map((size) => (
-            <option key={size}>{size}</option>
-          ))}
-        </select>
-      </label>
+      <Select
+        label="Rows"
+        aria-label="Rows per page"
+        value={pageSize}
+        onChange={(event) => onPageSize(Number(event.target.value))}
+      >
+        {[...new Set([...PAGE_SIZES, pageSize])].map((size) => (
+          <option key={size}>{size}</option>
+        ))}
+      </Select>
       <nav aria-label="Pages" className="ml-auto flex items-center gap-2">
         <Button
           variant="secondary"
