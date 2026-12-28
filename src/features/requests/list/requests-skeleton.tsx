@@ -30,7 +30,7 @@ export function SkeletonRows({ count }: { count: number }) {
 export function RequestsSkeleton() {
   return (
     <Loading label="Loading requests…">
-      <div className="@container [--skeleton-surface:var(--ground)]">
+      <div className="@container">
         <div className="display pt-2 pb-6 text-[clamp(2.75rem,6vw,5.5rem)] sm:pt-4 sm:pb-8">
           <Skeleton className="h-[1lh] w-[4.3em] max-w-full" />
         </div>

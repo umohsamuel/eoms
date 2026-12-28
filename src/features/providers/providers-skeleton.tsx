@@ -3,7 +3,7 @@ import { Loading, Skeleton } from "@/components/ui/skeleton";
 export function ProvidersSkeleton() {
   return (
     <>
-      <div className="loading [--skeleton-surface:var(--ground)]">
+      <div className="loading">
         <Skeleton className="mt-4 mb-10 h-[clamp(2.25rem,5.4vw,5rem)] w-[min(80%,26rem)]" />
       </div>
       <RosterSkeleton />
@@ -13,7 +13,7 @@ export function ProvidersSkeleton() {
 
 export function RosterSkeleton() {
   return (
-    <Loading label="Loading providers…" className="[--skeleton-surface:var(--ground)]">
+    <Loading label="Loading providers…">
       {Array.from({ length: 6 }, (_, index) => (
         <div key={index} className="roster-row">
           <div className="roster-name space-y-2.5">

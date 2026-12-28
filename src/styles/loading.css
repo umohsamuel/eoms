@@ -2,14 +2,10 @@
   /* ---------- Loading ---------- */
 
   .skeleton {
-    --pitch: 0.5rem;
     position: relative;
     overflow: hidden;
     border-radius: 0.5rem;
-    background-image: radial-gradient(circle, var(--skeleton-dot, var(--unlit)) 36%, transparent 40%);
-    background-size: var(--pitch) var(--pitch);
-    background-repeat: space;
-    background-position: center;
+    background: color-mix(in srgb, var(--edge) 20%, transparent);
   }
 
   .skeleton::after {
@@ -19,10 +15,9 @@
     background: linear-gradient(
       105deg,
       transparent 25%,
-      var(--skeleton-surface, var(--panel)) 50%,
+      color-mix(in srgb, var(--edge) 22%, transparent) 50%,
       transparent 75%
     );
-    opacity: 0.85;
     transform: translateX(-100%);
   }
 
