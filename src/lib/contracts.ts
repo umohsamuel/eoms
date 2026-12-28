@@ -1,10 +1,11 @@
-import { z } from "zod";
+// The mini build: these schemas also run in the browser, where the full one weighs 34 KB.
+import * as z from "zod/mini";
 
 /** Types and schemas shared by the mock API and the browser client. */
 
 export const REQUEST_STATUSES = ["pending", "accepted", "completed", "cancelled"] as const;
-export const PROVIDER_STATUSES = ["available", "busy", "offline"] as const;
-export const REQUEST_SORT_FIELDS = [
+const PROVIDER_STATUSES = ["available", "busy", "offline"] as const;
+const REQUEST_SORT_FIELDS = [
   "id",
   "customer",
   "provider",
@@ -17,14 +18,13 @@ export const PAGE_SIZES = [10, 20, 50] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export type ProviderStatus = (typeof PROVIDER_STATUSES)[number];
 export type RequestSortField = (typeof REQUEST_SORT_FIELDS)[number];
-export type SortOrder = "asc" | "desc";
 export type Role = "admin" | "viewer";
 
 export type User = { id: string; name: string; email: string; role: Role };
 
 const coordinatesSchema = z.object({
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
+  lat: z.number().check(z.gte(-90), z.lte(90)),
+  lng: z.number().check(z.gte(-180), z.lte(180)),
 });
 export type Coordinates = z.infer<typeof coordinatesSchema>;
 export type Place = Coordinates & { label: string };
@@ -68,12 +68,12 @@ export type Provider = {
 };
 
 export const listQuerySchema = z.object({
-  search: z.string().trim().max(100).default(""),
-  status: z.enum(["all", ...REQUEST_STATUSES]).default("all"),
-  sort: z.enum(REQUEST_SORT_FIELDS).default("createdAt"),
-  order: z.enum(["asc", "desc"]).default("desc"),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+  search: z._default(z.string().check(z.trim(), z.maxLength(100)), ""),
+  status: z._default(z.enum(["all", ...REQUEST_STATUSES]), "all"),
+  sort: z._default(z.enum(REQUEST_SORT_FIELDS), "createdAt"),
+  order: z._default(z.enum(["asc", "desc"]), "desc"),
+  page: z._default(z.coerce.number().check(z.int(), z.gte(1)), 1),
+  pageSize: z._default(z.coerce.number().check(z.int(), z.gte(1), z.lte(100)), 10),
 });
 export type RequestListQuery = z.infer<typeof listQuerySchema>;
 
@@ -101,32 +101,32 @@ export type ApiErrorBody = {
  * fields, so applying only the newest event is enough even if some were missed.
  */
 const eventBase = {
-  eventId: z.string().min(1),
-  sequence: z.number().int().nonnegative(),
+  eventId: z.string().check(z.minLength(1)),
+  sequence: z.int().check(z.nonnegative()),
   occurredAt: z.iso.datetime(),
-  entityId: z.string().min(1),
+  entityId: z.string().check(z.minLength(1)),
 };
 
-export const requestEventSchema = z.object({
+const requestEventSchema = z.object({
   ...eventBase,
   type: z.enum(["request.created", "request.updated"]),
   changes: z.object({
     status: z.enum(REQUEST_STATUSES),
-    provider: providerRefSchema.nullable(),
-    acceptedAt: z.iso.datetime().nullable(),
-    closedAt: z.iso.datetime().nullable(),
+    provider: z.nullable(providerRefSchema),
+    acceptedAt: z.nullable(z.iso.datetime()),
+    closedAt: z.nullable(z.iso.datetime()),
     updatedAt: z.iso.datetime(),
   }),
 });
 
-export const providerEventSchema = z.object({
+const providerEventSchema = z.object({
   ...eventBase,
   type: z.literal("provider.updated"),
   changes: z.object({
     status: z.enum(PROVIDER_STATUSES),
     position: coordinatesSchema,
     lastLocationAt: z.iso.datetime(),
-    activeRequestId: z.string().nullable(),
+    activeRequestId: z.nullable(z.string()),
   }),
 });
 

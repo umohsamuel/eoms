@@ -3,7 +3,7 @@ import { ApiError } from "./api-client";
 
 const MAX_RETRIES = 2;
 
-export function isRetryable(error: unknown): boolean {
+function isRetryable(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 0 || error.status >= 500);
 }
 
