@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { LiveOperations } from "@/components/live-operations";
+import { LivePage } from "@/components/live/live-page";
 import { requireUser } from "@/server/auth";
 
-export const metadata: Metadata = { title: "Live operations" };
+export const metadata: Metadata = { title: "Live map" };
 
-export default async function LivePage() {
+export default async function Page() {
   await requireUser("/live");
-  return <LiveOperations />;
+  return <LivePage />;
 }
