@@ -8,8 +8,19 @@ const TICK_MS = 2_000;
 const STEP_DEGREES = 0.0018;
 /** The simulator never drains the queue below this, so there is always something to cancel. */
 const MIN_PENDING = 4;
-const REFILL_BELOW = 8;
-const MAX_REQUESTS = 250;
+const MAX_PENDING = 14;
+const MAX_REQUESTS = 400;
+const ACCEPT_EVERY_TICKS = 10;
+/** Dispatchers weigh the wait against the service, so some requests overtake others. */
+const URGENCY: Record<string, number> = {
+  "Medical delivery": 4,
+  "Document run": 2,
+  "Parcel courier": 1.5,
+  "Furniture move": 1,
+};
+/** Requests come in busy and quiet spells, so the queue visibly grows and shrinks. */
+const SPELL_TICKS = 150;
+const CREATE_EVERY_TICKS = { quiet: 20, busy: 7 };
 
 /** This provider's tracker drops out for part of every cycle, to show stale locations. */
 const FLAKY_PROVIDER_ID = "PRV-03";
@@ -58,8 +69,9 @@ export class Simulator {
       if (provider.status === "offline" || this.isSilent(provider)) continue;
       this.advance(provider);
     }
-    if (this.ticks % 4 === 0) this.acceptOldestPending();
-    if (this.ticks % 5 === 0) this.refillQueue();
+    if (this.ticks % ACCEPT_EVERY_TICKS === 0) this.acceptMostPressing();
+    const busy = Math.floor(this.ticks / SPELL_TICKS) % 2 === 1;
+    if (this.ticks % CREATE_EVERY_TICKS[busy ? "busy" : "quiet"] === 0) this.createRequest();
     this.redeliver();
   }
 
@@ -99,17 +111,21 @@ export class Simulator {
     return [toCoordinates(pickRoute(this.random).pickup)];
   }
 
-  private acceptOldestPending(): void {
-    const pending = this.store
-      .listAllRequests()
-      .filter((request) => request.status === "pending")
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  /** A long wait and an urgent service both count. A little chance keeps it from being mechanical. */
+  private acceptMostPressing(): void {
+    const pending = this.store.listAllRequests().filter(({ status }) => status === "pending");
     const provider = this.store
       .listProviders()
       .find((candidate) => candidate.status === "available" && !this.isSilent(candidate));
     if (!provider || pending.length <= MIN_PENDING) return;
 
-    const [request] = pending;
+    const newest = Math.max(...pending.map(({ createdAt }) => Date.parse(createdAt)));
+    const [{ request }] = pending
+      .map((request) => {
+        const waited = newest - Date.parse(request.createdAt) + 60_000;
+        return { request, pressure: waited * URGENCY[request.service] * (0.5 + this.random()) };
+      })
+      .sort((a, b) => b.pressure - a.pressure);
     this.store.updateRequest(request.id, {
       status: "accepted",
       provider: { id: provider.id, name: provider.name },
@@ -118,9 +134,9 @@ export class Simulator {
     this.store.updateProvider(provider.id, { status: "busy", activeRequestId: request.id });
   }
 
-  private refillQueue(): void {
+  private createRequest(): void {
     if (this.store.requestCount >= MAX_REQUESTS) return;
-    if (this.store.summary().pending >= REFILL_BELOW) return;
+    if (this.store.summary().pending >= MAX_PENDING) return;
     this.store.createRequest({
       id: requestId(this.store.requestCount),
       ...pickCustomer(this.random),
