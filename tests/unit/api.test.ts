@@ -1,0 +1,177 @@
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it } from "vitest";
+import { POST as login } from "@/app/api/auth/login/route";
+import { POST as logout } from "@/app/api/auth/logout/route";
+import { GET as me } from "@/app/api/auth/me/route";
+import { GET as events } from "@/app/api/events/route";
+import { GET as providers } from "@/app/api/providers/route";
+import { POST as cancel } from "@/app/api/requests/[id]/cancel/route";
+import { GET as detail } from "@/app/api/requests/[id]/route";
+import { GET as list } from "@/app/api/requests/route";
+import { GET as summary } from "@/app/api/requests/summary/route";
+import { POST as testControls } from "@/app/api/test-controls/route";
+import type { RequestStatus } from "@/lib/contracts";
+import { getRuntime } from "@/server/runtime";
+import { SESSION_COOKIE } from "@/server/sessions";
+
+const ORIGIN = "http://localhost:3000";
+const ADMIN = { email: "admin@example.test", password: "admin-demo-2026" };
+const VIEWER = { email: "viewer@example.test", password: "viewer-demo-2026" };
+
+type Options = { cookie?: string; method?: string; body?: unknown; origin?: string };
+
+function request(path: string, { cookie, method = "GET", body, origin }: Options = {}) {
+  const headers = new Headers({ host: "localhost:3000" });
+  if (cookie) headers.set("cookie", cookie);
+  if (origin) headers.set("origin", origin);
+  return new NextRequest(`${ORIGIN}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function signIn(credentials: typeof ADMIN): Promise<string> {
+  const response = await login(request("/api/auth/login", { method: "POST", body: credentials }));
+  expect(response.status).toBe(200);
+  return `${SESSION_COOKIE}=${response.cookies.get(SESSION_COOKIE)?.value}`;
+}
+
+const params = (id: string) => ({ params: Promise.resolve({ id }) });
+const cancelRequest = (id: string, options: Options = {}) =>
+  cancel(request(`/api/requests/${id}/cancel`, { method: "POST", ...options }), params(id));
+
+function firstWith(status: RequestStatus): string {
+  const found = getRuntime().store.listAllRequests().find((item) => item.status === status);
+  if (!found) throw new Error(`No ${status} request in the seed`);
+  return found.id;
+}
+
+const statusOf = (id: string) => getRuntime().store.getRequest(id)?.status;
+
+beforeEach(() => getRuntime().store.reset());
+
+describe("authentication", () => {
+  it("rejects every protected endpoint without a session", async () => {
+    const responses = await Promise.all([
+      me(request("/api/auth/me")),
+      list(request("/api/requests")),
+      summary(request("/api/requests/summary")),
+      detail(request("/api/requests/REQ-1001"), params("REQ-1001")),
+      cancelRequest(firstWith("pending")),
+      providers(request("/api/providers")),
+      events(request("/api/events")),
+    ]);
+    expect(responses.map(({ status }) => status)).toEqual(Array(7).fill(401));
+  });
+
+  it("sets an HttpOnly cookie and reports the signed-in user", async () => {
+    const response = await login(request("/api/auth/login", { method: "POST", body: VIEWER }));
+    expect(response.headers.get("set-cookie")).toMatch(/HttpOnly/i);
+    expect(response.headers.get("set-cookie")).toMatch(/SameSite=lax/i);
+
+    const profile = await me(request("/api/auth/me", { cookie: await signIn(VIEWER) }));
+    const body = await profile.json();
+    expect(body.user).toMatchObject({ email: VIEWER.email, role: "viewer" });
+    expect(JSON.stringify(body)).not.toContain("passwordHash");
+  });
+
+  it("gives the same answer for a wrong password and an unknown account", async () => {
+    const attempt = (body: unknown) =>
+      login(request("/api/auth/login", { method: "POST", body })).then(async (response) => [
+        response.status,
+        await response.json(),
+      ]);
+    const wrongPassword = await attempt({ ...ADMIN, password: "wrong" });
+    expect(wrongPassword[0]).toBe(401);
+    expect(await attempt({ email: "nobody@example.test", password: "wrong" })).toEqual(wrongPassword);
+  });
+
+  it("distinguishes an expired session, and ends a session on sign-out", async () => {
+    const cookie = await signIn(ADMIN);
+    await logout(request("/api/auth/logout", { method: "POST", cookie }));
+    const signedOut = await me(request("/api/auth/me", { cookie }));
+    expect((await signedOut.json()).error.code).toBe("unauthenticated");
+
+    const second = await signIn(ADMIN);
+    getRuntime().sessions.expireAll();
+    const expired = await me(request("/api/auth/me", { cookie: second }));
+    expect(expired.status).toBe(401);
+    expect((await expired.json()).error.code).toBe("session_expired");
+  });
+});
+
+describe("reading requests", () => {
+  it("returns a filtered page with its metadata", async () => {
+    const cookie = await signIn(VIEWER);
+    const response = await list(
+      request("/api/requests?status=pending&page=2&pageSize=5", { cookie }),
+    );
+    const body = await response.json();
+    expect(body.meta).toEqual({ page: 2, pageSize: 5, totalItems: 12, totalPages: 3 });
+    expect(body.data).toHaveLength(5);
+  });
+
+  it("answers 400 to invalid parameters and 404 to an unknown request", async () => {
+    const cookie = await signIn(VIEWER);
+    expect((await list(request("/api/requests?sort=password", { cookie }))).status).toBe(400);
+    const missing = await detail(request("/api/requests/REQ-1", { cookie }), params("REQ-1"));
+    expect(missing.status).toBe(404);
+  });
+});
+
+describe("cancelling a request", () => {
+  it("lets an admin cancel a pending request", async () => {
+    const id = firstWith("pending");
+    const response = await cancelRequest(id, { cookie: await signIn(ADMIN) });
+    expect(response.status).toBe(200);
+    expect((await response.json()).data).toMatchObject({ id, status: "cancelled" });
+    expect(statusOf(id)).toBe("cancelled");
+  });
+
+  it("refuses a viewer with 403 and changes nothing", async () => {
+    const id = firstWith("pending");
+    const response = await cancelRequest(id, { cookie: await signIn(VIEWER) });
+    expect(response.status).toBe(403);
+    expect(statusOf(id)).toBe("pending");
+  });
+
+  it.each(["accepted", "completed", "cancelled"] as const)(
+    "answers 409 when the request is already %s",
+    async (status) => {
+      const id = firstWith(status);
+      const response = await cancelRequest(id, { cookie: await signIn(ADMIN) });
+      expect(response.status).toBe(409);
+      expect((await response.json()).error.currentStatus).toBe(status);
+      expect(statusOf(id)).toBe(status);
+    },
+  );
+
+  it("accepts only one of two simultaneous cancellations", async () => {
+    const cookie = await signIn(ADMIN);
+    const id = firstWith("pending");
+    const responses = await Promise.all([cancelRequest(id, { cookie }), cancelRequest(id, { cookie })]);
+    expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+  });
+
+  it("answers 404 for an unknown request", async () => {
+    expect((await cancelRequest("REQ-1", { cookie: await signIn(ADMIN) })).status).toBe(404);
+  });
+
+  it("refuses a cross-origin call even with a valid admin session", async () => {
+    const id = firstWith("pending");
+    const response = await cancelRequest(id, {
+      cookie: await signIn(ADMIN),
+      origin: "https://attacker.example",
+    });
+    expect(response.status).toBe(403);
+    expect(statusOf(id)).toBe("pending");
+  });
+});
+
+it("hides the test controls unless they are switched on", async () => {
+  const response = await testControls(
+    request("/api/test-controls", { method: "POST", body: { action: "reset" } }),
+  );
+  expect(response.status).toBe(404);
+});
