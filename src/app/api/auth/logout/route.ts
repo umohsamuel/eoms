@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { rejectCrossOrigin } from "@/server/http";
+import { rejectCrossOrigin } from "@/server/route";
 import { getRuntime } from "@/server/runtime";
 import { SESSION_COOKIE } from "@/server/sessions";
 

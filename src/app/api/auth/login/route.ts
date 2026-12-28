@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, json, rejectCrossOrigin, simulateLatency } from "@/server/http";
+import { apiError, json } from "@/server/http";
+import { rejectCrossOrigin, simulateLatency } from "@/server/route";
 import { getRuntime } from "@/server/runtime";
-import { SESSION_COOKIE } from "@/server/sessions";
+import { SESSION_COOKIE, toSessionInfo } from "@/server/sessions";
 import { verifyCredentials } from "@/server/users";
 import type { SessionInfo } from "@/types/auth";
 
@@ -27,10 +28,7 @@ export async function POST(request: NextRequest) {
   sessions.destroy(request.cookies.get(SESSION_COOKIE)?.value);
   const session = sessions.create(user);
 
-  const response = json<SessionInfo>({
-    user,
-    expiresAt: new Date(session.expiresAt).toISOString(),
-  });
+  const response = json<SessionInfo>(toSessionInfo(session));
   response.cookies.set(SESSION_COOKIE, session.id, {
     httpOnly: true,
     sameSite: "lax",

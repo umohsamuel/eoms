@@ -1,7 +1,7 @@
-import type { NextRequest } from "next/server";
 import { HEARTBEAT_MS } from "@/constants/live";
-import { requireSession } from "@/server/http";
+import { withSession } from "@/server/route";
 import { getRuntime } from "@/server/runtime";
+import type { Session } from "@/server/sessions";
 
 /**
  * Live event stream (Server-Sent Events).
@@ -10,15 +10,24 @@ import { getRuntime } from "@/server/runtime";
  * `update` carries a LiveEvent, `heartbeat` proves the connection is alive, and
  * `session_expired` is sent just before the server closes an expired session's stream.
  */
-export async function GET(request: NextRequest) {
-  const { session, denied } = requireSession(request);
-  if (denied) return denied;
+export const GET = withSession(
+  ({ request, session }) =>
+    new Response(eventStream(session, request.signal), {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-store, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    }),
+  { latency: 0 },
+);
 
+function eventStream(session: Session, signal: AbortSignal): ReadableStream<Uint8Array> {
   const { store, sessions } = getRuntime();
   const encoder = new TextEncoder();
   let stop = () => {};
 
-  const stream = new ReadableStream<Uint8Array>({
+  return new ReadableStream({
     start(controller) {
       const send = (name: string, data: unknown) =>
         controller.enqueue(encoder.encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`));
@@ -36,19 +45,11 @@ export async function GET(request: NextRequest) {
         clearInterval(heartbeat);
         unsubscribe();
       };
-      request.signal.addEventListener("abort", stop);
+      signal.addEventListener("abort", stop);
       send("hello", { ...time(), sequence: store.currentSequence });
     },
     cancel() {
       stop();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-store, no-transform",
-      "X-Accel-Buffering": "no",
     },
   });
 }
