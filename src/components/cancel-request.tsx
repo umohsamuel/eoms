@@ -49,7 +49,7 @@ export function CancelRequest({ request, role }: { request: ServiceRequest; role
       >
         {pending && (
           <AlertDialog.Trigger asChild>
-            <Button variant="danger" className="mt-4">
+            <Button variant="primary" className="mt-4">
               Cancel request
             </Button>
           </AlertDialog.Trigger>
@@ -76,7 +76,7 @@ export function CancelRequest({ request, role }: { request: ServiceRequest; role
                 </Button>
               </AlertDialog.Cancel>
               <Button
-                variant="danger"
+                variant="primary"
                 disabled={cancel.isPending || !pending}
                 onClick={() => cancel.mutate(undefined, { onSuccess: () => setOpen(false) })}
               >
