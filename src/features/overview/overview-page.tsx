@@ -8,7 +8,7 @@ import { useNow } from "@/hooks/use-now";
 import { useBoard } from "@/hooks/use-requests";
 import { lastChange, toLife } from "@/lib/request-life";
 import { AcceptTimes } from "./accept-times";
-import { ActivityFeed } from "./activity-feed";
+import { AuditTrail } from "./audit-trail";
 import { CrewPanel } from "./crew-panel";
 import { Headline } from "./headline";
 import { OverviewSkeleton } from "./overview-skeleton";
@@ -42,12 +42,10 @@ export function Overview() {
       <RequestTrends lives={lives} now={now} />
       <div className="grid gap-gutter xl:grid-cols-2">
         <WaitingList lives={lives} now={now} />
-        <CrewPanel />
+        <AcceptTimes lives={lives} now={now} />
       </div>
-      <div className="grid gap-gutter xl:grid-cols-2">
-        <AcceptTimes lives={lives} />
-        <ActivityFeed lives={lives} />
-      </div>
+      <CrewPanel />
+      <AuditTrail lives={lives} />
     </div>
   );
 }

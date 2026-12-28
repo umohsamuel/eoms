@@ -19,7 +19,7 @@ const PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
       await check(page);
       await page.getByRole("slider", { name: "Time shown" }).press("Home");
       for (const table of await page.getByText("Show as a table").all()) await table.click();
-      await expect(page.getByRole("table")).toHaveCount(2);
+      await expect(page.getByRole("table")).toHaveCount(3);
     },
   },
   {

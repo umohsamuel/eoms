@@ -62,25 +62,92 @@
     }
   }
 
-  /* ---------- Just happened ---------- */
+  /* ---------- Waits ---------- */
 
-  .feed-row {
+  .wait-list {
+    margin: 1rem -0.75rem 0;
+  }
+  .wait-row {
     display: grid;
-    grid-template-rows: 1fr;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: var(--radius-inner);
+    transition: background-color 160ms linear;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .feed-row {
-      transition:
-        grid-template-rows 420ms var(--ease-out),
-        opacity 420ms linear;
-      @starting-style {
-        grid-template-rows: 0fr;
-        opacity: 0;
-      }
+  a.wait-row:hover {
+    background: var(--well);
+  }
+
+  /* ---------- Audit trail ---------- */
+
+  .audit {
+    width: 100%;
+    margin-top: 1rem;
+    text-align: left;
+  }
+  .audit th {
+    padding-block: 0.5rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .audit .audit-day th {
+    padding-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .audit td {
+    height: 3rem;
+    padding-right: 1rem;
+  }
+  .audit :is(td, th):last-child {
+    padding-right: 0;
+  }
+  .audit tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 48rem) {
+    .audit,
+    .audit :is(tbody, .audit-day, .audit-day th) {
+      display: block;
     }
-  }
-  .feed-row > * {
-    min-height: 0;
-    overflow: hidden;
+    .audit thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .audit tbody tr:not(.audit-day) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.25rem 1rem;
+      padding-block: 0.75rem;
+    }
+    .audit td {
+      height: auto;
+      padding: 0;
+    }
+    .audit [data-column="who"] {
+      grid-area: 1 / 1;
+    }
+    .audit [data-column="request"] {
+      grid-area: 1 / 2;
+      text-align: right;
+    }
+    .audit [data-column="status"] {
+      grid-area: 2 / 1;
+    }
+    .audit [data-column="time"] {
+      grid-area: 2 / 2;
+      text-align: right;
+    }
+    .audit [data-column="details"] {
+      grid-area: 3 / 1 / auto / -1;
+      font-size: 0.875rem;
+    }
   }
 }

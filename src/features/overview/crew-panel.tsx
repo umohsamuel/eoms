@@ -50,7 +50,7 @@ export function CrewPanel() {
     >
       <QueryError query={query} subject="Providers" className="mt-4" />
       <StreetMap
-        className="mt-4 min-h-80 flex-1 rounded-inner"
+        className="mt-4 h-96 rounded-inner"
         label="Map of where every provider is"
         gestures="none"
         subject={SERVICE_AREA}

@@ -1,5 +1,5 @@
 import { MINUTE } from "@/constants/time";
-import { median } from "@/lib/median";
+import { median } from "@/lib/quantile";
 import type { Life } from "@/lib/request-life";
 
 export type ProviderRecord = { completed: number; medianMinutes: number };

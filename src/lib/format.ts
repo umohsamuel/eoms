@@ -14,6 +14,7 @@ function dateFormat(options: Intl.DateTimeFormatOptions) {
 
 export const formatDay = dateFormat({ day: "numeric", month: "short" });
 export const formatClock = dateFormat({ hour: "2-digit", minute: "2-digit" });
+export const formatExactClock = dateFormat({ hour: "2-digit", minute: "2-digit", second: "2-digit" });
 export const formatFullDateTime = dateFormat({ dateStyle: "medium", timeStyle: "medium" });
 
 export const formatCoordinates = ({ lat, lng }: Coordinates) =>

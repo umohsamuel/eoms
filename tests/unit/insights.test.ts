@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ticksUpTo } from "@/components/charts/ticks";
 import {
+  auditTrail,
   closedInLastHour,
   countsByArrival,
   countsByService,
   LATEST_JOBS,
   openOverTime,
-  recentActivity,
   usualWait,
   waitByService,
   waitingLongest,
@@ -147,17 +147,23 @@ describe("the figures", () => {
     const second = life("F", "accepted", { created: 0, accepted: 4 });
     const none = life("G", "pending", { created: 0 }, "Document run");
     expect(waitByService([...lives, second, none])).toEqual([
-      { service: "Medical delivery", minutes: 20 },
-      { service: "Parcel courier", minutes: 7 },
+      { service: "Medical delivery", usual: 20, low: 20, high: 20 },
+      { service: "Parcel courier", usual: 7, low: 5.5, high: 8.5 },
     ]);
   });
 
-  it("orders activity from newest to oldest and stops at the limit", () => {
-    expect(recentActivity(lives, 3).map(({ key }) => key)).toEqual([
-      "A-completed",
-      "C-accepted",
-      "D-pending",
+  it("lists every change from newest to oldest, with who made it and how long it took", () => {
+    const trail = auditTrail(lives);
+    expect(trail.map(({ time }) => time)).toEqual(trail.map(({ time }) => time).sort((a, b) => b - a));
+    const of = (id: string) =>
+      trail.filter(({ item }) => item.id === id).map(({ status, role, after }) => [status, role, after / 60_000]);
+    expect(of("A")).toEqual([
+      ["completed", "Provider", 20],
+      ["accepted", "Provider", 10],
+      ["pending", "Customer", 0],
     ]);
+    expect(trail.find(({ status }) => status === "cancelled")).toMatchObject({ who: "Avery Stone" });
+    expect(of("D")).toEqual([["pending", "Customer", 0]]);
   });
 
   it("credits a provider with finished jobs only", () => {

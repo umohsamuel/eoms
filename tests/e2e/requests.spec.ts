@@ -23,6 +23,7 @@ test("admin signs in, finds a pending request and cancels it", async ({ page }) 
   await dialog.getByRole("button", { name: "Cancel request" }).click();
 
   await expect(page.getByText(`Request ${id} was cancelled.`)).toBeVisible();
+  await expect(page.getByText("Cancelled by Avery Stone")).toBeVisible();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Cancel request" })).toBeHidden();
 
@@ -154,4 +155,22 @@ test("signing out protects the pages again", async ({ page }) => {
   await expect(page.getByLabel("Password")).toBeVisible();
   await page.goto("/live");
   await expect(page).toHaveURL(/\/login\?next=%2Flive$/);
+});
+
+test("the audit trail says who changed what, and can be narrowed down", async ({ page }) => {
+  await signIn(page, "admin");
+  const trail = page.getByRole("table", { name: "Audit trail" });
+  const changes = trail.getByRole("row").filter({ has: page.getByRole("link") });
+  await expect(changes).toHaveCount(8);
+  await page.getByRole("button", { name: "Show more" }).click();
+  await expect(changes).toHaveCount(16);
+
+  await page.getByRole("combobox", { name: "Show" }).selectOption("cancelled");
+  await expect(changes).toHaveCount(7);
+  await expect(changes.first()).toContainText("Avery Stone Operations Admin");
+
+  const id = await firstPendingId(page);
+  expect((await page.request.post(`/api/requests/${id}/cancel`)).status()).toBe(200);
+  await expect(changes.first()).toContainText(id);
+  await expect(changes).toHaveCount(8);
 });

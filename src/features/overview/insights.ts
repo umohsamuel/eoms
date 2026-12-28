@@ -1,5 +1,6 @@
+import { ROLE_LABELS } from "@/constants/roles";
 import { HOUR, MINUTE } from "@/constants/time";
-import { median } from "@/lib/median";
+import { median, quantile } from "@/lib/quantile";
 import { countsAt, statusAt, type Life } from "@/lib/request-life";
 import type { BoardItem, RequestStatus, RequestSummary } from "@/types/requests";
 
@@ -60,39 +61,76 @@ export function closedInLastHour(lives: Life[], status: RequestStatus, time: num
   ).length;
 }
 
-/** The usual wait before a courier takes a job, in minutes. `null` before the first one. */
-export function usualWait(lives: Life[], time = Infinity): number | null {
-  const latest = lives
+/** The minutes that the latest jobs waited for a provider. */
+function latestWaits(lives: Life[], time: number): number[] {
+  return lives
     .filter(({ accepted }) => accepted !== Infinity && accepted <= time)
     .sort((a, b) => b.accepted - a.accepted)
-    .slice(0, LATEST_JOBS);
-  if (latest.length === 0) return null;
-  return median(latest.map(({ accepted, created }) => (accepted - created) / MINUTE));
+    .slice(0, LATEST_JOBS)
+    .map(({ accepted, created }) => (accepted - created) / MINUTE);
 }
 
-export type ServiceWait = { service: string; minutes: number };
+/** The usual wait before a provider accepts, in minutes. `null` before the first one. */
+export function usualWait(lives: Life[], time = Infinity): number | null {
+  const waits = latestWaits(lives, time);
+  return waits.length === 0 ? null : median(waits);
+}
 
-/** The usual wait of each service, slowest first. */
+/** In minutes. Half of all waits lie between `low` and `high`. */
+export type ServiceWait = { service: string; usual: number; low: number; high: number };
+
+/** How long each service waits for a provider, slowest first. */
 export function waitByService(lives: Life[]): ServiceWait[] {
   return [...Map.groupBy(lives, ({ item }) => item.service)]
-    .flatMap(([service, group]) => {
-      const minutes = usualWait(group);
-      return minutes === null ? [] : [{ service, minutes }];
-    })
-    .sort((a, b) => b.minutes - a.minutes);
+    .map(([service, group]) => ({ service, waits: latestWaits(group, Infinity) }))
+    .filter(({ waits }) => waits.length > 0)
+    .map(({ service, waits }) => ({
+      service,
+      usual: median(waits),
+      low: quantile(waits, 0.25),
+      high: quantile(waits, 0.75),
+    }))
+    .sort((a, b) => b.usual - a.usual);
 }
 
-export type Activity = { key: string; time: number; status: RequestStatus; item: BoardItem };
+export type Change = {
+  key: string;
+  time: number;
+  /** The status that the request got. */
+  status: RequestStatus;
+  item: BoardItem;
+  who: string;
+  role: string;
+  /** How long the request had its status from before, in milliseconds. */
+  after: number;
+};
 
-export function recentActivity(lives: Life[], limit: number): Activity[] {
-  return lives
-    .flatMap(({ item, created, accepted, closed }) => [
-      { time: created, status: "pending" as const, item },
-      { time: accepted, status: "accepted" as const, item },
-      { time: closed, status: item.status, item },
-    ])
-    .filter(({ time }) => time !== Infinity)
-    .sort((a, b) => b.time - a.time)
-    .slice(0, limit)
-    .map((activity) => ({ ...activity, key: `${activity.item.id}-${activity.status}` }));
+/** Every change of every request, newest first. */
+export function auditTrail(lives: Life[]): Change[] {
+  return lives.flatMap(changesOf).sort((a, b) => b.time - a.time);
+}
+
+function changesOf({ item, created, accepted, closed }: Life): Change[] {
+  const { id, status, provider, customer, cancelledBy } = item;
+  const change = (status: RequestStatus, time: number, after: number, who: string, role: string) => ({
+    key: `${id}-${status}`,
+    time,
+    status,
+    item,
+    who,
+    role,
+    after,
+  });
+  const changes = [change("pending", created, 0, customer, "Customer")];
+  const byProvider = provider?.name ?? "Unknown";
+  if (accepted !== Infinity) {
+    changes.push(change("accepted", accepted, accepted - created, byProvider, "Provider"));
+  }
+  if (status === "completed") {
+    changes.push(change(status, closed, closed - accepted, byProvider, "Provider"));
+  }
+  if (status === "cancelled") {
+    changes.push(change(status, closed, closed - created, cancelledBy ?? "Unknown", ROLE_LABELS.admin));
+  }
+  return changes;
 }
