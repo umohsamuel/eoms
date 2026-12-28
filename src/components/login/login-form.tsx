@@ -3,8 +3,10 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { STORAGE_KEYS } from "@/constants/storage";
 import { api, ApiError } from "@/lib/api-client";
 import { gsap, motionAllowed } from "@/lib/motion";
+import { save } from "@/lib/storage";
 
 type Props = { returnTo: string; sessionExpired: boolean };
 
@@ -77,10 +79,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
 }
 
 async function closeCurtain(curtain: HTMLElement | null): Promise<void> {
-  try {
-    sessionStorage.removeItem("booted");
-  } catch {
-  }
+  save("sessionStorage", STORAGE_KEYS.booted, null);
   if (!curtain || !motionAllowed()) return;
   curtain.style.visibility = "visible";
   await gsap.fromTo(

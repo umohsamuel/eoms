@@ -4,7 +4,10 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROUTES } from "@/constants/routes";
+import { STORAGE_KEYS } from "@/constants/storage";
 import { useCurrentUser } from "@/hooks/use-operations";
+import { motionAllowed } from "@/lib/motion";
+import { save } from "@/lib/storage";
 import type { User } from "@/types/auth";
 import { BootLoader } from "./boot-loader";
 import { ConnectionBanner } from "./connection-banner";
@@ -91,12 +94,9 @@ function toggleRail(content: HTMLElement): void {
   const before = left();
   const narrow = before < 150;
   root.dataset.rail = narrow ? "wide" : "narrow";
-  try {
-    localStorage.setItem("rail", root.dataset.rail);
-  } catch {
-  }
+  save("localStorage", STORAGE_KEYS.rail, root.dataset.rail);
   content.animate([{ transform: `translateX(${before - left()}px)` }, { transform: "none" }], {
-    duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420,
+    duration: motionAllowed() ? 420 : 0,
     easing: "cubic-bezier(0.22, 1, 0.36, 1)",
   });
 }

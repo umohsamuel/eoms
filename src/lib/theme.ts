@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { STORAGE_KEYS } from "@/constants/storage";
+import { save } from "./storage";
 
 export type Theme = "light" | "dark";
 
@@ -32,11 +34,7 @@ export function toggleTheme(): void {
     root.dataset.theme = theme;
     window.dispatchEvent(new Event(CHANGED));
   };
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    // Storage can be blocked. The choice then lasts until the page is reloaded.
-  }
+  save("localStorage", STORAGE_KEYS.theme, theme);
   if (!document.startViewTransition) return apply();
   root.dataset.switching = "theme";
   void document.startViewTransition(apply).finished.finally(() => delete root.dataset.switching);

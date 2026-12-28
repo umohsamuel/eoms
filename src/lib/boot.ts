@@ -1,3 +1,6 @@
+import { STORAGE_KEYS } from "@/constants/storage";
+import { save } from "./storage";
+
 const REVEALED = "revealed";
 
 export function whenRevealed(run: () => void): () => void {
@@ -16,8 +19,5 @@ export function reveal(): void {
 
 export function finishBoot(): void {
   delete document.documentElement.dataset.boot;
-  try {
-    sessionStorage.setItem("booted", "1");
-  } catch {
-  }
+  save("sessionStorage", STORAGE_KEYS.booted, "1");
 }
