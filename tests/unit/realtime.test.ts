@@ -51,7 +51,7 @@ function requestEvent(
     occurredAt: TIME,
     entityId: id,
     type: "request.updated",
-    changes: { status, provider: null, updatedAt: TIME, acceptedAt: null, closedAt: null },
+    changes: { status, provider: null, updatedAt: TIME, acceptedAt: null, closedAt: null, cancelledBy: null },
   };
 }
 

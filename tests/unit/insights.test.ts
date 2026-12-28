@@ -32,6 +32,7 @@ function life(id: string, status: RequestStatus, times: Times, service = "Parcel
     createdAt: iso(times.created)!,
     acceptedAt: iso(times.accepted),
     closedAt: iso(times.closed),
+    cancelledBy: status === "cancelled" ? "Avery Stone" : null,
     updatedAt: iso(times.closed ?? times.accepted ?? times.created)!,
     version: 1,
   };

@@ -19,6 +19,8 @@ export type ServiceRequest = {
   createdAt: string;
   acceptedAt: string | null;
   closedAt: string | null;
+  /** The name of whoever cancelled it. */
+  cancelledBy: string | null;
   updatedAt: string;
   /**
    * The sequence number of the last event that changed the request. With it the

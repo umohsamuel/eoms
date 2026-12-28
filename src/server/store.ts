@@ -83,6 +83,7 @@ export class OperationsStore {
       createdAt: request.createdAt,
       acceptedAt: request.acceptedAt,
       closedAt: request.closedAt,
+      cancelledBy: request.cancelledBy,
       updatedAt: request.updatedAt,
       version: request.version,
     }));
@@ -121,11 +122,12 @@ export class OperationsStore {
   }
 
   /** Check and write happen in one synchronous step, so two cancels cannot both succeed. */
-  cancelRequest(id: string): CancelResult {
+  cancelRequest(id: string, by: string): CancelResult {
     const request = this.requests.get(id);
     if (!request) return { outcome: "not_found" };
     if (request.status !== "pending") return { outcome: "conflict", request };
-    return { outcome: "cancelled", request: this.updateRequest(id, { status: "cancelled" }) };
+    const changes = { status: "cancelled", cancelledBy: by } as const;
+    return { outcome: "cancelled", request: this.updateRequest(id, changes) };
   }
 
   createRequest(
@@ -140,6 +142,7 @@ export class OperationsStore {
       createdAt: timestamp,
       acceptedAt: null,
       closedAt: null,
+      cancelledBy: null,
       updatedAt: timestamp,
       version: ++this.sequence,
     };
@@ -156,7 +159,7 @@ export class OperationsStore {
 
   updateRequest(
     id: string,
-    changes: Partial<Pick<ServiceRequest, "status" | "provider">>,
+    changes: Partial<Pick<ServiceRequest, "status" | "provider" | "cancelledBy">>,
   ): ServiceRequest {
     const current = this.requests.get(id);
     if (!current) throw new Error(`Unknown request ${id}`);
@@ -220,6 +223,7 @@ export class OperationsStore {
         provider: request.provider,
         acceptedAt: request.acceptedAt,
         closedAt: request.closedAt,
+        cancelledBy: request.cancelledBy,
         updatedAt: request.updatedAt,
       },
     });

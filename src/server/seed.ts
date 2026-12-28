@@ -6,6 +6,7 @@ import type { RequestStatus, ServiceRequest } from "@/types/requests";
 import { PLACES } from "./places";
 import { createRandom } from "./random";
 import { driveOn, streetRoute } from "./street-routes";
+import { SEED_ADMIN_NAME } from "./users";
 
 const SEED = 20260;
 
@@ -101,6 +102,7 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
       createdAt: iso(createdAt),
       acceptedAt: acceptedAt ? iso(acceptedAt) : null,
       closedAt: closedAt ? iso(closedAt) : null,
+      cancelledBy: status === "cancelled" ? SEED_ADMIN_NAME : null,
       updatedAt: iso(closedAt ?? acceptedAt ?? createdAt),
       version: 0,
     };

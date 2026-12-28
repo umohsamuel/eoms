@@ -24,6 +24,9 @@ const USERS: SeededUser[] = [
   },
 ];
 
+/** Whoever cancelled the requests of the mock data. */
+export const SEED_ADMIN_NAME = USERS[0].name;
+
 export function verifyCredentials(email: string, password: string): User | null {
   const user = USERS.find((candidate) => candidate.email === email.trim().toLowerCase());
   // Hash even for unknown emails, so response time does not reveal which accounts exist.

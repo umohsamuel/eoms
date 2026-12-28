@@ -51,7 +51,7 @@ async function fakeFetch(request: Request): Promise<Response> {
   }
   const cancel = url.pathname.match(/^\/api\/requests\/(.+)\/cancel$/);
   if (cancel) {
-    const result = store.cancelRequest(cancel[1]);
+    const result = store.cancelRequest(cancel[1], "Avery Stone");
     if (result.outcome === "cancelled") return Response.json({ data: result.request });
   }
   return new Response(null, { status: 404 });
@@ -153,6 +153,7 @@ describe("request list", () => {
         updatedAt: request.updatedAt,
         acceptedAt: null,
         closedAt: null,
+        cancelledBy: null,
       },
     });
     act(() => FakeEventSource.latest.emit("update", event(request.version + 2, "accepted")));

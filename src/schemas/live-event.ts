@@ -31,6 +31,7 @@ const requestEventSchema = z.object({
     provider: z.nullable(providerRefSchema),
     acceptedAt: z.nullable(z.iso.datetime()),
     closedAt: z.nullable(z.iso.datetime()),
+    cancelledBy: z.nullable(z.string()),
     updatedAt: z.iso.datetime(),
   }),
 });

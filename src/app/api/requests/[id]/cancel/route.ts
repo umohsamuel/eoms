@@ -5,8 +5,8 @@ import type { ApiData } from "@/types/api";
 import type { ServiceRequest } from "@/types/requests";
 
 export const POST = withSession<{ id: string }>(
-  ({ params: { id } }) => {
-    const result = getRuntime().store.cancelRequest(id);
+  ({ params: { id }, session }) => {
+    const result = getRuntime().store.cancelRequest(id, session.user.name);
     switch (result.outcome) {
       case "not_found":
         return apiError(404, "not_found", `Request ${id} does not exist.`);

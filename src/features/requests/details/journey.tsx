@@ -77,10 +77,18 @@ function Wait({ duration, status }: { duration: number; status?: RequestStatus }
   );
 }
 
-function toSteps({ status, createdAt, acceptedAt, closedAt, provider }: ServiceRequest): Step[] {
+function toSteps({
+  status,
+  createdAt,
+  acceptedAt,
+  closedAt,
+  cancelledBy,
+  provider,
+}: ServiceRequest): Step[] {
   const requested: Step = { status: "pending", label: "Requested", at: createdAt };
   if (status === "cancelled") {
-    return [requested, { status, label: "Cancelled", at: closedAt }];
+    const label = cancelledBy ? `Cancelled by ${cancelledBy}` : "Cancelled";
+    return [requested, { status, label, at: closedAt }];
   }
   return [
     requested,
