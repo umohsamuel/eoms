@@ -19,6 +19,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The default corner would cover the sign-out button.
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,4 +1,4 @@
-import { AppShell } from "@/components/app-shell";
+import { AppShell } from "@/components/shell/app-shell";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { getCurrentUser } from "@/server/auth";
 
