@@ -50,5 +50,11 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
-  }
+  },
+  "browserslist": [
+    "chrome 125",
+    "edge 125",
+    "firefox 128",
+    "safari 18"
+  ]
 }
