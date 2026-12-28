@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ROLE_LABELS } from "@/constants/roles";
 import type { ApiErrorBody } from "@/types/api";
 import type { Role } from "@/types/auth";
+import { env } from "./env";
 import { getRuntime } from "./runtime";
 import { SESSION_COOKIE, type Session } from "./sessions";
 
@@ -52,6 +53,6 @@ export function rejectCrossOrigin(request: NextRequest): NextResponse | null {
 }
 
 export async function simulateLatency(factor = 1): Promise<void> {
-  const base = Number(process.env.API_LATENCY_MS ?? 250);
+  const base = env.latencyMs;
   if (base > 0) await new Promise((resolve) => setTimeout(resolve, base * factor));
 }

@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { HOUR, SECOND } from "@/constants/time";
-import type { User } from "@/types/auth";
+import type { SessionInfo, User } from "@/types/auth";
+import { env } from "./env";
 
 export const SESSION_COOKIE = "ops_session";
-const DEFAULT_TTL_SECONDS = 30 * 60;
 const KEEP_EXPIRED_MS = HOUR;
 
 export type Session = { id: string; user: User; expiresAt: number };
@@ -16,7 +16,7 @@ export class SessionStore {
   private sessions = new Map<string, Session>();
 
   constructor(
-    private readonly ttlSeconds = readTtl(),
+    private readonly ttlSeconds = env.sessionTtlSeconds,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -54,7 +54,7 @@ export class SessionStore {
   }
 }
 
-function readTtl(): number {
-  const value = Number(process.env.SESSION_TTL_SECONDS);
-  return Number.isFinite(value) && value > 0 ? value : DEFAULT_TTL_SECONDS;
-}
+export const toSessionInfo = ({ user, expiresAt }: Session): SessionInfo => ({
+  user,
+  expiresAt: new Date(expiresAt).toISOString(),
+});

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { REQUEST_STATUSES } from "@/constants/requests";
 import { liveEventSchema } from "@/schemas/live-event";
+import { env } from "@/server/env";
 import { apiError, json } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
 
@@ -19,7 +20,7 @@ const actionSchema = z.discriminatedUnion("action", [
 
 /** Lets browser tests drive the simulator. Does not exist unless E2E_TEST_CONTROLS=1. */
 export async function POST(request: NextRequest) {
-  if (process.env.E2E_TEST_CONTROLS !== "1") return apiError(404, "not_found", "Not found.");
+  if (!env.testControlsEnabled) return apiError(404, "not_found", "Not found.");
 
   const body = actionSchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return apiError(400, "invalid_body", "Unknown test action.");

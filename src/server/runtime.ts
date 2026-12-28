@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "./env";
 import { SessionStore } from "./sessions";
 import { Simulator } from "./simulator";
 import { OperationsStore } from "./store";
@@ -16,7 +17,7 @@ export function getRuntime(): Runtime {
   if (!globalForRuntime.__opsRuntime) {
     const store = new OperationsStore();
     const simulator = new Simulator(store);
-    if (process.env.SIMULATOR !== "off") simulator.start();
+    if (env.simulatorEnabled) simulator.start();
     globalForRuntime.__opsRuntime = { store, sessions: new SessionStore(), simulator };
   }
   return globalForRuntime.__opsRuntime;
