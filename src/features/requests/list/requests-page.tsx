@@ -1,10 +1,10 @@
 "use client";
 
 import { Words } from "@/components/ui/words";
-import { useListQuery } from "@/hooks/use-list-query";
 import { RequestSearch } from "./request-search";
 import { RequestsTable } from "./requests-table";
 import { StatusFilter } from "./status-filter";
+import { useListQuery } from "./use-list-query";
 
 export function RequestsPage() {
   const { query, update } = useListQuery();

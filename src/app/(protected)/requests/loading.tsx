@@ -1,1 +1,1 @@
-export { RequestsSkeleton as default } from "@/components/requests/requests-skeleton";
+export { RequestsSkeleton as default } from "@/features/requests/list/requests-skeleton";

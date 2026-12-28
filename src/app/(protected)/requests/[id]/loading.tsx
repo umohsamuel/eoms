@@ -1,1 +1,1 @@
-export { DetailsSkeleton as default } from "@/components/requests/details-skeleton";
+export { DetailsSkeleton as default } from "@/features/requests/details/details-skeleton";

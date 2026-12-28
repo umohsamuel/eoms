@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { RequestDetails } from "@/components/requests/request-details";
 import { API_ROUTES } from "@/constants/api";
 import { requestRoute } from "@/constants/routes";
+import { RequestDetails } from "@/features/requests/details/request-details";
 import { requireUser } from "@/server/auth";
 import { preloadData } from "@/server/preload";
 
