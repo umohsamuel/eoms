@@ -1,22 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { RequestGlyph } from "@/components/domain/status";
+import { Panel } from "@/components/ui/panel";
 import { requestRoute } from "@/constants/routes";
 import { formatClock } from "@/lib/format";
-import { recentActivity, type Activity, type Life } from "@/lib/insights";
+import type { Life } from "@/lib/request-life";
+import { recentActivity, type Activity } from "./insights";
 
-const SHOWN = 10;
+const SHOWN = 8;
 
 export function ActivityFeed({ lives }: { lives: Life[] }) {
   const activity = useMemo(() => recentActivity(lives, SHOWN), [lives]);
   return (
-    <section aria-labelledby="activity-title" className="panel p-6 sm:p-7">
-      <h2 id="activity-title" className="title">
-        Just happened
-      </h2>
-      <ol className="mt-4">
+    <Panel title="Just happened">
+      <ol className="mt-3">
         {activity.map((entry) => (
           <li key={entry.key} className="feed-row">
             <Link
@@ -35,19 +34,28 @@ export function ActivityFeed({ lives }: { lives: Life[] }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Panel>
   );
 }
 
-function describe({ status, item }: Activity): string {
+function describe({ status, item }: Activity): ReactNode {
+  const id = <span className="whitespace-nowrap">{item.id}</span>;
   switch (status) {
     case "pending":
       return `${item.customer} asked for a ${item.service.toLowerCase()}`;
     case "accepted":
-      return `${item.provider?.name} took ${item.id}`;
+      return (
+        <>
+          {item.provider?.name} took {id}
+        </>
+      );
     case "completed":
-      return `${item.provider?.name} completed ${item.id}`;
+      return (
+        <>
+          {item.provider?.name} completed {id}
+        </>
+      );
     case "cancelled":
-      return `${item.id} was cancelled`;
+      return <>{id} was cancelled</>;
   }
 }

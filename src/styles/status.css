@@ -1,0 +1,30 @@
+@layer components {
+  /* A block in the colour of a request's status. Without one, the request is still loading. */
+  .status-block {
+    --focus: currentColor;
+    --ink-soft: color-mix(in srgb, currentColor 84%, transparent);
+    color-scheme: dark;
+    background-color: var(--board);
+    color: var(--ink);
+    transition:
+      background-color 480ms var(--ease-flip),
+      color 240ms linear;
+  }
+  .status-block[data-status="pending"] {
+    --tangerine: currentColor;
+    color-scheme: light;
+    background-color: var(--tangerine-block);
+    color: var(--on-tangerine);
+  }
+  .status-block[data-status="accepted"] {
+    --lilac: currentColor;
+    color-scheme: inherit;
+    background-color: var(--lilac-block);
+    color: var(--on-lilac);
+  }
+  .status-block[data-status="cancelled"] {
+    --edge: currentColor;
+    color-scheme: inherit;
+    background-color: light-dark(#cfd9cc, #22342c);
+  }
+}

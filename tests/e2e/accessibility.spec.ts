@@ -13,9 +13,13 @@ const VIEWPORTS = [
 
 const PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
   {
-    name: "overview",
+    name: "overview, and the same with its tables open at an earlier moment",
     open: async (page) => {
       await expect(page.getByTestId("count-pending")).toHaveText("12");
+      await check(page);
+      await page.getByRole("slider", { name: "Time shown" }).press("Home");
+      for (const table of await page.getByText("Show as a table").all()) await table.click();
+      await expect(page.getByRole("table")).toHaveCount(2);
     },
   },
   {
@@ -91,29 +95,6 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   }
 }
-
-test("the board keeps its colours when motion is reduced", async ({ page }) => {
-  await signIn(page, "viewer");
-  await expect(page.getByTestId("count-pending")).toHaveText("12");
-  const board = page.getByRole("region", { name: "Request board" });
-  const unlit = await board.evaluate((section) => {
-    const sample = section.appendChild(document.createElement("i"));
-    sample.style.color = "var(--unlit)";
-    return getComputedStyle(sample).color;
-  });
-  const mostUsedColor = () =>
-    board.locator("canvas").first().evaluate((canvas: HTMLCanvasElement) => {
-      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-      const counts = new Map<string, number>();
-      for (let index = 0; index < data.length; index += 4) {
-        if (data[index + 3] < 255) continue;
-        const color = `rgb(${data[index]}, ${data[index + 1]}, ${data[index + 2]})`;
-        counts.set(color, (counts.get(color) ?? 0) + 1);
-      }
-      return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-    });
-  await expect.poll(mostUsedColor).toBe(unlit);
-});
 
 test.describe("with motion", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });

@@ -81,18 +81,32 @@ test("a filtered view survives a reload", async ({ page }) => {
   await expect(page.getByText("10 requests, page 1 of 1")).toBeVisible();
 });
 
-test("the overview rewinds to an earlier moment and returns to now", async ({ page }) => {
+test("the overview goes back in time, by hand or as a replay, and returns to now", async ({ page }) => {
   await signIn(page, "viewer");
   const pending = page.getByTestId("count-pending");
   await expect(pending).toHaveText("12");
 
-  await page.getByRole("slider", { name: "Rewind the board" }).press("Home");
-  await expect(page.getByText(/^The board at \d\d:\d\d$/)).toBeVisible();
+  const time = page.getByRole("slider", { name: "Time shown" });
+  await time.press("Home");
+  await expect(time).toHaveAttribute("aria-valuetext", /^\d\d:\d\d, \d+ waiting, \d+ on the way$/);
+  await expect(page.getByText(/^Counts and charts at \d\d:\d\d$/)).toBeVisible();
   await expect(pending).not.toHaveText("12");
   await expect(page.getByTestId("count-completed")).not.toHaveText("12");
-
   await page.getByRole("button", { name: "Back to now" }).click();
   await expect(pending).toHaveText("12");
+
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(pending).not.toHaveText("12");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Back to now" }).click();
+  await expect(pending).toHaveText("12");
+});
+
+test("a status card opens the requests that it counts", async ({ page }) => {
+  await signIn(page, "viewer");
+  await page.getByRole("link", { name: /^Pending 12 Longest wait \d+ min$/ }).click();
+  await expect(page).toHaveURL("/requests?status=pending");
+  await expect(page.getByText("12 requests, page 1 of 2")).toBeVisible();
 });
 
 test("any request is a few keystrokes away", async ({ page }) => {

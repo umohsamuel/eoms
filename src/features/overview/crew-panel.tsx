@@ -26,6 +26,20 @@ export function CrewPanel() {
   return (
     <Panel
       title="Where the crew is"
+      note={
+        providers && (
+          <ul className="flex flex-wrap gap-x-4">
+            {GROUPS.map(({ status, label }) => (
+              <li key={status}>
+                <span className="font-semibold text-ink">
+                  {providers.filter((provider) => provider.status === status).length}
+                </span>{" "}
+                {label}
+              </li>
+            ))}
+          </ul>
+        )
+      }
       aside={
         <ButtonLink href={ROUTES.live} variant="secondary">
           Open live map
@@ -33,20 +47,7 @@ export function CrewPanel() {
       }
       className="flex flex-col"
     >
-      {providers ? (
-        <ul className="flex flex-wrap gap-x-5 text-soft">
-          {GROUPS.map(({ status, label }) => (
-            <li key={status}>
-              <span className="font-semibold text-ink">
-                {providers.filter((provider) => provider.status === status).length}
-              </span>{" "}
-              {label}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <QueryError query={query} subject="Providers" className="mt-4" />
-      )}
+      <QueryError query={query} subject="Providers" className="mt-4" />
       <StreetMap
         className="mt-5 min-h-[20rem] flex-1 rounded-inner"
         label="Map of where every provider is"
