@@ -112,3 +112,8 @@ body {
     transition: none;
   }
 }
+
+/* Quieter street tiles, so the markers are the most prominent thing on the map. */
+.leaflet-tile-pane {
+  filter: saturate(0.35) brightness(1.08) contrast(0.9);
+}
