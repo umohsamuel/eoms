@@ -305,46 +305,6 @@
 
   /* ---------- Request details ---------- */
 
-  .status-hero {
-    --unlit: color-mix(in srgb, currentColor 11%, transparent);
-    --focus: currentColor;
-  }
-
-  .status-hero.is-loading {
-    color-scheme: dark;
-    background: light-dark(var(--board), var(--board));
-    color: var(--ink);
-  }
-
-  .status-hero.is-pending {
-    color-scheme: light;
-    background: var(--tangerine-block);
-    color: var(--on-tangerine);
-  }
-
-  .status-hero.is-accepted {
-    background: var(--lilac-block);
-    color: var(--on-lilac);
-  }
-
-  .status-hero.is-completed {
-    color-scheme: dark;
-    background: light-dark(var(--board), var(--board));
-    color: var(--ink);
-  }
-
-  .status-hero.is-cancelled {
-    background: light-dark(#cfd9cc, #22342c);
-    color: var(--ink);
-  }
-
-  .hero-status {
-    --tangerine: currentColor;
-    --lilac: currentColor;
-    --edge: currentColor;
-    font-size: 1.125rem;
-  }
-
   .journey-line {
     display: block;
     width: 2px;

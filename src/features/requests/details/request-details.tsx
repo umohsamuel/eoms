@@ -13,7 +13,7 @@ import { CancelRequest } from "./cancel-request";
 import { FactsSkeleton, SituationSkeleton } from "./details-skeleton";
 import { RequestFacts } from "./request-facts";
 import { Situation } from "./situation";
-import { StatusHero } from "./status-hero";
+import { RequestTitle, StatusHero } from "./status-hero";
 
 export function RequestDetails({ id, user: initialUser }: { id: string; user: User }) {
   const { data: user = initialUser } = useCurrentUser(initialUser);
@@ -40,11 +40,11 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
       <QueryError query={query} subject="This request" />
       <StatusHero status={request?.status}>
         <BackLink />
-        <h1 className="display mt-6 text-[clamp(3.25rem,10vw,8.5rem)] tabular-nums">{id}</h1>
+        <RequestTitle>{id}</RequestTitle>
         {request ? (
           <div className="mt-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div>
-              <p role="status" className="hero-status">
+              <p role="status" className="text-lg">
                 <RequestStatusBadge key={request.status} status={request.status} />
               </p>
               <Situation request={request} />

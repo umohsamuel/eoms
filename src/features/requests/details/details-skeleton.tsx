@@ -1,9 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { DotText } from "@/components/brand/dot-text";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
-import { StatusHero } from "./status-hero";
+import { RequestTitle, StatusHero } from "./status-hero";
 
 export function DetailsSkeleton() {
   const { id } = useParams<{ id?: string }>();
@@ -11,9 +10,7 @@ export function DetailsSkeleton() {
     <div className="space-y-4 pt-1 sm:space-y-5">
       <StatusHero>
         <div className="h-11" />
-        <div className="mt-6 aspect-[45/7] w-full max-w-[46rem]">
-          {id && <DotText text={decodeURIComponent(id)} lit={false} className="w-full" />}
-        </div>
+        {id && <RequestTitle>{decodeURIComponent(id)}</RequestTitle>}
         <SituationSkeleton />
       </StatusHero>
       <FactsSkeleton />
@@ -23,7 +20,7 @@ export function DetailsSkeleton() {
 
 export function SituationSkeleton() {
   return (
-    <Loading label="Loading request…" className="mt-7 space-y-3 [--skeleton-surface:var(--board)]">
+    <Loading label="Loading request…" className="mt-7 space-y-3">
       <Skeleton className="h-6 w-28" />
       <Skeleton index={1} className="h-8 w-[min(100%,30rem)]" />
     </Loading>
@@ -33,9 +30,7 @@ export function SituationSkeleton() {
 export function FactsSkeleton() {
   return (
     <div className="loading grid gap-4 sm:gap-5 lg:grid-cols-[7fr_5fr]">
-      <div className="board h-[30rem] overflow-hidden rounded-panel [--skeleton-surface:var(--board)] lg:h-[34rem]">
-        <Skeleton className="size-full rounded-none [--pitch:0.5625rem]" />
-      </div>
+      <div className="street-map h-[30rem] rounded-panel lg:h-[34rem]" />
       <div className="panel space-y-8 p-6 sm:p-7">
         {[0, 1, 2, 3].map((index) => (
           <div key={index} className="flex gap-4">
