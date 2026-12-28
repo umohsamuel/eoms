@@ -1,0 +1,208 @@
+import {
+  REQUEST_STATUSES,
+  type LiveEvent,
+  type PageMeta,
+  type Provider,
+  type RequestListQuery,
+  type RequestSortField,
+  type RequestSummary,
+  type ServiceRequest,
+} from "@/lib/contracts";
+import { createSeed } from "./seed";
+
+type Listener = (event: LiveEvent) => void;
+
+export type CancelResult =
+  | { outcome: "cancelled"; request: ServiceRequest }
+  | { outcome: "not_found" }
+  | { outcome: "conflict"; request: ServiceRequest };
+
+/**
+ * In-memory source of truth. The API handlers and the simulator both write
+ * through it, and every write emits an event, so REST and live data cannot drift.
+ */
+export class OperationsStore {
+  private requests = new Map<string, ServiceRequest>();
+  private providers = new Map<string, Provider>();
+  private listeners = new Set<Listener>();
+  private sequence = 0;
+
+  constructor(private readonly now: () => number = Date.now) {
+    this.reset();
+  }
+
+  reset(): void {
+    // Starting from the clock keeps sequences increasing across a restart, so a
+    // tab that stayed open does not mistake the new server's events for old ones.
+    this.sequence = Math.max(this.sequence + 1, this.now());
+    const seed = createSeed(this.now());
+    const version = this.sequence;
+    this.requests = new Map(seed.requests.map((r) => [r.id, { ...r, version }]));
+    this.providers = new Map(seed.providers.map((p) => [p.id, { ...p, version }]));
+  }
+
+  get currentSequence(): number {
+    return this.sequence;
+  }
+
+  get requestCount(): number {
+    return this.requests.size;
+  }
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Sends an event as is. Used directly only to simulate duplicate or late delivery. */
+  broadcast(event: LiveEvent): void {
+    for (const listener of [...this.listeners]) listener(event);
+  }
+
+  getRequest(id: string): ServiceRequest | undefined {
+    return this.requests.get(id);
+  }
+
+  listAllRequests(): ServiceRequest[] {
+    return [...this.requests.values()];
+  }
+
+  listProviders(): Provider[] {
+    return [...this.providers.values()];
+  }
+
+  summary(): RequestSummary {
+    const counts: RequestSummary = { pending: 0, accepted: 0, completed: 0, cancelled: 0 };
+    for (const request of this.requests.values()) counts[request.status] += 1;
+    return counts;
+  }
+
+  queryRequests(query: RequestListQuery): { data: ServiceRequest[]; meta: PageMeta } {
+    const needle = query.search.toLowerCase();
+    const matches = this.listAllRequests().filter(
+      (request) =>
+        (query.status === "all" || request.status === query.status) &&
+        (needle === "" ||
+          [request.id, request.customer, request.provider?.name ?? ""].some((text) =>
+            text.toLowerCase().includes(needle),
+          )),
+    );
+    matches.sort((a, b) => compareRequests(a, b, query.sort, query.order));
+
+    const totalPages = Math.max(1, Math.ceil(matches.length / query.pageSize));
+    // Live changes can shrink a filtered list under the user, so clamp to the last page.
+    const page = Math.min(query.page, totalPages);
+    const start = (page - 1) * query.pageSize;
+    return {
+      data: matches.slice(start, start + query.pageSize),
+      meta: { page, pageSize: query.pageSize, totalItems: matches.length, totalPages },
+    };
+  }
+
+  /** Check and write happen in one synchronous step, so two cancels cannot both succeed. */
+  cancelRequest(id: string): CancelResult {
+    const request = this.requests.get(id);
+    if (!request) return { outcome: "not_found" };
+    if (request.status !== "pending") return { outcome: "conflict", request };
+    return { outcome: "cancelled", request: this.updateRequest(id, { status: "cancelled" }) };
+  }
+
+  createRequest(
+    input: Omit<ServiceRequest, "status" | "provider" | "createdAt" | "updatedAt" | "version">,
+  ): ServiceRequest {
+    const timestamp = this.timestamp();
+    const request: ServiceRequest = {
+      ...input,
+      status: "pending",
+      provider: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      version: ++this.sequence,
+    };
+    this.requests.set(request.id, request);
+    this.emitRequest("request.created", request);
+    return request;
+  }
+
+  updateRequest(
+    id: string,
+    changes: Partial<Pick<ServiceRequest, "status" | "provider">>,
+  ): ServiceRequest {
+    const current = this.requests.get(id);
+    if (!current) throw new Error(`Unknown request ${id}`);
+    const next = { ...current, ...changes, updatedAt: this.timestamp(), version: ++this.sequence };
+    this.requests.set(id, next);
+    this.emitRequest("request.updated", next);
+    return next;
+  }
+
+  updateProvider(
+    id: string,
+    changes: Partial<Pick<Provider, "status" | "position" | "activeRequestId">>,
+  ): Provider {
+    const current = this.providers.get(id);
+    if (!current) throw new Error(`Unknown provider ${id}`);
+    const next = {
+      ...current,
+      ...changes,
+      lastLocationAt: this.timestamp(),
+      version: ++this.sequence,
+    };
+    this.providers.set(id, next);
+    this.broadcast({
+      eventId: `evt-${next.version}`,
+      sequence: next.version,
+      occurredAt: next.lastLocationAt,
+      entityId: id,
+      type: "provider.updated",
+      changes: {
+        status: next.status,
+        position: next.position,
+        lastLocationAt: next.lastLocationAt,
+        activeRequestId: next.activeRequestId,
+      },
+    });
+    return next;
+  }
+
+  private emitRequest(type: "request.created" | "request.updated", request: ServiceRequest): void {
+    this.broadcast({
+      eventId: `evt-${request.version}`,
+      sequence: request.version,
+      occurredAt: request.updatedAt,
+      entityId: request.id,
+      type,
+      changes: {
+        status: request.status,
+        provider: request.provider,
+        updatedAt: request.updatedAt,
+      },
+    });
+  }
+
+  private timestamp(): string {
+    return new Date(this.now()).toISOString();
+  }
+}
+
+function compareRequests(
+  a: ServiceRequest,
+  b: ServiceRequest,
+  field: RequestSortField,
+  order: "asc" | "desc",
+): number {
+  const direction = order === "asc" ? 1 : -1;
+  // Unassigned requests stay at the end whichever way providers are sorted.
+  if (field === "provider" && (!a.provider || !b.provider)) {
+    if (a.provider || b.provider) return a.provider ? -1 : 1;
+  }
+  const primary =
+    field === "status"
+      ? REQUEST_STATUSES.indexOf(a.status) - REQUEST_STATUSES.indexOf(b.status)
+      : sortText(a, field).localeCompare(sortText(b, field), "en", { numeric: true });
+  return primary * direction || a.id.localeCompare(b.id, "en", { numeric: true });
+}
+
+function sortText(request: ServiceRequest, field: Exclude<RequestSortField, "status">): string {
+  return field === "provider" ? (request.provider?.name ?? "") : request[field];
+}
