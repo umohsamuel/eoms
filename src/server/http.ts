@@ -1,5 +1,6 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
+import { ROLE_LABELS } from "@/constants/roles";
 import type { ApiErrorBody } from "@/types/api";
 import type { Role } from "@/types/auth";
 import { getRuntime } from "./runtime";
@@ -32,7 +33,7 @@ export function requireSession(request: NextRequest, role?: Role): Guard {
   }
   if (role && lookup.session.user.role !== role) {
     return {
-      denied: apiError(403, "forbidden", "Only an Operations Admin can perform this action."),
+      denied: apiError(403, "forbidden", `Only an ${ROLE_LABELS[role]} can perform this action.`),
     };
   }
   return { session: lookup.session };

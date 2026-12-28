@@ -1,20 +1,9 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
+import { PROVIDER_STATUS_LABELS } from "@/constants/providers";
+import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import type { ProviderStatus } from "@/types/providers";
 import type { RequestStatus } from "@/types/requests";
-
-export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
-  pending: "Pending",
-  accepted: "Accepted",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-const PROVIDER_STATUS_LABELS: Record<ProviderStatus, string> = {
-  available: "Available",
-  busy: "Busy",
-  offline: "Offline",
-};
 
 type Shape = "waiting" | "moving" | "settled" | "void";
 

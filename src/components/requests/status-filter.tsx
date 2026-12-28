@@ -2,8 +2,8 @@
 
 import clsx from "clsx";
 import { ErrorState } from "@/components/ui/feedback";
-import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
-import { REQUEST_STATUSES } from "@/constants/requests";
+import { RequestGlyph } from "@/components/ui/status";
+import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { useRequestSummary } from "@/hooks/use-operations";
 import type { RequestListQuery } from "@/types/requests";
 

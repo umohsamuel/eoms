@@ -13,8 +13,8 @@ import {
 } from "react";
 import { DotNumber } from "@/components/dots/dot-text";
 import { Segmented } from "@/components/ui/segmented";
-import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
-import { REQUEST_STATUSES } from "@/constants/requests";
+import { RequestGlyph } from "@/components/ui/status";
+import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { requestRoute, requestsRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useSize } from "@/hooks/use-size";

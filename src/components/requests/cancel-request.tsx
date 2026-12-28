@@ -3,6 +3,7 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ROLE_LABELS } from "@/constants/roles";
 import { useCancelRequest } from "@/hooks/use-operations";
 import type { Role } from "@/types/auth";
 import type { ServiceRequest } from "@/types/requests";
@@ -16,7 +17,7 @@ export function CancelRequest({ request, role }: { request: ServiceRequest; role
   if (role !== "admin") {
     return pending ? (
       <p className="max-w-80 text-balance">
-        You have read-only access. An Operations Admin can cancel this request.
+        You have read-only access. An {ROLE_LABELS.admin} can cancel this request.
       </p>
     ) : null;
   }

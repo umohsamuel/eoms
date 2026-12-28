@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { DotText } from "@/components/dots/dot-text";
+import { ROLE_LABELS } from "@/constants/roles";
 import { HOME_ROUTE } from "@/constants/routes";
 import type { User } from "@/types/auth";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
 import { ConnectionLabel, Signal } from "./signal";
-
-const ROLE_LABELS = { admin: "Operations Admin", viewer: "Read-only Viewer" };
 
 export function Rail({ user }: { user: User }) {
   return (
