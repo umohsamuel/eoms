@@ -1,9 +1,8 @@
 import { createContext, useContext } from "react";
 import type { Theme } from "@/hooks/use-theme";
-import type { Coordinates } from "@/types/geo";
+import type { Coordinates, RouteParts } from "@/types/geo";
 
 export type Padding = { top: number; right: number; bottom: number; left: number };
-export type MapRoute = { from: Coordinates; to: Coordinates };
 export type MarkerAnchor = "center" | "bottom";
 
 /** "free" pans at once, "cooperative" leaves scrolling to the page, "none" is a picture. */
@@ -16,7 +15,7 @@ export type Gestures = "free" | "cooperative" | "none";
 export type MapEngine = {
   createMarker: (position: Coordinates, anchor: MarkerAnchor) => MapMarkerHandle;
   setSubject: (places: Coordinates[]) => void;
-  setRoute: (route: MapRoute | null) => void;
+  setRoute: (route: RouteParts | null) => void;
   setTheme: (theme: Theme) => void;
   reload: () => void;
   zoomIn: () => void;
@@ -30,7 +29,8 @@ export type MapMarkerHandle = {
   content: HTMLElement;
   show: () => void;
   hide: () => void;
-  moveTo: (position: Coordinates, glideSeconds: number) => void;
+  /** The last point of the path is the new position. */
+  moveAlong: (path: Coordinates[], seconds: number) => void;
 };
 
 export type StreetsState = "loading" | "shown" | "failed";

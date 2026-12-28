@@ -19,6 +19,8 @@ export const formatFullDateTime = dateFormat({ dateStyle: "medium", timeStyle: "
 export const formatCoordinates = ({ lat, lng }: Coordinates) =>
   `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
+export const formatKilometers = (meters: number) => `${(meters / 1000).toFixed(1)} km`;
+
 export function formatAge(milliseconds: number): string {
   const seconds = Math.floor(milliseconds / SECOND);
   if (seconds < 3) return "just now";

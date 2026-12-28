@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
 import { GET as me } from "@/app/api/auth/me/route";
+import { GET as directions } from "@/app/api/directions/route";
 import { GET as events } from "@/app/api/events/route";
 import { GET as providers } from "@/app/api/providers/route";
 import { POST as cancel } from "@/app/api/requests/[id]/cancel/route";
@@ -11,7 +12,9 @@ import { GET as board } from "@/app/api/requests/board/route";
 import { GET as list } from "@/app/api/requests/route";
 import { GET as summary } from "@/app/api/requests/summary/route";
 import { POST as testControls } from "@/app/api/test-controls/route";
+import { API_ROUTES } from "@/constants/api";
 import { SESSION_COOKIE } from "@/constants/session";
+import { metersBetween } from "@/lib/geo";
 import { getRuntime } from "@/server/runtime";
 import type { RequestStatus } from "@/types/requests";
 
@@ -62,9 +65,10 @@ describe("authentication", () => {
       detail(request("/api/requests/REQ-1001"), params("REQ-1001")),
       cancelRequest(firstWith("pending")),
       providers(request("/api/providers")),
+      directions(request("/api/directions")),
       events(request("/api/events")),
     ]);
-    expect(responses.map(({ status }) => status)).toEqual(Array(8).fill(401));
+    expect(responses.map(({ status }) => status)).toEqual(Array(9).fill(401));
   });
 
   it("sets an HttpOnly cookie and reports the signed-in user", async () => {
@@ -187,4 +191,23 @@ it("hides the test controls unless they are switched on", async () => {
     request("/api/test-controls", { method: "POST", body: { action: "reset" } }),
   );
   expect(response.status).toBe(404);
+});
+
+describe("directions", () => {
+  const ask = async (path: string) => directions(request(path, { cookie: await signIn(VIEWER) }));
+
+  it("leads from one place to another along the streets", async () => {
+    const { pickup, destination } = getRuntime().store.listAllRequests()[0];
+    const response = await ask(API_ROUTES.directions(pickup, destination));
+    const { meters, path } = (await response.json()).data;
+    expect(path.length).toBeGreaterThan(10);
+    expect(path[0]).toEqual({ lat: pickup.lat, lng: pickup.lng });
+    expect(path.at(-1)).toEqual({ lat: destination.lat, lng: destination.lng });
+    expect(meters).toBeGreaterThan(metersBetween(pickup, destination));
+  });
+
+  it("explains what is wrong with a question that it cannot answer", async () => {
+    expect((await ask("/api/directions?from=51.5&to=here")).status).toBe(400);
+    expect((await ask("/api/directions?from=0,0&to=1,1")).status).toBe(404);
+  });
 });

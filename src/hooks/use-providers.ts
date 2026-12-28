@@ -12,3 +12,9 @@ export function useProviders() {
     queryFn: async ({ signal }) => ledger.reconcileAll(await providersService.list(signal)),
   });
 }
+
+/** Whoever is on a request right now. */
+export function useCourierOf(requestId: string) {
+  const { data: providers } = useProviders();
+  return providers?.find(({ activeRequestId }) => activeRequestId === requestId);
+}

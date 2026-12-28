@@ -1,9 +1,16 @@
 import * as z from "zod/mini";
-import { PROVIDER_STATUSES } from "@/constants/providers";
+import { JOB_STAGES, PROVIDER_STATUSES } from "@/constants/providers";
 import { REQUEST_STATUSES } from "@/constants/requests";
-import { coordinatesSchema } from "./coordinates";
+import { coordinatesSchema, placeSchema } from "./coordinates";
 
 const providerRefSchema = z.object({ id: z.string(), name: z.string() });
+
+export const legSchema = z.object({
+  from: placeSchema,
+  to: placeSchema,
+  /** How many meters of it the courier has covered. */
+  driven: z.number().check(z.nonnegative()),
+});
 
 /**
  * `changes` always carries the entity's complete set of mutable fields, so applying
@@ -34,6 +41,9 @@ const providerEventSchema = z.object({
   changes: z.object({
     status: z.enum(PROVIDER_STATUSES),
     position: coordinatesSchema,
+    trail: z.array(coordinatesSchema).check(z.minLength(1)),
+    leg: legSchema,
+    stage: z.nullable(z.enum(JOB_STAGES)),
     lastLocationAt: z.iso.datetime(),
     activeRequestId: z.nullable(z.string()),
   }),

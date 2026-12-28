@@ -11,6 +11,7 @@ import { Panel } from "@/components/ui/panel";
 import { SERVICE_AREA } from "@/constants/map";
 import { liveProviderRoute, ROUTES } from "@/constants/routes";
 import { useProviders } from "@/hooks/use-providers";
+import { activityOf } from "@/lib/activity";
 import type { ProviderStatus } from "@/types/providers";
 
 const GROUPS: { status: ProviderStatus; label: string }[] = [
@@ -55,12 +56,12 @@ export function CrewPanel() {
         subject={SERVICE_AREA}
       >
         {providers?.map((provider) => (
-          <CourierMarker key={provider.id} provider={provider}>
+          <CourierMarker key={provider.id} provider={provider} crew={providers}>
             <Link
               href={liveProviderRoute(provider.id)}
               prefetch={false}
-              title={provider.name}
-              aria-label={`${provider.name}, ${provider.status}. Show on the live map`}
+              title={`${provider.name}, ${activityOf(provider)}`}
+              aria-label={`${provider.name}, ${activityOf(provider)}. Show on the live map`}
               className="marker-button"
             >
               <CourierPin name={provider.name} status={provider.status} />

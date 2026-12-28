@@ -9,7 +9,9 @@ type Props = {
   position: Coordinates;
   /** The part of the marker that points at the position. */
   anchor?: MarkerAnchor;
-  /** How long the marker takes to slide to a new position. */
+  /** The way to `position` from the one before, for a marker that moves. */
+  trail?: Coordinates[];
+  /** How long the marker takes for the trail. */
   glideSeconds?: number;
   children: ReactNode;
 };
@@ -23,18 +25,21 @@ function PlacedMarker({
   map,
   position,
   anchor = "center",
+  trail,
   glideSeconds = 0,
   children,
 }: Props & { map: MapEngine }) {
   const [marker] = useState(() => map.createMarker(position, anchor));
-  const { lat, lng } = position;
 
   useEffect(() => {
     marker.show();
     return marker.hide;
   }, [marker]);
 
-  useEffect(() => marker.moveTo({ lat, lng }, glideSeconds), [marker, lat, lng, glideSeconds]);
+  useEffect(
+    () => marker.moveAlong(trail ?? [position], glideSeconds),
+    [marker, trail, position, glideSeconds],
+  );
 
   return createPortal(children, marker.content);
 }

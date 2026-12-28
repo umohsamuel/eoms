@@ -13,8 +13,8 @@ export const TILE_INDEX = `${TILE_HOST}/planet`;
 
 export const MAP_ZOOM = { min: 8, max: 18, closest: 15 };
 
-/** Opposite corners of the part of London that the couriers work in. */
+/** Opposite corners of the part of London that the couriers drive in. */
 export const SERVICE_AREA: Coordinates[] = [
-  { lat: 51.549, lng: -0.199 },
-  { lat: 51.4605, lng: -0.006 },
+  { lat: 51.551, lng: -0.202 },
+  { lat: 51.459, lng: 0.0105 },
 ];

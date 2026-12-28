@@ -1,6 +1,11 @@
-import type { GeoJSONSourceSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type {
+  FilterSpecification,
+  GeoJSONSourceSpecification,
+  LayerSpecification,
+  StyleSpecification,
+} from "maplibre-gl";
 import type { Theme } from "@/hooks/use-theme";
-import type { MapRoute } from "./map-engine";
+import type { RouteParts } from "@/types/geo";
 
 export const ROUTE_SOURCE = "route";
 
@@ -95,12 +100,15 @@ export function prepareStyle(style: StyleSpecification, theme: Theme, route: Rou
   };
 }
 
-export function routeData(route: MapRoute | null): RouteData {
-  const points = route ? [route.from, route.to] : [];
+export function routeData(route: RouteParts | null): RouteData {
+  const lines = Object.entries(route ?? {}).filter(([, path]) => path.length > 1);
   return {
-    type: "Feature",
-    properties: {},
-    geometry: { type: "LineString", coordinates: points.map(({ lng, lat }) => [lng, lat]) },
+    type: "FeatureCollection",
+    features: lines.map(([part, path]) => ({
+      type: "Feature",
+      properties: { part },
+      geometry: { type: "LineString", coordinates: path.map(({ lng, lat }) => [lng, lat]) },
+    })),
   };
 }
 
@@ -114,22 +122,41 @@ function recolour(layer: LayerSpecification): LayerSpecification {
   return { ...layer, ...rest, paint, layout: { ...layer.layout, ...layout } } as LayerSpecification;
 }
 
-/** Dashed, because it is a straight line and not the way that the courier drives. */
+/** Bold for where the courier is going now, faint for what is done, dashed for what comes later. */
 function routeLayers(theme: Theme): LayerSpecification[] {
   const { line, casing } = ROUTE_COLORS[theme];
+  const round = { "line-cap": "round", "line-join": "round" } as const;
+  const ofPart = (part: keyof RouteParts): FilterSpecification => ["==", ["get", "part"], part];
   return [
     {
       id: "route-casing",
       type: "line",
       source: ROUTE_SOURCE,
-      layout: { "line-cap": "round" },
+      layout: round,
       paint: { "line-color": casing, "line-width": 8, "line-opacity": 0.85 },
+    },
+    {
+      id: "route-done",
+      type: "line",
+      source: ROUTE_SOURCE,
+      filter: ofPart("done"),
+      layout: round,
+      paint: { "line-color": line, "line-width": 4, "line-opacity": 0.35 },
+    },
+    {
+      id: "route-next",
+      type: "line",
+      source: ROUTE_SOURCE,
+      filter: ofPart("next"),
+      paint: { "line-color": line, "line-width": 4, "line-dasharray": [1.5, 1] },
     },
     {
       id: "route",
       type: "line",
       source: ROUTE_SOURCE,
-      paint: { "line-color": line, "line-width": 4, "line-dasharray": [2, 1.25] },
+      filter: ofPart("now"),
+      layout: round,
+      paint: { "line-color": line, "line-width": 5 },
     },
   ];
 }

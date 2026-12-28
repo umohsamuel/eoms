@@ -14,6 +14,14 @@ import type { BoardItem, ServiceRequest } from "@/types/requests";
 import { FakeEventSource } from "./fake-event-source";
 
 const TIME = "2026-01-01T10:00:00.000Z";
+const DEPOT = { label: "Depot", lat: 51.5, lng: -0.1 };
+
+/** Whatever else a location report has to say. */
+const PARKED = {
+  trail: [{ lat: DEPOT.lat, lng: DEPOT.lng }],
+  leg: { from: DEPOT, to: DEPOT, driven: 0 },
+  stage: null,
+};
 
 function providerEvent(sequence: number, lat: number, eventId = `evt-${sequence}`): LiveEvent {
   return {
@@ -23,6 +31,7 @@ function providerEvent(sequence: number, lat: number, eventId = `evt-${sequence}
     entityId: "PRV-01",
     type: "provider.updated",
     changes: {
+      ...PARKED,
       status: "available",
       position: { lat, lng: 0 },
       lastLocationAt: TIME,
@@ -50,6 +59,7 @@ const provider = (version: number, lat: number): Provider => ({
   id: "PRV-01",
   name: "Nadia Osei",
   vehicle: "Van",
+  ...PARKED,
   status: "available",
   position: { lat, lng: 0 },
   lastLocationAt: TIME,

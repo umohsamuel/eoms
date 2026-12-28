@@ -8,13 +8,12 @@ import { Notice } from "@/components/ui/notice";
 import { TILE_HOST } from "@/constants/map";
 import { useTheme } from "@/hooks/use-theme";
 import { onceInView } from "@/lib/scroll";
-import type { Coordinates } from "@/types/geo";
+import type { Coordinates, RouteParts } from "@/types/geo";
 import { loadMap } from "./load-map";
 import {
   MapContext,
   type Gestures,
   type MapEngine,
-  type MapRoute,
   type Padding,
   type StreetsState,
 } from "./map-engine";
@@ -27,9 +26,9 @@ const evenPadding = () => EVEN_PADDING;
 type Props = {
   /** What the map shows, for people who cannot see it. */
   label: string;
-  /** The places to keep in view. */
-  subject: Coordinates[];
-  route?: MapRoute | null;
+  /** The places to keep in view. `null` leaves the view as it is. */
+  subject: Coordinates[] | null;
+  route?: RouteParts | null;
   /** Room to leave for whatever lies on top of the map. Must be the same function on every render. */
   padding?: (width: number) => Padding;
   gestures?: Gestures;
@@ -78,7 +77,10 @@ export function StreetMap({
     };
   }, [label, gestures, padding]);
 
-  useEffect(() => map?.setSubject(JSON.parse(subjectKey)), [map, subjectKey]);
+  useEffect(() => {
+    const places = JSON.parse(subjectKey);
+    if (places) map?.setSubject(places);
+  }, [map, subjectKey]);
   useEffect(() => map?.setRoute(JSON.parse(routeKey)), [map, routeKey]);
   useEffect(() => map?.setTheme(theme), [map, theme]);
 

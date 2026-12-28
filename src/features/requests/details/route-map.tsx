@@ -6,7 +6,9 @@ import { MapControls } from "@/components/map/map-controls";
 import { MapCredit } from "@/components/map/map-credit";
 import { endLetter, PlacePin, type RouteEnd } from "@/components/map/place-pin";
 import { StreetMap } from "@/components/map/street-map";
-import { useProviders } from "@/hooks/use-providers";
+import { useJobRoute } from "@/hooks/use-job-route";
+import { useCourierOf } from "@/hooks/use-providers";
+import { activityOf } from "@/lib/activity";
 import { formatCoordinates } from "@/lib/format";
 import type { Place } from "@/types/geo";
 import type { ServiceRequest } from "@/types/requests";
@@ -14,8 +16,8 @@ import type { ServiceRequest } from "@/types/requests";
 const padding = (width: number) => ({ top: 92, right: 56, bottom: width < 560 ? 232 : 152, left: 56 });
 
 export function RouteMap({ request }: { request: ServiceRequest }) {
-  const { data: providers } = useProviders();
-  const courier = providers?.find((provider) => provider.activeRequestId === request.id);
+  const courier = useCourierOf(request.id);
+  const { route, places } = useJobRoute(request, courier);
   const { pickup, destination } = request;
 
   return (
@@ -24,15 +26,17 @@ export function RouteMap({ request }: { request: ServiceRequest }) {
       label="Map of pickup and destination"
       gestures="cooperative"
       padding={padding}
-      subject={[pickup, destination]}
-      route={{ from: pickup, to: destination }}
+      subject={places ?? [pickup, destination]}
+      route={route}
     >
       <PlacePin end="pickup" place={pickup} />
       <PlacePin end="destination" place={destination} />
       {courier && (
         <CourierMarker provider={courier}>
           <CourierPin name={courier.name} status={courier.status} />
-          <span className="sr-only">{courier.name} is here</span>
+          <span className="sr-only">
+            {courier.name}, {activityOf(courier)}
+          </span>
         </CourierMarker>
       )}
       <MapControls className="absolute top-4 right-4" />

@@ -163,12 +163,15 @@ export class OperationsStore {
 
   updateProvider(
     id: string,
-    changes: Partial<Pick<Provider, "status" | "position" | "activeRequestId">>,
+    changes: Partial<
+      Pick<Provider, "status" | "position" | "trail" | "leg" | "stage" | "activeRequestId">
+    >,
   ): Provider {
     const current = this.providers.get(id);
     if (!current) throw new Error(`Unknown provider ${id}`);
     const next = {
       ...current,
+      trail: [changes.position ?? current.position],
       ...changes,
       lastLocationAt: this.timestamp(),
       version: ++this.sequence,
@@ -183,6 +186,9 @@ export class OperationsStore {
       changes: {
         status: next.status,
         position: next.position,
+        trail: next.trail,
+        leg: next.leg,
+        stage: next.stage,
         lastLocationAt: next.lastLocationAt,
         activeRequestId: next.activeRequestId,
       },

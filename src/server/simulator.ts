@@ -1,14 +1,19 @@
 import { LOCATION_INTERVAL_MS } from "@/constants/live";
 import { MINUTE } from "@/constants/time";
+import { metersBetween } from "@/lib/geo";
 import type { LiveEvent } from "@/schemas/live-event";
-import type { Coordinates } from "@/types/geo";
-import type { Provider } from "@/types/providers";
+import type { Leg, Provider } from "@/types/providers";
 import { createRandom } from "./random";
-import { pickCustomer, pickRoute, requestId, round } from "./seed";
+import { pickCustomer, pickRoute, requestId } from "./seed";
 import type { OperationsStore } from "./store";
+import { driveOn } from "./street-routes";
 
-/** Roughly 150 m of travel per tick. */
-const STEP_DEGREES = 0.0018;
+/** About twelve times as fast as in real life, so that a job takes minutes. */
+const METERS_PER_TICK = 150;
+const STOP_TICKS = 4;
+const BREAK_TICKS = 8;
+const ARRIVAL = { to_pickup: "at_pickup", to_destination: "at_destination" } as const;
+
 const MIN_PENDING = 4;
 const MAX_PENDING = 14;
 const MAX_REQUESTS = 400;
@@ -20,7 +25,7 @@ const URGENCY: Record<string, number> = {
   "Furniture move": 1,
 };
 const SPELL_TICKS = 150;
-const CREATE_EVERY_TICKS = { quiet: 20, busy: 7 };
+const CREATE_EVERY_TICKS = { quiet: 36, busy: 13 };
 
 /** This provider's tracker drops out for part of every cycle, to show stale locations. */
 const FLAKY_PROVIDER_ID = "PRV-03";
@@ -33,7 +38,7 @@ const FLAKY_SILENT_FROM_TICK = 25;
  */
 export class Simulator {
   private random = createRandom(7);
-  private waypoints = new Map<string, Coordinates[]>();
+  private standsUntil = new Map<string, number>();
   private recent: LiveEvent[] = [];
   private ticks = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -58,7 +63,7 @@ export class Simulator {
 
   reset(): void {
     this.random = createRandom(7);
-    this.waypoints.clear();
+    this.standsUntil.clear();
     this.recent = [];
     this.ticks = 0;
   }
@@ -81,42 +86,57 @@ export class Simulator {
     );
   }
 
+  private isStanding({ id }: Provider): boolean {
+    return this.ticks <= (this.standsUntil.get(id) ?? 0);
+  }
+
+  private stand(providerId: string, ticks: number): void {
+    this.standsUntil.set(providerId, this.ticks + ticks);
+  }
+
+  /** To the pickup, a short stop, on to the destination, the hand-over, and a break. */
   private advance(provider: Provider): void {
-    const route = this.waypoints.get(provider.id) ?? this.planRoute(provider);
-    const [target, ...rest] = route;
-    const position = stepTowards(provider.position, target);
-    const arrived = position.lat === target.lat && position.lng === target.lng;
-    const remaining = arrived ? rest : route;
-
-    if (remaining.length > 0) {
-      this.waypoints.set(provider.id, remaining);
-      this.store.updateProvider(provider.id, { position });
-      return;
+    const { id, stage, leg, activeRequestId } = provider;
+    const job = activeRequestId && this.store.getRequest(activeRequestId);
+    if (!job || !stage || this.isStanding(provider)) {
+      this.store.updateProvider(id, {});
+    } else if (stage === "at_pickup") {
+      this.drive(id, "to_destination", { from: job.pickup, to: job.destination, driven: 0 });
+    } else if (stage === "at_destination") {
+      this.finish(id, job.id);
+    } else {
+      this.drive(id, stage, leg);
     }
+  }
 
-    this.waypoints.delete(provider.id);
-    if (provider.activeRequestId) {
-      this.store.updateRequest(provider.activeRequestId, { status: "completed" });
-    }
-    this.store.updateProvider(provider.id, {
-      position,
-      status: "available",
-      activeRequestId: null,
+  private drive(providerId: string, stage: keyof typeof ARRIVAL, leg: Leg): void {
+    const { arrived, ...progress } = driveOn(leg, METERS_PER_TICK);
+    if (arrived) this.stand(providerId, STOP_TICKS);
+    this.store.updateProvider(providerId, {
+      ...progress,
+      stage: arrived ? ARRIVAL[stage] : stage,
     });
   }
 
-  private planRoute(provider: Provider): Coordinates[] {
-    const active = provider.activeRequestId && this.store.getRequest(provider.activeRequestId);
-    if (active) return [toCoordinates(active.pickup), toCoordinates(active.destination)];
-    return [toCoordinates(pickRoute(this.random).pickup)];
+  private finish(providerId: string, requestId: string): void {
+    this.stand(providerId, BREAK_TICKS);
+    this.store.updateRequest(requestId, { status: "completed" });
+    this.store.updateProvider(providerId, {
+      status: "available",
+      activeRequestId: null,
+      stage: null,
+    });
   }
 
   private acceptMostPressing(): void {
-    const pending = this.store.listAllRequests().filter(({ status }) => status === "pending");
-    const provider = this.store
+    const free = this.store
       .listProviders()
-      .find((candidate) => candidate.status === "available" && !this.isSilent(candidate));
-    if (!provider || pending.length <= MIN_PENDING) return;
+      .filter(
+        (provider) =>
+          provider.status === "available" && !this.isSilent(provider) && !this.isStanding(provider),
+      );
+    const pending = this.store.listAllRequests().filter(({ status }) => status === "pending");
+    if (free.length === 0 || pending.length <= MIN_PENDING) return;
 
     const newest = Math.max(...pending.map(({ createdAt }) => Date.parse(createdAt)));
     const [{ request }] = pending
@@ -125,12 +145,20 @@ export class Simulator {
         return { request, pressure: waited * URGENCY[request.service] * (0.5 + this.random()) };
       })
       .sort((a, b) => b.pressure - a.pressure);
-    this.store.updateRequest(request.id, {
+    const { id, pickup } = request;
+    const [nearest] = free.sort(
+      (a, b) => metersBetween(a.position, pickup) - metersBetween(b.position, pickup),
+    );
+    this.store.updateRequest(id, {
       status: "accepted",
-      provider: { id: provider.id, name: provider.name },
+      provider: { id: nearest.id, name: nearest.name },
     });
-    this.waypoints.delete(provider.id);
-    this.store.updateProvider(provider.id, { status: "busy", activeRequestId: request.id });
+    this.store.updateProvider(nearest.id, {
+      status: "busy",
+      activeRequestId: id,
+      stage: "to_pickup",
+      leg: { from: nearest.leg.to, to: pickup, driven: 0 },
+    });
   }
 
   private createRequest(): void {
@@ -152,17 +180,4 @@ export class Simulator {
       this.store.broadcast({ ...oldest, eventId: `${oldest.eventId}-late-${this.ticks}` });
     }
   }
-}
-
-function toCoordinates({ lat, lng }: Coordinates): Coordinates {
-  return { lat, lng };
-}
-
-function stepTowards(from: Coordinates, to: Coordinates): Coordinates {
-  const dLat = to.lat - from.lat;
-  const dLng = to.lng - from.lng;
-  const distance = Math.hypot(dLat, dLng);
-  if (distance <= STEP_DEGREES) return { ...to };
-  const ratio = STEP_DEGREES / distance;
-  return { lat: round(from.lat + dLat * ratio), lng: round(from.lng + dLng * ratio) };
 }

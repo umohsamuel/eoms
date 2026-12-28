@@ -98,6 +98,11 @@
     transform: scale(1.3);
   }
 
+  .courier-spot {
+    translate: calc(var(--beside) * 1.5rem);
+    transition: translate 260ms var(--ease-out);
+  }
+
   .marker-button {
     position: relative;
     display: grid;

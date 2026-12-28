@@ -1,29 +1,13 @@
 import { MINUTE } from "@/constants/time";
+import { pathLength } from "@/lib/path";
 import type { Place } from "@/types/geo";
 import type { Provider } from "@/types/providers";
 import type { RequestStatus, ServiceRequest } from "@/types/requests";
+import { PLACES } from "./places";
 import { createRandom } from "./random";
+import { driveOn, streetRoute } from "./street-routes";
 
 const SEED = 20260;
-
-const PLACES: Place[] = [
-  { label: "King's Cross Station", lat: 51.5308, lng: -0.1238 },
-  { label: "Camden Market", lat: 51.5414, lng: -0.1466 },
-  { label: "Paddington Station", lat: 51.5154, lng: -0.1755 },
-  { label: "Victoria Station", lat: 51.4952, lng: -0.1441 },
-  { label: "London Bridge", lat: 51.5055, lng: -0.0865 },
-  { label: "Shoreditch High Street", lat: 51.5233, lng: -0.0757 },
-  { label: "Canary Wharf", lat: 51.5049, lng: -0.0195 },
-  { label: "Clapham Junction", lat: 51.4643, lng: -0.1704 },
-  { label: "Brixton Village", lat: 51.4625, lng: -0.1122 },
-  { label: "Greenwich Market", lat: 51.4816, lng: -0.0091 },
-  { label: "Notting Hill Gate", lat: 51.5091, lng: -0.1964 },
-  { label: "Angel Islington", lat: 51.5322, lng: -0.1058 },
-  { label: "Elephant & Castle", lat: 51.4946, lng: -0.1005 },
-  { label: "Hackney Central", lat: 51.547, lng: -0.0562 },
-  { label: "Battersea Park", lat: 51.4791, lng: -0.1571 },
-  { label: "Holborn", lat: 51.5174, lng: -0.1201 },
-];
 
 const CUSTOMERS = [
   "Amelia Hart", "Tobias Finch", "Priya Raman", "Oluwaseun Bello", "Greta Lindqvist",
@@ -130,11 +114,8 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
     const base = PLACES[(index * 2 + 1) % PLACES.length];
     return {
       ...provider,
+      ...(active ? underWay(active, base, random()) : waitingAt(base)),
       status: offline ? "offline" : active ? "busy" : "available",
-      position: {
-        lat: round(base.lat + (random() - 0.5) * 0.01),
-        lng: round(base.lng + (random() - 0.5) * 0.01),
-      },
       lastLocationAt: iso(offline ? now - 42 * MINUTE : now),
       activeRequestId: active?.id ?? null,
       version: 0,
@@ -142,6 +123,27 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
   });
 
   return { requests, providers };
+}
+
+type Whereabouts = Pick<Provider, "position" | "trail" | "leg" | "stage">;
+
+function waitingAt(place: Place): Whereabouts {
+  const position = { lat: place.lat, lng: place.lng };
+  return { position, trail: [position], leg: { from: place, to: place, driven: 0 }, stage: null };
+}
+
+/** Somewhere on the first two thirds of the way to the pickup, or of the way from there. */
+function underWay(
+  { pickup, destination }: ServiceRequest,
+  base: Place,
+  chance: number,
+): Whereabouts {
+  const stage = chance < 0.5 ? "to_pickup" : "to_destination";
+  const [from, to] = stage === "to_pickup" ? [base, pickup] : [pickup, destination];
+  const share = ((chance * 2) % 1) * (2 / 3);
+  const meters = pathLength(streetRoute(from, to)) * share;
+  const { position, leg } = driveOn({ from, to, driven: 0 }, meters);
+  return { position, trail: [position], leg, stage };
 }
 
 function spreadOver(random: () => number, count: number, from: number, to: number): number[] {
@@ -153,8 +155,4 @@ function spreadOver(random: () => number, count: number, from: number, to: numbe
     age -= (gap / total) * (from - to);
     return current;
   });
-}
-
-export function round(value: number): number {
-  return Math.round(value * 1e5) / 1e5;
 }

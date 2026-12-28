@@ -1,8 +1,17 @@
-import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import {
+  LngLatBounds,
+  Map as MapLibre,
+  Marker,
+  Point,
+  setWorkerUrl,
+  type GeoJSONSource,
+} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES, MAP_ZOOM, SERVICE_AREA } from "@/constants/map";
+import { samePoint } from "@/lib/geo";
 import { motionAllowed } from "@/lib/motion";
 import type { Coordinates } from "@/types/geo";
+import { glideFrames } from "./glide";
 import type { MapEngine, MapEngineOptions, MapMarkerHandle, StreetsState } from "./map-engine";
 import { prepareStyle, ROUTE_SOURCE, routeData } from "./map-style";
 
@@ -11,10 +20,15 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 const CAMERA_MS = 900;
 const ZOOM_MS = 250;
 
+const boundsOf = (places: Coordinates[]) =>
+  places.reduce((box, { lng, lat }) => box.extend([lng, lat]), new LngLatBounds());
+
 export function openMap(container: HTMLElement, options: MapEngineOptions): MapEngine {
   const { label, gestures, padding, onStreets } = options;
   const map = new MapLibre({
     container,
+    bounds: boundsOf(SERVICE_AREA),
+    fitBoundsOptions: { padding: padding(container.clientWidth) },
     locale: { "Map.Title": label },
     attributionControl: false,
     interactive: gestures !== "none",
@@ -30,7 +44,6 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
   let theme: keyof typeof MAP_STYLES = "light";
   let subject = SERVICE_AREA;
   let line = routeData(null);
-  let framed = false;
   /** The camera stays on the subject until someone moves the map. */
   let following = true;
   let streets: StreetsState = "loading";
@@ -57,8 +70,7 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
   const frame = (duration: number) => {
     // A zoom that is still gliding to its end would cancel this one.
     map.stop();
-    const bounds = subject.reduce((box, { lng, lat }) => box.extend([lng, lat]), new LngLatBounds());
-    map.fitBounds(bounds, {
+    map.fitBounds(boundsOf(subject), {
       padding: padding(container.clientWidth),
       maxZoom: MAP_ZOOM.closest,
       linear: true,
@@ -87,8 +99,7 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
     setSubject: (places) => {
       subject = places;
       following = true;
-      frame(framed ? CAMERA_MS : 0);
-      framed = true;
+      frame(streets === "shown" ? CAMERA_MS : 0);
     },
     setRoute: (route) => {
       line = routeData(route);
@@ -135,21 +146,23 @@ function createMarker(
     },
     /*
      * The marker itself moves at once, so it stays right while the map is dragged. Its content
-     * starts where the marker was and slides after it, which the browser does off the main thread.
+     * starts where the marker was and drives after it, which the browser does off the main thread.
      */
-    moveTo: (next, glideSeconds) => {
-      const offset = new DOMMatrixReadOnly(getComputedStyle(content).transform);
-      const before = map.project(marker.getLngLat());
-      marker.setLngLat(next);
-      const after = map.project(marker.getLngLat());
-      const x = before.x + offset.e - after.x;
-      const y = before.y + offset.f - after.y;
+    moveAlong: (path, seconds) => {
+      const before = marker.getLngLat();
+      const end = path.at(-1)!;
+      if (samePoint(before, end)) return;
+      const { e, f } = new DOMMatrixReadOnly(getComputedStyle(content).transform);
+      const goal = map.project(end);
+      const shown = map.project(before).add(new Point(e, f)).sub(goal);
+      const points = path.map((point) => map.project(point).sub(goal));
+      marker.setLngLat(end);
       settle();
-      if (glideSeconds === 0 || (x === 0 && y === 0) || !motionAllowed()) return;
-      glide = content.animate(
-        { transform: [`translate(${x}px, ${y}px)`, "none"] },
-        { duration: glideSeconds * 1000 },
-      );
+      if (seconds === 0 || !motionAllowed()) return;
+      // After a gap in the reports it starts at the path, instead of crossing the houses to get there.
+      const near = shown.dist(points[0]) < points[0].mag() / 2;
+      const frames = glideFrames(near ? [shown, ...points] : points);
+      if (frames) glide = content.animate(frames, { duration: seconds * 1000 });
     },
   };
 }

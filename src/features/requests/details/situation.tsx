@@ -2,20 +2,23 @@
 
 import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
+import { useCourierOf } from "@/hooks/use-providers";
+import { activityOf } from "@/lib/activity";
 import { formatDuration } from "@/lib/format";
 import type { ServiceRequest } from "@/types/requests";
 
 /** The state of a request in one sentence. */
 export function Situation({ request }: { request: ServiceRequest }) {
   const now = useNow(5 * SECOND);
+  const courier = useCourierOf(request.id);
   return (
     <p className="wide mt-2 max-w-2xl text-[clamp(1.375rem,2.4vw,2rem)] leading-tight font-semibold tracking-tight text-balance">
-      {describe(request, now)}
+      {describe(request, now, courier && activityOf(courier))}
     </p>
   );
 }
 
-function describe(request: ServiceRequest, now: number): string {
+function describe(request: ServiceRequest, now: number, activity = "on the way"): string {
   const { customer, provider, status } = request;
   const created = Date.parse(request.createdAt);
   const accepted = Date.parse(request.acceptedAt ?? request.updatedAt);
@@ -25,7 +28,7 @@ function describe(request: ServiceRequest, now: number): string {
     case "pending":
       return `${customer} has been waiting ${formatDuration(now - created)} for a provider.`;
     case "accepted":
-      return `${courier} has been on it for ${formatDuration(now - accepted)}.`;
+      return `${courier} is ${activity}.`;
     case "completed":
       return `${courier} finished in ${formatDuration(closed - accepted)}.`;
     case "cancelled":

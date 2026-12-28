@@ -9,12 +9,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { QueryError } from "@/components/ui/error-state";
 import { Words } from "@/components/ui/words";
 import { SERVICE_AREA } from "@/constants/map";
+import { useJobRoute } from "@/hooks/use-job-route";
 import { useProviders } from "@/hooks/use-providers";
 import { useRequestDetail } from "@/hooks/use-requests";
-import { closeUp, snap } from "@/lib/geo";
+import { closeUp } from "@/lib/geo";
 import type { Coordinates } from "@/types/geo";
 import type { Provider } from "@/types/providers";
-import type { ServiceRequest } from "@/types/requests";
 import { FeedCounters, PauseButton } from "./feed";
 import { ProviderRowsSkeleton } from "./live-skeleton";
 import { ProviderMarker } from "./provider-marker";
@@ -28,6 +28,7 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
   const { data: providers, error } = query;
   const selected = providers?.find(({ id }) => id === selectedId);
   const { data: job } = useRequestDetail(selected?.activeRequestId ?? null);
+  const { route, places } = useJobRoute(job, selected);
 
   const select = ({ id }: Provider) => setSelectedId(id === selectedId ? null : id);
 
@@ -38,13 +39,14 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
           className="absolute inset-0"
           label="Map of provider locations"
           padding={mapPadding}
-          subject={toSubject(selected, job)}
-          route={job ? { from: job.pickup, to: job.destination } : null}
+          subject={toSubject(selected, places)}
+          route={route}
         >
           {providers?.map((provider) => (
             <ProviderMarker
               key={provider.id}
               provider={provider}
+              crew={providers}
               selected={provider.id === selectedId}
               onSelect={() => select(provider)}
             />
@@ -90,10 +92,10 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
   );
 }
 
-function toSubject(selected: Provider | undefined, job: ServiceRequest | undefined): Coordinates[] {
-  // While the job is still loading, stay put instead of moving the camera twice.
-  if (!selected || (selected.activeRequestId && !job)) return SERVICE_AREA;
-  return job ? [snap(selected.position), job.pickup, job.destination] : closeUp(selected.position);
+/** `null` while a job is still loading, so that the camera moves once instead of twice. */
+function toSubject(selected: Provider | undefined, jobPlaces: Coordinates[] | null) {
+  if (!selected) return SERVICE_AREA;
+  return selected.activeRequestId ? jobPlaces : closeUp(selected.position);
 }
 
 function mapPadding(width: number) {
