@@ -18,7 +18,7 @@ import { RequestStatusBadge } from "@/components/ui/status";
 import { requestRoute } from "@/constants/routes";
 import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
-import { useRequestList } from "@/hooks/use-operations";
+import { useRequestList } from "@/hooks/use-requests";
 import { formatAge, formatClock, formatDay } from "@/lib/format";
 import type { RequestListQuery, RequestSortField, ServiceRequest } from "@/types/requests";
 import { Pagination } from "./pagination";

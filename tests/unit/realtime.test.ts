@@ -1,8 +1,8 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QUERY_KEYS } from "@/constants/query-keys";
 import { LOCATION_STALE_AFTER_MS, SILENCE_LIMIT_MS } from "@/constants/live";
 import { safeReturnPath } from "@/lib/navigation";
-import { queryKeys } from "@/lib/query-keys";
 import { applyEventToCache, resynchronise } from "@/lib/realtime/apply-event";
 import { EventLedger } from "@/lib/realtime/event-ledger";
 import { LiveConnection } from "@/lib/realtime/live-connection";
@@ -91,15 +91,14 @@ describe("applyEventToCache", () => {
       .listAllRequests()
       .map((item): ServiceRequest => ({ ...item, status: "pending", version: 5 }));
     const queryClient = new QueryClient();
-    const listKey = [...queryKeys.requestLists, { page: 1 }];
+    const listKey = [...QUERY_KEYS.requestLists, { page: 1 }];
     queryClient.setQueryData(listKey, { data: [request], meta: {} });
-    queryClient.setQueryData(queryKeys.requestDetail(request.id), { data: request });
-    queryClient.setQueryData(queryKeys.requestBoard, { data: [request] });
+    queryClient.setQueryData(QUERY_KEYS.requestDetail(request.id), request);
+    queryClient.setQueryData(QUERY_KEYS.requestBoard, [request]);
     const shown = () => [
       queryClient.getQueryData<{ data: ServiceRequest[] }>(listKey)?.data[0].status,
-      queryClient.getQueryData<{ data: ServiceRequest }>(queryKeys.requestDetail(request.id))?.data
-        .status,
-      queryClient.getQueryData<{ data: BoardItem[] }>(queryKeys.requestBoard)?.data[0].status,
+      queryClient.getQueryData<ServiceRequest>(QUERY_KEYS.requestDetail(request.id))?.status,
+      queryClient.getQueryData<BoardItem[]>(QUERY_KEYS.requestBoard)?.[0].status,
     ];
 
     applyEventToCache(queryClient, requestEvent(request.id, 7, "accepted"));
@@ -114,7 +113,7 @@ describe("resynchronise", () => {
     const queryClient = new QueryClient();
     const answers: ((lat: number) => void)[] = [];
     const observer = new QueryObserver(queryClient, {
-      queryKey: queryKeys.providers,
+      queryKey: QUERY_KEYS.providers,
       queryFn: () => new Promise<number>((resolve) => answers.push(resolve)),
     });
     observer.subscribe(() => {});

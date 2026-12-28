@@ -9,9 +9,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { api } from "@/lib/api-client";
+import { API_ROUTES } from "@/constants/api";
+import { QUERY_KEYS } from "@/constants/query-keys";
 import { goToLogin } from "@/lib/navigation";
-import { queryKeys } from "@/lib/query-keys";
 import {
   applyEventToCache,
   refreshBoard,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/realtime/apply-event";
 import { EventLedger } from "@/lib/realtime/event-ledger";
 import { INITIAL_SNAPSHOT, LiveConnection } from "@/lib/realtime/live-connection";
+import { authService } from "@/services/auth-service";
 
 const REFRESH_DELAY_MS = 750;
 
@@ -33,7 +34,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 
     const connection = new LiveConnection({
-      createSource: () => new EventSource("/api/events"),
+      createSource: () => new EventSource(API_ROUTES.events),
       onEvent: (event) => {
         const verdict = ledger.accept(event);
         if (verdict !== "applied") return verdict;
@@ -51,8 +52,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       onFailure: () => {
         // If the stream failed because the session ended, this 401 triggers the redirect.
         void queryClient.fetchQuery({
-          queryKey: queryKeys.me,
-          queryFn: ({ signal }) => api.me(signal),
+          queryKey: QUERY_KEYS.me,
+          queryFn: ({ signal }) => authService.me(signal),
           staleTime: 0,
           retry: false,
         }).catch(() => {});

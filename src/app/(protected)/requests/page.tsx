@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RequestsPage } from "@/components/requests/requests-page";
-import { apiPaths } from "@/lib/api-client";
+import { API_ROUTES } from "@/constants/api";
 import { ROUTES, withParams } from "@/constants/routes";
 import { parseListQuery } from "@/schemas/request-list-query";
 import { requireUser } from "@/server/auth";
@@ -13,6 +13,6 @@ export default async function Page({ searchParams }: PageProps<"/requests">) {
     (entry): entry is [string, string] => typeof entry[1] === "string",
   );
   await requireUser(withParams(ROUTES.requests, Object.fromEntries(entries)));
-  preloadData(apiPaths.requests(parseListQuery(new URLSearchParams(entries))));
+  preloadData(API_ROUTES.requestList(parseListQuery(new URLSearchParams(entries))));
   return <RequestsPage />;
 }

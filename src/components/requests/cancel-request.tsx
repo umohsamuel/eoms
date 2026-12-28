@@ -4,7 +4,7 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ROLE_LABELS } from "@/constants/roles";
-import { useCancelRequest } from "@/hooks/use-operations";
+import { useCancelRequest } from "@/hooks/use-requests";
 import type { Role } from "@/types/auth";
 import type { ServiceRequest } from "@/types/requests";
 

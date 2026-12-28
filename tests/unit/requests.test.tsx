@@ -33,19 +33,16 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-type Handler = (
-  url: URL,
-  init?: RequestInit,
-) => Response | undefined | Promise<Response | undefined>;
+type Handler = (url: URL) => Response | undefined | Promise<Response | undefined>;
 
 let store: OperationsStore;
 let override: Handler;
 const calls: string[] = [];
 
-async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const url = new URL(String(input), "http://localhost");
-  calls.push(`${init?.method ?? "GET"} ${url.pathname}`);
-  const overridden = await override(url, init);
+async function fakeFetch(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  calls.push(`${request.method} ${url.pathname}`);
+  const overridden = await override(url);
   if (overridden) return overridden;
   if (url.pathname === "/api/requests/summary") return Response.json({ data: store.summary() });
   if (url.pathname === "/api/requests") {

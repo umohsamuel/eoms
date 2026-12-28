@@ -7,7 +7,7 @@ import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
 import { CourierPin } from "@/components/live/courier-pin";
 import { ErrorState } from "@/components/ui/feedback";
 import { ROUTES } from "@/constants/routes";
-import { useProviders } from "@/hooks/use-operations";
+import { useProviders } from "@/hooks/use-providers";
 import { SERVICE_AREA } from "@/lib/map/labels";
 import type { MapScene } from "@/lib/map/scene";
 import { motionAllowed } from "@/lib/motion";

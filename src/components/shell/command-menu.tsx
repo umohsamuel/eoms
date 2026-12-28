@@ -10,7 +10,7 @@ import { useConnection } from "@/components/realtime-provider";
 import { RequestGlyph } from "@/components/ui/status";
 import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import { requestRoute } from "@/constants/routes";
-import { useBoard } from "@/hooks/use-operations";
+import { useBoard } from "@/hooks/use-requests";
 import { toggleTheme } from "@/lib/theme";
 import type { BoardItem } from "@/types/requests";
 import { PAGES } from "./navigation";

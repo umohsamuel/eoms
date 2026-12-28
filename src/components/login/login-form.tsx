@@ -4,9 +4,10 @@ import { Eye, EyeOff } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { STORAGE_KEYS } from "@/constants/storage";
-import { api, ApiError } from "@/lib/api-client";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { save } from "@/lib/storage";
+import { ApiError } from "@/services/api-error";
+import { authService } from "@/services/auth-service";
 
 type Props = { returnTo: string; sessionExpired: boolean };
 
@@ -24,7 +25,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
     setSubmitting(true);
     setError(null);
     try {
-      await api.login(String(form.get("email")), String(form.get("password")));
+      await authService.login(String(form.get("email")), String(form.get("password")));
       await closeCurtain(curtain.current);
       window.location.assign(returnTo);
     } catch (cause) {

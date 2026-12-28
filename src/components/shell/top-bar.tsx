@@ -8,7 +8,7 @@ import { DotText } from "@/components/dots/dot-text";
 import { RequestGlyph } from "@/components/ui/status";
 import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { requestsRoute } from "@/constants/routes";
-import { useRequestSummary } from "@/hooks/use-operations";
+import { useRequestSummary } from "@/hooks/use-requests";
 import { toggleTheme, useTheme } from "@/lib/theme";
 import { PAGES, useActivePage } from "./navigation";
 import { SignOut } from "./sign-out";

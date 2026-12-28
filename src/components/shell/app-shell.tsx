@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROUTES } from "@/constants/routes";
 import { STORAGE_KEYS } from "@/constants/storage";
-import { useCurrentUser } from "@/hooks/use-operations";
+import { useCurrentUser } from "@/hooks/use-session";
 import { motionAllowed } from "@/lib/motion";
 import { save } from "@/lib/storage";
 import type { User } from "@/types/auth";

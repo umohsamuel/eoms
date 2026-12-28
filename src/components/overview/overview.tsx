@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ErrorState } from "@/components/ui/feedback";
-import { useBoard } from "@/hooks/use-operations";
+import { useBoard } from "@/hooks/use-requests";
 import { toLife } from "@/lib/insights";
 import { AcceptTimes } from "./accept-times";
 import { ActivityFeed } from "./activity-feed";

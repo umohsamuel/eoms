@@ -3,8 +3,8 @@
 import clsx from "clsx";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
-import { api } from "@/lib/api-client";
 import { goToLogin } from "@/lib/navigation";
+import { authService } from "@/services/auth-service";
 
 export function SignOut({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
@@ -12,7 +12,7 @@ export function SignOut({ compact = false }: { compact?: boolean }) {
   async function signOut() {
     setState("busy");
     try {
-      await api.logout();
+      await authService.logout();
       goToLogin();
     } catch {
       setState("failed");

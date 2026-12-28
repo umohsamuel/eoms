@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DotIcon, type DotIconName } from "@/components/dots/dot-icon";
 import { ROUTES } from "@/constants/routes";
-import { useRequestSummary } from "@/hooks/use-operations";
+import { useRequestSummary } from "@/hooks/use-requests";
 
 export const PAGES: { href: Route; label: string; icon: DotIconName }[] = [
   { href: ROUTES.overview, label: "Overview", icon: "overview" },

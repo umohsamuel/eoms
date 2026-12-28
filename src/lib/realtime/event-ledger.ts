@@ -36,6 +36,10 @@ export class EventLedger {
     return entity;
   }
 
+  reconcileAll<T extends Versioned>(entities: T[]): T[] {
+    return entities.map((entity) => this.reconcile(entity));
+  }
+
   private remember(eventId: string): void {
     this.seenEventIds.add(eventId);
     if (this.seenEventIds.size > REMEMBERED_EVENT_IDS) {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
 import { CourierPin } from "@/components/live/courier-pin";
 import { MapControls } from "@/components/live/map-controls";
-import { useProviders } from "@/hooks/use-operations";
+import { useProviders } from "@/hooks/use-providers";
 import { formatCoordinates } from "@/lib/format";
 import type { MapScene } from "@/lib/map/scene";
 import type { Place } from "@/types/geo";
