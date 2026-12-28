@@ -3,12 +3,13 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { DotIcon } from "@/components/brand/dot-icon";
-import { ROUTES } from "@/constants/routes";
+import { PAGE_IDS, PAGES } from "@/constants/pages";
 import { useRequestSummary } from "@/hooks/use-requests";
-import { PAGES, useActivePage } from "./pages";
+import { useActivePage } from "./use-active-page";
 
 export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
   const active = useActivePage();
+  const position = active ? PAGE_IDS.indexOf(active) : 0;
   const vertical = layout === "rail";
 
   return (
@@ -20,27 +21,27 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
           vertical ? "h-12 w-full" : "h-full w-1/4",
         )}
         style={{
-          transform: `translate${vertical ? "Y" : "X"}(${Math.max(0, active) * 100}%)`,
-          opacity: active < 0 ? 0 : 1,
+          transform: `translate${vertical ? "Y" : "X"}(${position * 100}%)`,
+          opacity: active ? 1 : 0,
         }}
       />
-      {PAGES.map(({ href, label, icon }, index) => (
+      {PAGE_IDS.map((id) => (
         <Link
-          key={href}
-          href={href}
-          title={vertical ? label : undefined}
-          aria-current={index === active ? "page" : undefined}
+          key={id}
+          href={PAGES[id].href}
+          title={vertical ? PAGES[id].label : undefined}
+          aria-current={id === active ? "page" : undefined}
           className={clsx(
             "relative flex items-center font-medium transition-colors duration-200",
             vertical
               ? "h-12 gap-4 rounded-full px-[1.0625rem]"
               : "h-14 flex-col justify-center gap-0.5 rounded-full text-[0.6875rem]",
-            index === active ? "text-on-lilac" : "text-soft hover:text-ink",
+            id === active ? "text-on-lilac" : "text-soft hover:text-ink",
           )}
         >
-          <DotIcon name={icon} />
-          <span className={clsx(vertical && "rail-label")}>{label}</span>{" "}
-          {href === ROUTES.requests && <WaitingBadge vertical={vertical} />}
+          <DotIcon name={id} />
+          <span className={clsx(vertical && "rail-label")}>{PAGES[id].label}</span>{" "}
+          {id === "requests" && <WaitingBadge vertical={vertical} />}
         </Link>
       ))}
     </nav>

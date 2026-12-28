@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Wordmark } from "@/components/brand/wordmark";
 import { IconButton } from "@/components/ui/icon-button";
+import { PAGES } from "@/constants/pages";
 import { ConnectionLabel } from "./connection-label";
-import { PAGES, useActivePage } from "./pages";
 import { SignOut } from "./sign-out";
 import { StatusCounts } from "./status-counts";
 import { ThemeToggle } from "./theme-toggle";
+import { useActivePage } from "./use-active-page";
 
 type Props = {
   onToggleRail: () => void;
@@ -56,7 +57,8 @@ export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
 }
 
 function Breadcrumb() {
-  const page = PAGES[useActivePage()];
+  const active = useActivePage();
+  const page = active && PAGES[active];
   const { id } = useParams<{ id?: string }>();
   return (
     <p className="flex min-w-0 items-center gap-2 font-semibold max-md:sr-only">

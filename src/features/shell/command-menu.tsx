@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { RequestGlyph } from "@/components/domain/status";
 import { DotIcon } from "@/components/brand/dot-icon";
+import { PAGE_IDS, PAGES } from "@/constants/pages";
 import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import { requestRoute } from "@/constants/routes";
 import { useBoard } from "@/hooks/use-requests";
 import { toggleTheme } from "@/hooks/use-theme";
 import { useConnectionControls, useConnectionStatus } from "@/realtime/use-connection";
 import type { BoardItem } from "@/types/requests";
-import { PAGES } from "./pages";
 
 const MAX_RESULTS = 7;
 const NO_ITEMS: BoardItem[] = [];
@@ -53,7 +53,7 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
       ? { label: "Resume live updates", icon: Play, run: resume }
       : { label: "Pause live updates", icon: Pause, run: pause },
   ].filter(({ label }) => matches(label));
-  const pages = PAGES.filter(({ label }) => matches(label));
+  const pages = PAGE_IDS.filter((id) => matches(PAGES[id].label));
 
   const change = (next: boolean) => {
     if (!next) setText("");
@@ -107,10 +107,14 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
               )}
               {pages.length > 0 && (
                 <Command.Group heading="Pages">
-                  {pages.map(({ href, label, icon }) => (
-                    <Item key={href} value={label} onSelect={choose(() => router.push(href))}>
-                      <DotIcon name={icon} className="size-4" />
-                      {label}
+                  {pages.map((id) => (
+                    <Item
+                      key={id}
+                      value={PAGES[id].label}
+                      onSelect={choose(() => router.push(PAGES[id].href))}
+                    >
+                      <DotIcon name={id} className="size-4" />
+                      {PAGES[id].label}
                     </Item>
                   ))}
                 </Command.Group>

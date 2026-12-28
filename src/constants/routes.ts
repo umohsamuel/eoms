@@ -14,13 +14,6 @@ export const ROUTES = {
 /** Where people land after signing in. */
 export const HOME_ROUTE = ROUTES.overview;
 
-export const PROTECTED_ROUTES = [
-  ROUTES.overview,
-  ROUTES.requests,
-  ROUTES.live,
-  ROUTES.providers,
-] as const;
-
 export const requestRoute = (id: string) =>
   `${ROUTES.requests}/${encodeURIComponent(id)}` as Route;
 
