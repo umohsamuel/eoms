@@ -53,6 +53,9 @@ export type ServiceRequest = {
   version: number;
 };
 
+/** A request without its route: enough to count, group and time all of them at once. */
+export type BoardItem = Omit<ServiceRequest, "pickup" | "destination">;
+
 export type Provider = {
   id: string;
   name: string;
@@ -85,6 +88,7 @@ export type RequestListResponse = { data: ServiceRequest[]; meta: PageMeta };
 export type RequestSummary = Record<RequestStatus, number>;
 export type RequestSummaryResponse = { data: RequestSummary };
 export type RequestResponse = { data: ServiceRequest };
+export type BoardResponse = { data: BoardItem[] };
 export type ProvidersResponse = { data: Provider[]; meta: { serverTime: string } };
 export type MeResponse = { user: User; expiresAt: string };
 

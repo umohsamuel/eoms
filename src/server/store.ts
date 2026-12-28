@@ -1,5 +1,6 @@
 import {
   REQUEST_STATUSES,
+  type BoardItem,
   type LiveEvent,
   type PageMeta,
   type Provider,
@@ -66,6 +67,21 @@ export class OperationsStore {
 
   listAllRequests(): ServiceRequest[] {
     return [...this.requests.values()];
+  }
+
+  board(): BoardItem[] {
+    return this.listAllRequests().map((request) => ({
+      id: request.id,
+      customer: request.customer,
+      service: request.service,
+      status: request.status,
+      provider: request.provider,
+      createdAt: request.createdAt,
+      acceptedAt: request.acceptedAt,
+      closedAt: request.closedAt,
+      updatedAt: request.updatedAt,
+      version: request.version,
+    }));
   }
 
   listProviders(): Provider[] {

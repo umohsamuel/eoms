@@ -7,6 +7,7 @@ import { GET as events } from "@/app/api/events/route";
 import { GET as providers } from "@/app/api/providers/route";
 import { POST as cancel } from "@/app/api/requests/[id]/cancel/route";
 import { GET as detail } from "@/app/api/requests/[id]/route";
+import { GET as board } from "@/app/api/requests/board/route";
 import { GET as list } from "@/app/api/requests/route";
 import { GET as summary } from "@/app/api/requests/summary/route";
 import { POST as testControls } from "@/app/api/test-controls/route";
@@ -57,12 +58,13 @@ describe("authentication", () => {
       me(request("/api/auth/me")),
       list(request("/api/requests")),
       summary(request("/api/requests/summary")),
+      board(request("/api/requests/board")),
       detail(request("/api/requests/REQ-1001"), params("REQ-1001")),
       cancelRequest(firstWith("pending")),
       providers(request("/api/providers")),
       events(request("/api/events")),
     ]);
-    expect(responses.map(({ status }) => status)).toEqual(Array(7).fill(401));
+    expect(responses.map(({ status }) => status)).toEqual(Array(8).fill(401));
   });
 
   it("sets an HttpOnly cookie and reports the signed-in user", async () => {
@@ -110,6 +112,17 @@ describe("reading requests", () => {
     const body = await response.json();
     expect(body.meta).toEqual({ page: 2, pageSize: 5, totalItems: 12, totalPages: 3 });
     expect(body.data).toHaveLength(5);
+  });
+
+  it("returns every request to the board, with the times its charts need and no addresses", async () => {
+    const cookie = await signIn(VIEWER);
+    const { data } = await (await board(request("/api/requests/board", { cookie }))).json();
+    expect(data).toHaveLength(getRuntime().store.requestCount);
+    for (const item of data) {
+      expect(item).not.toHaveProperty("pickup");
+      expect(item.acceptedAt === null).toBe(["pending", "cancelled"].includes(item.status));
+      expect(item.closedAt === null).toBe(["pending", "accepted"].includes(item.status));
+    }
   });
 
   it("answers 400 to invalid parameters and 404 to an unknown request", async () => {
