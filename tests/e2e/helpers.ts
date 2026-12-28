@@ -6,18 +6,10 @@ const ACCOUNTS = {
   viewer: { email: "viewer@example.test", password: "viewer-demo-2026" },
 };
 
-const BLANK_TILE = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-  "base64",
-);
-
-/** Every test starts from fresh seed data and never contacts the public tile server. */
+/** Every test starts from fresh seed data. */
 export const test = base.extend({
   page: async ({ page, request }, provide) => {
     await control(page, { action: "reset" }, request);
-    await page.route("https://tile.openstreetmap.org/**", (route) =>
-      route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
-    );
     await provide(page);
   },
 });
@@ -37,11 +29,20 @@ export async function submitLogin(page: Page, role: keyof typeof ACCOUNTS): Prom
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/** Goes straight to a page. The sign-in form and the page loader have tests of their own. */
 export async function signIn(page: Page, role: keyof typeof ACCOUNTS, path = "/dashboard") {
+  const response = await page.request.post("/api/auth/login", { data: ACCOUNTS[role] });
+  expect(response.ok()).toBe(true);
+  await page.addInitScript(() => sessionStorage.setItem("booted", "1"));
   await page.goto(path);
-  await submitLogin(page, role);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(page.getByText("Live updates: Live")).toBeVisible();
+  await expectLive(page);
+}
+
+/** The page is connected to the event stream, and the loader no longer covers it. */
+export async function expectLive(page: Page): Promise<void> {
+  await expect(page.getByRole("status").filter({ hasText: "Live updates: Live" })).toBeVisible();
+  await expect(page.getByText("Starting EOMS…")).toBeHidden();
 }
 
 export async function firstPendingId(page: Page): Promise<string> {

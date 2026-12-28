@@ -1,11 +1,16 @@
-import { control, expect, firstPendingId, signIn, submitLogin, test } from "./helpers";
+import { control, expect, expectLive, firstPendingId, signIn, submitLogin, test } from "./helpers";
 
 test("admin signs in, finds a pending request and cancels it", async ({ page }) => {
-  await signIn(page, "admin");
+  await page.goto("/");
+  await submitLogin(page, "admin");
+  await expect(page.getByText("Starting EOMS…")).toBeVisible();
+  await expectLive(page);
   await expect(page.getByTestId("count-pending")).toHaveText("12");
   await expect(page.getByTestId("count-cancelled")).toHaveText("7");
 
-  await page.getByRole("combobox", { name: "Status" }).selectOption("pending");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Requests" }).click();
+  await expect(page.getByText("36 requests, page 1 of 4")).toBeVisible();
+  await page.getByRole("group", { name: "Status" }).getByText("Pending").click();
   await expect(page.getByText("12 requests, page 1 of 2")).toBeVisible();
   const link = page.getByRole("table").getByRole("link").first();
   const id = await link.innerText();
@@ -40,7 +45,7 @@ test("viewer cannot cancel, in the interface or through the API", async ({ page 
 });
 
 test("the list recovers from a server error", async ({ page }) => {
-  await signIn(page, "viewer");
+  await signIn(page, "viewer", "/requests");
   await page.route("**/api/requests?*", (route) => route.fulfill({ status: 500, body: "{}" }));
   await page.reload();
   const alert = page.getByRole("alert").filter({ hasText: "Requests did not load" });
@@ -52,12 +57,51 @@ test("the list recovers from a server error", async ({ page }) => {
 });
 
 test("a filtered view survives a reload", async ({ page }) => {
-  await signIn(page, "viewer");
+  await signIn(page, "viewer", "/requests");
   await page.getByRole("searchbox").fill("REQ-101");
   await expect(page.getByText("10 requests, page 1 of 1")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("searchbox")).toHaveValue("REQ-101");
   await expect(page.getByText("10 requests, page 1 of 1")).toBeVisible();
+});
+
+test("the overview rewinds to an earlier moment and returns to now", async ({ page }) => {
+  await signIn(page, "viewer");
+  const pending = page.getByTestId("count-pending");
+  await expect(pending).toHaveText("12");
+
+  await page.getByRole("slider", { name: "Rewind the board" }).press("Home");
+  await expect(page.getByText(/^The board at \d\d:\d\d$/)).toBeVisible();
+  await expect(pending).not.toHaveText("12");
+  await expect(page.getByTestId("count-completed")).not.toHaveText("12");
+
+  await page.getByRole("button", { name: "Back to now" }).click();
+  await expect(pending).toHaveText("12");
+});
+
+test("any request is a few keystrokes away", async ({ page }) => {
+  await signIn(page, "viewer");
+  const id = await firstPendingId(page);
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Find a request or page" }).fill(id.toLowerCase());
+  await expect(page.getByRole("option", { name: id })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/requests/${id}$`));
+  await expect(page.getByRole("heading", { name: id })).toBeVisible();
+});
+
+test("a page that breaks leaves the rest of the app working, and recovers", async ({ page }) => {
+  await signIn(page, "viewer");
+  const list = "**/api/requests?*";
+  const meta = { page: 1, pageSize: 10, totalItems: 1, totalPages: 1 };
+  await page.route(list, (route) => route.fulfill({ json: { data: [{}], meta } }));
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Requests/ }).click();
+  await expect(page.getByRole("heading", { name: "This page stopped working" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+
+  await page.unroute(list);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("table", { name: "Service requests" }).getByRole("row")).toHaveCount(11);
 });
 
 test("an expired session returns to the same page after signing in again", async ({ page }) => {

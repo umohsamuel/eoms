@@ -2,16 +2,18 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * The mock API keeps its state in memory and tests reset it, so each spec file
- * gets a server of its own. Files run side by side; tests within a file in order.
+ * gets a server of its own. Files run side by side; tests within a file in order,
+ * except the accessibility checks, which change nothing and all run at once.
  */
 const SUITES = [
   { name: "requests", port: 3100 },
   { name: "live", port: 3101 },
+  { name: "accessibility", port: 3102 },
 ];
 
 export default defineConfig({
   testDir: "tests/e2e",
-  workers: SUITES.length,
+  workers: process.env.CI ? SUITES.length : 6,
   timeout: 30_000,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -26,6 +28,7 @@ export default defineConfig({
   projects: SUITES.map(({ name, port }) => ({
     name,
     testMatch: `${name}.spec.ts`,
+    fullyParallel: name === "accessibility",
     use: { baseURL: `http://localhost:${port}` },
   })),
   webServer: SUITES.map(({ port }) => ({
