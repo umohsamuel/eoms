@@ -1,0 +1,50 @@
+import type { QueryClient } from "@tanstack/react-query";
+import type {
+  LiveEvent,
+  ProviderEvent,
+  ProvidersResponse,
+  RequestEvent,
+  RequestListResponse,
+  RequestResponse,
+} from "../contracts";
+import { queryKeys } from "../query-keys";
+
+/** Writes an accepted event into every cached view that shows the entity. */
+export function applyEventToCache(queryClient: QueryClient, event: LiveEvent): void {
+  if (event.type === "provider.updated") applyProviderEvent(queryClient, event);
+  else applyRequestEvent(queryClient, event);
+}
+
+function applyProviderEvent(queryClient: QueryClient, event: ProviderEvent): void {
+  queryClient.setQueryData<ProvidersResponse>(queryKeys.providers, (current) =>
+    current && { ...current, data: current.data.map((provider) => merge(provider, event)) },
+  );
+}
+
+function applyRequestEvent(queryClient: QueryClient, event: RequestEvent): void {
+  queryClient.setQueryData<RequestResponse>(queryKeys.requestDetail(event.entityId), (current) =>
+    current && { data: merge(current.data, event) },
+  );
+  queryClient.setQueriesData<RequestListResponse>({ queryKey: queryKeys.requestLists }, (current) =>
+    current && { ...current, data: current.data.map((request) => merge(request, event)) },
+  );
+}
+
+function merge<T extends { id: string; version: number }>(entity: T, event: LiveEvent): T {
+  if (entity.id !== event.entityId || entity.version >= event.sequence) return entity;
+  return { ...entity, ...event.changes, version: event.sequence };
+}
+
+/**
+ * Which rows belong on a page, their order, and the totals can only be worked
+ * out by the API, so those are refetched after a status change.
+ */
+export function refreshRequestCollections(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.requestLists });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.requestSummary });
+}
+
+export function resynchronise(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.requests });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.providers });
+}
