@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { ROUTES } from "@/constants/routes";
+import { SITE, SITE_COLORS } from "@/constants/site";
 import { restoreChoicesScript } from "@/lib/storage";
+import { env } from "@/server/env";
 import "./globals.css";
 import { QueryProvider } from "./query-provider";
 
@@ -12,14 +15,26 @@ const mona = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "EOMS", template: "%s · EOMS" },
-  description: "Monitor service requests and provider locations.",
+  metadataBase: new URL(env.siteUrl),
+  applicationName: SITE.name,
+  title: { default: SITE.title, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: SITE.title,
+    description: SITE.description,
+    // Shared links end up here, because every other page needs an account.
+    url: ROUTES.login,
+    locale: SITE.locale,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6ece4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a1411" },
+    { media: "(prefers-color-scheme: light)", color: SITE_COLORS.groundLight },
+    { media: "(prefers-color-scheme: dark)", color: SITE_COLORS.groundDark },
   ],
 };
 

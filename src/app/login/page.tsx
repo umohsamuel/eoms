@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Words } from "@/components/ui/words";
+import { ROUTES } from "@/constants/routes";
+import { SITE } from "@/constants/site";
 import { LoginForm } from "@/features/auth/login-form";
 import { LoginWall } from "@/features/auth/login-wall";
 import { safeReturnPath } from "@/lib/navigation";
+import { absoluteUrl } from "@/server/absolute-url";
 import { getCurrentUser } from "@/server/auth";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  // The address often carries where to return to. To a search engine it is one page.
+  alternates: { canonical: ROUTES.login },
+};
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
@@ -17,6 +25,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="grid min-h-dvh gap-3 p-3 lg:grid-cols-[minmax(26rem,5fr)_7fr]">
+      <JsonLd
+        data={{
+          "@type": "WebApplication",
+          name: SITE.name,
+          description: SITE.description,
+          url: absoluteUrl(ROUTES.login),
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Any",
+        }}
+      />
       <main className="flex flex-col px-3 py-6 max-lg:order-last sm:px-10 lg:px-12 lg:py-10">
         <Wordmark className="h-7 w-fit max-lg:hidden" />
         <div className="my-auto w-full max-w-md py-6 max-lg:mx-auto">
@@ -24,6 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <Words text="Sign in" />
           </h1>
           <div className="rise" style={{ "--i": 3 } as CSSProperties}>
+            <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
             <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
           </div>
         </div>
