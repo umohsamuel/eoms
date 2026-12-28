@@ -20,10 +20,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/**
- * The server's current time, so ages are right on a device whose clock is not.
- * All components share one timer; `step` limits how often this one re-renders.
- */
+/** The server's current time, so ages are right on a device whose clock is not. */
 export function useNow(step = 1_000): number {
   const offset = useClockOffset();
   return useSyncExternalStore(

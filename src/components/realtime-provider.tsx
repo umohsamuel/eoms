@@ -40,7 +40,6 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         applyEventToCache(queryClient, event);
         if (event.type === "request.created") refreshBoard(queryClient);
         if (event.type !== "provider.updated") {
-          // One refetch covers a burst of status changes.
           refreshTimer ??= setTimeout(() => {
             refreshTimer = undefined;
             refreshRequestCollections(queryClient);

@@ -112,7 +112,6 @@ test("the board keeps its colours when motion is reduced", async ({ page }) => {
       }
       return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     });
-  // Most of the board is empty places.
   await expect.poll(mostUsedColor).toBe(unlit);
 });
 

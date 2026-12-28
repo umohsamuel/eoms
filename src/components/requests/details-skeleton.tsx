@@ -5,7 +5,6 @@ import { DotText } from "@/components/dots/dot-text";
 import { Loading, Skeleton } from "@/components/ui/feedback";
 import { StatusHero } from "./status-hero";
 
-/** Shown while the page itself is on its way. The ID's cells are laid out but still unlit. */
 export function DetailsSkeleton() {
   const { id } = useParams<{ id?: string }>();
   return (

@@ -41,11 +41,9 @@ const GROUPINGS = [
 
 const PEAK_SAMPLES = 60;
 
-/** Every request as a disc on one board, now or at any moment of the last two hours. */
 export function Board({ lives }: { lives: Life[] }) {
   const router = useRouter();
   const clock = useNow(5_000);
-  // The board shows what is known, even when that is newer than the clock's last step.
   const now = useMemo(() => Math.max(clock, lastChange(lives)), [clock, lives]);
   const [grouping, setGrouping] = useState<Grouping>("status");
   const [moment, setMoment] = useState<number | null>(null);
@@ -57,7 +55,6 @@ export function Board({ lives }: { lives: Life[] }) {
   const time = moment ?? now;
   const groups = useMemo(() => groupBy(grouping, lives, time, now), [grouping, lives, time, now]);
 
-  // Sized for the fullest the board has been, so that rewinding never changes its scale.
   const layout = useMemo(() => {
     if (width === 0) return null;
     const counts = countsAt(lives, now);

@@ -75,14 +75,12 @@ export function pickCustomer(random: () => number): { customer: string; service:
   };
 }
 
-/** Builds the starting data. Everything but the wall-clock base is deterministic. */
 export function createSeed(now: number): { requests: ServiceRequest[]; providers: Provider[] } {
   const random = createRandom(SEED);
   const iso = (time: number) => new Date(time).toISOString();
 
   const statuses = [...STATUS_SEQUENCE].map((code) => STATUS_CODES[code]);
 
-  // Uneven gaps between arrivals, scaled to fill the quiet stretch and then the rush.
   const ages = [
     ...spreadOver(random, QUIET_REQUESTS, OLDEST_MINUTES, RUSH_MINUTES + 5),
     ...spreadOver(random, statuses.length - QUIET_REQUESTS, RUSH_MINUTES, 0),
@@ -144,7 +142,6 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
   return { requests, providers };
 }
 
-/** Ages in minutes for `count` arrivals between two moments, the first at `from`. */
 function spreadOver(random: () => number, count: number, from: number, to: number): number[] {
   const gaps = Array.from({ length: count }, () => 1 + random() * 3);
   const total = gaps.reduce((sum, gap) => sum + gap, 0);

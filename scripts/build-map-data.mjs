@@ -88,7 +88,6 @@ async function readTile([tx, ty]) {
 
 for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(readTile));
 
-/** Even-odd scanline fill, sampling the centre of each grid cell. */
 function fill(grid, polygons, value) {
   for (const rings of polygons) {
     const ys = rings.flat().map(([, y]) => y);
@@ -118,7 +117,6 @@ const grid = new Uint8Array(COLUMNS * ROWS);
 fill(grid, parks, 2);
 fill(grid, water, 1);
 
-/** Douglas-Peucker simplification. */
 function simplify(points, tolerance) {
   if (points.length < 3) return points;
   const [ax, ay] = points[0];
@@ -138,7 +136,6 @@ function simplify(points, tolerance) {
   ];
 }
 
-/** Joins lines that share an end point, which removes most tile and tag boundaries. */
 function join(lines) {
   const key = ([x, y]) => `${Math.round(x * 16)},${Math.round(y * 16)}`;
   const byStart = new Map();

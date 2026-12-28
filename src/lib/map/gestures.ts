@@ -1,15 +1,10 @@
 import type { MapScene } from "./scene";
 
 const WHEEL_SPEED = 0.0018;
-/** Trackpads report a pinch as a wheel event with the Ctrl key and small steps. */
 const PINCH_SPEED = 0.012;
 const KEY_PAN = 80;
 const KEY_ZOOM = 1.35;
 
-/**
- * Drag, wheel, pinch and arrow keys for a map. A `cooperative` map sits in a
- * page that scrolls, so it leaves one-finger drags and the plain wheel to it.
- */
 export function attachGestures(
   element: HTMLElement,
   scene: MapScene,
@@ -70,7 +65,6 @@ export function attachGestures(
   const end = (event: PointerEvent) => {
     if (!pointers.delete(event.pointerId) || pointers.size > 0) return;
     delete element.dataset.dragging;
-    // Holding still before letting go means the map should stay put.
     if (event.type === "pointerup" && event.timeStamp - movedAt < 60) scene.release(speed.x, speed.y);
   };
   element.addEventListener("pointerup", end, { signal });

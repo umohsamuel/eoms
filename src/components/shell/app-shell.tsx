@@ -12,15 +12,12 @@ import { Navigation } from "./navigation";
 import { Rail } from "./rail";
 import { TopBar } from "./top-bar";
 
-/** These open with the same counts, larger, so the top bar holds its own back until they scroll away. */
 const PAGES_WITH_COUNTS = [HOME_PATH, "/requests"];
 
 const loadCommandMenu = () => import("./command-menu");
 const CommandMenu = dynamic(loadCommandMenu, { ssr: false });
-/** Late enough not to compete with the page, early enough for the first Ctrl+K. */
 const PRELOAD_MENU_MS = 3_000;
 
-/** The frame around every signed-in page. Pages render as its children. */
 export function AppShell({ user: initialUser, children }: { user: User; children: ReactNode }) {
   const pathname = usePathname();
   const { data: user = initialUser } = useCurrentUser(initialUser);
@@ -88,10 +85,6 @@ export function AppShell({ user: initialUser, children }: { user: User; children
   );
 }
 
-/**
- * The page takes its new width at once and then slides into place, so its
- * layout is worked out one time instead of on every frame.
- */
 function toggleRail(content: HTMLElement): void {
   const root = document.documentElement;
   const left = () => parseFloat(getComputedStyle(content).paddingLeft);
@@ -101,7 +94,6 @@ function toggleRail(content: HTMLElement): void {
   try {
     localStorage.setItem("rail", root.dataset.rail);
   } catch {
-    // Storage can be blocked. The choice then lasts until the page is reloaded.
   }
   content.animate([{ transform: `translateX(${before - left()}px)` }, { transform: "none" }], {
     duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420,

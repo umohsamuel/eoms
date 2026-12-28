@@ -9,7 +9,6 @@ import { LABELS } from "./labels";
 export type Insets = { top: number; right: number; bottom: number; left: number };
 export type MapOptions = {
   pitch: number;
-  /** Space to keep clear of the subject, for example under a floating panel. */
   insets: (width: number) => Insets;
   minScale: number;
   maxScale: number;
@@ -17,7 +16,6 @@ export type MapOptions = {
 };
 
 type Marker = {
-  /** The trip it is on, or its place when `from` and `to` are the same. */
   from: GridPoint;
   to: GridPoint;
   startedAt: number;
@@ -30,18 +28,9 @@ const COLORS = ["map-land", "map-water", "map-park", "map-road", "map-label", "m
 const PLACES = LABELS.map((label) => ({ ...label, ...toGrid(label) }));
 const TRAIL_LENGTH = 26;
 const MINOR_LABELS_FROM_SCALE = 5;
-/** A location far from the last one is a jump after a gap, not movement to animate. */
 const JUMP_CELLS = 12;
-/** How long the camera has to hold still before markers glide by themselves again. */
 const CAMERA_REST_MS = 120;
 
-/**
- * The map without React: a camera, a dot-matrix base, an overlay for routes and
- * trails, and markers that are ordinary HTML elements moved with transforms.
- *
- * While the camera rests, the browser's compositor glides the markers, which costs no
- * script at all. While it moves, every frame places them where they are by then.
- */
 export class MapScene {
   private base: Stage | null = null;
   private overlay: Stage | null = null;
@@ -50,7 +39,6 @@ export class MapScene {
   private halftone: Halftone;
   private colors: Record<(typeof COLORS)[number], string> | null = null;
   private view: MapView = { x: 292, y: 178, scale: 3 };
-  /** Where a running camera move will end. Quick zoom steps add up from here. */
   private goal: MapView = this.view;
   private lens = { x: 0, y: 0, strength: 0 };
   private subject: GridPoint[] = [];
@@ -98,7 +86,6 @@ export class MapScene {
     }
   }
 
-  /** What the map is about. The camera frames it until someone moves the map. */
   setSubject(positions: Coordinates[]): void {
     const first = this.subject.length === 0;
     this.subject = positions.map(toGrid);
@@ -134,7 +121,6 @@ export class MapScene {
     };
   }
 
-  /** Glides a marker to its new place over `seconds`, the time until the next one is due. */
   moveMarker(element: HTMLElement, place: Coordinates, seconds: number, hasTrail: boolean): void {
     if (!this.markers.has(element)) return;
     const to = toGrid(place);
@@ -158,9 +144,6 @@ export class MapScene {
     if (!this.cameraTimer) this.glideMarker(element, now);
   }
 
-  /* ---------- Camera ---------- */
-
-  /** Brings the subject back into view after someone has moved the map. */
   recentre(): void {
     this.following = true;
     this.fly(this.frame(), 0.9);
@@ -176,7 +159,6 @@ export class MapScene {
     });
   }
 
-  /** Lets go of a drag: the map keeps some of its speed, given in pixels per second. */
   release(vx: number, vy: number): void {
     if (Math.hypot(vx, vy) < 80 || !motionAllowed()) return;
     this.fly(
@@ -189,7 +171,6 @@ export class MapScene {
     );
   }
 
-  /** Zooms by a factor while the point under (x, y) stays where it is. */
   zoom(factor: number, x = this.focus.x, y = this.focus.y, seconds = 0): void {
     this.following = false;
     const from = gsap.isTweening(this.view) ? this.goal : this.view;
@@ -207,13 +188,11 @@ export class MapScene {
     }
   }
 
-  /** Slides the map sideways by some pixels without changing what it is centred on. */
   drift(pixels: number): void {
     this.driftX = pixels;
     this.redraw();
   }
 
-  /** Dots swell around this point, or nowhere when it is null. */
   point(pointer: GridPoint | null): void {
     if (pointer) Object.assign(this.lens, pointer);
     gsap.to(this.lens, {
@@ -243,7 +222,6 @@ export class MapScene {
     this.redraw();
   }
 
-  /** The view that fits the whole subject between the insets. */
   private frame(): MapView {
     const insets = this.options.insets(this.base?.width ?? 0);
     const xs = this.subject.map(({ x }) => x);
@@ -287,9 +265,6 @@ export class MapScene {
     this.redraw();
   }
 
-  /* ---------- Drawing ---------- */
-
-  /** The camera moved: everything has a new place on the screen. */
   private redraw(): void {
     this.base?.invalidate();
     this.overlay?.invalidate();
@@ -320,7 +295,6 @@ export class MapScene {
     element.dataset.placed = "";
   }
 
-  /** Hands the rest of a marker's trip to the compositor. */
   private glideMarker(element: HTMLElement, now: number): void {
     const marker = this.markers.get(element);
     if (!marker || !this.base?.width) return;
@@ -331,7 +305,6 @@ export class MapScene {
       { transform: [translate(this.toScreen(positionAt(marker, now))), end] },
       { duration: remaining },
     );
-    // Where the element stays once the glide is over.
     element.style.transform = end;
   }
 
@@ -388,7 +361,6 @@ export class MapScene {
       if (place.minor && this.view.scale < MINOR_LABELS_FROM_SCALE) continue;
       const { x, y } = this.toScreen(place);
       const reach = place.name.length * 3.2 + 6;
-      // Half a name reads as a mistake, whether a panel, an edge or a marker hides the rest.
       if (x - reach < insets.left || x + reach > width - insets.right) continue;
       if (y < insets.top || y > height - insets.bottom) continue;
       if (pins.some((pin) => Math.abs(pin.x - x) < reach + 14 && Math.abs(pin.y - y) < 24)) continue;
@@ -413,7 +385,6 @@ export class MapScene {
     context.globalAlpha = 1;
   }
 
-  /** A gentle arc of dots. When the job is under way they travel along it. */
   private paintRoute(context: CanvasRenderingContext2D, time: number): boolean {
     if (!this.route) return false;
     const [from, to] = this.route.points.map((point) => this.toScreen(point));

@@ -26,7 +26,6 @@ const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-dig
 
 export const formatClock = (time: string | number) => clock.format(new Date(time));
 
-/** Whole minutes, or hours and minutes: "under a minute", "24 min", "1 h 12 min". */
 export function formatDuration(milliseconds: number): string {
   const minutes = Math.floor(milliseconds / 60_000);
   if (minutes < 1) return "under a minute";

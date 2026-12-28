@@ -9,7 +9,6 @@ import { REQUEST_STATUSES, type RequestListQuery } from "@/lib/contracts";
 type Status = RequestListQuery["status"];
 type Props = { value: Status; onChange: (status: Status) => void };
 
-/** Filters the list by status. The counts cover every request, whatever the search says. */
 export function StatusFilter({ value, onChange }: Props) {
   const { data, error, isFetching, refetch } = useRequestSummary();
   const total = data && REQUEST_STATUSES.reduce((sum, status) => sum + data[status], 0);

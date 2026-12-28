@@ -26,7 +26,6 @@ const features = tableFeatures({ rowSortingFeature, rowPaginationFeature });
 const column = createColumnHelper<typeof features, ServiceRequest>();
 const NO_ROWS: ServiceRequest[] = [];
 
-// Column IDs double as the API's sort fields.
 const columns = column.columns([
   column.accessor("id", {
     header: "Request",
@@ -117,7 +116,6 @@ export function RequestsTable({ query, onChange }: Props) {
     columns,
     data: data?.data ?? NO_ROWS,
     getRowId: (request) => request.id,
-    // The API filters, sorts and pages; the table only describes the current state.
     manualSorting: true,
     manualPagination: true,
     enableSortingRemoval: false,
@@ -148,7 +146,6 @@ export function RequestsTable({ query, onChange }: Props) {
 
   const filtered = query.search !== "" || query.status !== "all";
 
-  /** One highlight glides between rows. It bypasses React: it moves with every pointer move. */
   const highlightRow = (target: EventTarget | null) => {
     const row = target instanceof Element ? target.closest<HTMLElement>("tbody tr[data-row]") : null;
     if (!highlight.current) return;
@@ -220,7 +217,6 @@ export function RequestsTable({ query, onChange }: Props) {
                   className="row-in"
                   style={{ "--i": index } as CSSProperties}
                   onClick={(event) => {
-                    // The link is what assistive technology uses; the row is just a bigger target.
                     if (event.target instanceof Element && event.target.closest("a")) return;
                     event.currentTarget.querySelector("a")?.click();
                   }}

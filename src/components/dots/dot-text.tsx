@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 
-/** A 5 by 7 dot-matrix font, limited to the characters the interface spells out. */
 const FONT: Record<string, string[]> = {
   "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
   "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
@@ -23,7 +22,6 @@ const FONT: Record<string, string[]> = {
 };
 const ROWS = 7;
 
-/** Columns a text needs, counting the empty one between characters. */
 export function dotColumns(text: string): number {
   return [...text].reduce((sum, character) => sum + (FONT[character]?.[0].length ?? 0) + 1, -1);
 }
@@ -32,18 +30,12 @@ type Props = {
   text: string;
   className?: string;
   delay?: number;
-  /** Off shows the empty cells, ready for the text to flip in. */
   lit?: boolean;
 };
 
-/**
- * Text on a flip-dot display. When the text changes, only the discs that differ
- * turn over. Decorative: pair it with real text for assistive technology.
- */
 export function DotText({ text, className, delay = 0, lit = true }: Props) {
   const characters = [...text];
   const columns = dotColumns(text);
-  // Numbers grow to the left, so counting from the right keeps "9" to "10" to one new digit.
   const numeric = /^\d+$/.test(text);
   const starts = characters.map((_, index) =>
     index === 0 ? 0 : dotColumns(characters.slice(0, index).join("")) + 1,
@@ -80,7 +72,6 @@ export function DotText({ text, className, delay = 0, lit = true }: Props) {
   );
 }
 
-/** A count on the display, with the same number as text for screen readers. */
 export function DotNumber({
   value,
   className,

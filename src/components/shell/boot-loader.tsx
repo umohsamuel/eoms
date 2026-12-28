@@ -14,11 +14,6 @@ const MIN_MS = 750;
 const MAX_MS = 2_800;
 const POLL_MS = 60;
 
-/**
- * Covers the first load of each tab. It is part of the server's HTML, so it is
- * the first thing painted; one dot row fills as the first requests come back.
- * It leaves by opening every dot of the board onto the page behind it.
- */
 export function BootLoader() {
   const queryClient = useQueryClient();
   const cover = useRef<HTMLDivElement>(null);
@@ -114,7 +109,6 @@ export function BootLoader() {
   );
 }
 
-/** Matches the cover's CSS dots, so the canvas can take over from them unnoticed. */
 function openCover(cover: HTMLElement, canvas: HTMLCanvasElement) {
   const colors = readColors(cover, ["board", "unlit"]);
   return dotReveal(canvas, {

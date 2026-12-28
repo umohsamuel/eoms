@@ -1,12 +1,10 @@
 import type { CSSProperties } from "react";
 import { Loading, Skeleton } from "@/components/ui/feedback";
 
-/** About as wide as "All", "Pending", "Accepted", "Completed" and "Cancelled" with their counts. */
 const PILL_WIDTHS = ["5rem", "8.75rem", "9rem", "10rem", "9.5rem"];
 
 const COLUMNS = ["id", "customer", "provider", "status", "createdAt", "updatedAt"];
 
-/** Rows of the same height as the real ones, so nothing moves when they arrive. */
 export function SkeletonRows({ count }: { count: number }) {
   return Array.from({ length: count }, (_, row) => (
     <tr key={row} role="row" className="loading">

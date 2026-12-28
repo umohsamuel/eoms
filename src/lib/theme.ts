@@ -5,7 +5,6 @@ export type Theme = "light" | "dark";
 const CHANGED = "themechange";
 const DARK = "(prefers-color-scheme: dark)";
 
-/** The chosen theme or, until one is chosen, the device's. */
 function currentTheme(): Theme {
   const chosen = document.documentElement.dataset.theme;
   if (chosen === "light" || chosen === "dark") return chosen;

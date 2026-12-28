@@ -8,15 +8,12 @@ export type ConnectionSnapshot = {
   applied: number;
   duplicates: number;
   outdated: number;
-  /** Server clock minus this device's clock, so location age is right on a skewed device. */
   clockOffsetMs: number;
 };
 
 type Options = {
   createSource: () => EventSource;
-  /** Decides what to do with a valid event and applies it if it is news. */
   onEvent: (event: LiveEvent) => EventVerdict;
-  /** Called each time a stream opens: anything could have been missed before it did. */
   onResync: () => void;
   /** Called when a stream fails. EventSource hides the HTTP status, so check the session. */
   onFailure: () => void;
@@ -35,7 +32,6 @@ export const INITIAL_SNAPSHOT: ConnectionSnapshot = {
 export const SILENCE_LIMIT_MS = 15_000;
 const MAX_BACKOFF_MS = 15_000;
 
-/** Owns one event stream: its lifecycle, backoff, dead-link detection and counters. */
 export class LiveConnection {
   private snapshot = INITIAL_SNAPSHOT;
   private listeners = new Set<() => void>();
@@ -66,7 +62,6 @@ export class LiveConnection {
     this.update({ status: "paused" });
   };
 
-  /** Skips the remaining backoff, for example when the browser comes back online. */
   retryNow = (): void => {
     if (this.snapshot.status === "reconnecting") this.start();
   };

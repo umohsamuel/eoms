@@ -20,15 +20,10 @@ type Scale = { pitch: number; unit: number; above: number; offsetY: number };
 type Props = {
   lives: Life[];
   now: number;
-  /** The moment the board shows, or null while it is live. */
   moment: number | null;
   onMoment: (moment: number | null) => void;
 };
 
-/**
- * Open requests over the last two hours: people waiting above the line, jobs
- * under way below it. Dragging along it rewinds the board to that moment.
- */
 export function Timeline({ lives, now, moment, onMoment }: Props) {
   const [chart, { width, height }] = useSize();
   const [hovered, setHovered] = useState<number | null>(null);
@@ -71,7 +66,6 @@ export function Timeline({ lives, now, moment, onMoment }: Props) {
     onMoment(index >= columns - 1 ? null : series[index].time);
   };
   const play = () => {
-    // Starting again from the end would show nothing.
     const start = moment === null ? 0 : cursor;
     const position = { index: start };
     let last = -1;
@@ -195,7 +189,6 @@ function Key({ color }: { color: string }) {
   return <span aria-hidden className={`mr-0.5 inline-block size-2 rounded-full ${color}`} />;
 }
 
-/** One dot is one request, unless there are too many to fit. */
 function fitScale(series: OpenCount[], pitch: number, height: number): Scale {
   const rows = Math.max(4, Math.floor(height / pitch));
   const waiting = Math.max(1, ...series.map(({ pending }) => pending));
@@ -224,7 +217,6 @@ class TimelinePainter {
     this.stage.invalidate();
   }
 
-  /** The dots grow from the oldest moment to now. */
   enter(): void {
     gsap.to(this.entered, {
       share: 1,
@@ -265,7 +257,6 @@ class TimelinePainter {
 
     context.fillStyle = this.colors.edge;
     context.fill(paths.line);
-    // Time after the playhead has not happened yet, as far as the board is concerned.
     [1, 0.28].forEach((alpha, later) => {
       context.globalAlpha = alpha;
       context.fillStyle = this.colors.tangerine;

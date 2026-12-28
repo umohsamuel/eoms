@@ -13,10 +13,8 @@ type Disc = {
   x: number;
   y: number;
   target: { x: number; y: number };
-  /** Discs of one move set off one after the other. */
   leavesAt: number;
 };
-/** Why the board is changing: it decides how the discs set off. */
 type Mode = "first" | "regroup" | "rewind" | "live";
 type Ripple = { x: number; y: number; startedAt: number };
 
@@ -24,14 +22,9 @@ const RADIUS = 0.39;
 const FLIP_MS = 380;
 const RIPPLE_MS = 1_100;
 const RIPPLE_CELLS = 11;
-/** Share of the remaining distance a disc covers per millisecond. */
 const PULL = 0.0085;
 const LENS_CELLS = 1.7;
 
-/**
- * Draws the board. React decides where every disc belongs; the scene only knows
- * how to get there, so a new target can arrive at any time, even mid-flight.
- */
 export class BoardScene {
   private stage: Stage;
   private layout: BoardLayout | null = null;
@@ -144,7 +137,6 @@ export class BoardScene {
     return busy;
   };
 
-  /** Discs grow under the pointer and as the ring from a live change passes by. */
   private swell(x: number, y: number, time: number): number {
     const pitch = this.layout!.pitch;
     let size = 1;

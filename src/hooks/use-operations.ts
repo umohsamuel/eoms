@@ -7,7 +7,6 @@ import type { MeResponse, RequestListQuery, User } from "@/lib/contracts";
 import { queryKeys } from "@/lib/query-keys";
 import { refreshBoard, refreshRequestCollections } from "@/lib/realtime/apply-event";
 
-/** The server renders the first value; later checks notice an expired session. */
 export function useCurrentUser(initialUser?: User) {
   return useQuery({
     queryKey: queryKeys.me,
@@ -39,7 +38,6 @@ export function useRequestSummary() {
   });
 }
 
-/** Every request, without its route. Live events keep it current between refetches. */
 export function useBoard() {
   const ledger = useLedger();
   return useQuery({
@@ -52,7 +50,6 @@ export function useBoard() {
   });
 }
 
-/** Pass null while there is no request to show. */
 export function useRequestDetail(id: string | null) {
   const ledger = useLedger();
   return useQuery({

@@ -6,19 +6,16 @@ import type { OperationsStore } from "./store";
 const TICK_MS = 2_000;
 /** Roughly 150 m of travel per tick. */
 const STEP_DEGREES = 0.0018;
-/** The simulator never drains the queue below this, so there is always something to cancel. */
 const MIN_PENDING = 4;
 const MAX_PENDING = 14;
 const MAX_REQUESTS = 400;
 const ACCEPT_EVERY_TICKS = 10;
-/** Dispatchers weigh the wait against the service, so some requests overtake others. */
 const URGENCY: Record<string, number> = {
   "Medical delivery": 4,
   "Document run": 2,
   "Parcel courier": 1.5,
   "Furniture move": 1,
 };
-/** Requests come in busy and quiet spells, so the queue visibly grows and shrinks. */
 const SPELL_TICKS = 150;
 const CREATE_EVERY_TICKS = { quiet: 20, busy: 7 };
 
@@ -111,7 +108,6 @@ export class Simulator {
     return [toCoordinates(pickRoute(this.random).pickup)];
   }
 
-  /** A long wait and an urgent service both count. A little chance keeps it from being mechanical. */
   private acceptMostPressing(): void {
     const pending = this.store.listAllRequests().filter(({ status }) => status === "pending");
     const provider = this.store

@@ -1,10 +1,5 @@
 import type { Coordinates } from "@/lib/contracts";
 
-/*
- * Written by scripts/build-map-data.mjs: a Web Mercator grid over London whose
- * cells are about 68 m wide. Positions on it are plain numbers, so everything
- * after this file is ordinary 2D geometry.
- */
 const ORIGIN_X = 0.49894444444444447;
 const ORIGIN_Y = 0.33200000515036654;
 const CELL = 0.0000027356902356901796;
@@ -25,11 +20,6 @@ export function toGrid({ lat, lng }: Coordinates): GridPoint {
   };
 }
 
-/**
- * Running totals of a yes/no grid. The share of any rectangle that is covered
- * then takes four lookups, whatever its size, which is what lets the map redraw
- * at every zoom level without precomputed tiles.
- */
 class Coverage {
   private readonly totals: Uint32Array;
 
@@ -49,7 +39,6 @@ class Coverage {
     }
   }
 
-  /** Share of a square around a point that is covered, from 0 to 1. */
   around(x: number, y: number, size: number): number {
     const half = size / 2;
     const covered =
@@ -141,7 +130,6 @@ export function decodeGeography(bytes: Uint8Array): Geography {
 
 let loading: Promise<Geography> | undefined;
 
-/** Downloads the map once per page load, however many maps are on screen. */
 export function loadGeography(): Promise<Geography> {
   loading ??= fetch(new URL("./london.bin", import.meta.url))
     .then((response) => {

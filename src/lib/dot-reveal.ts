@@ -1,25 +1,17 @@
 import { disc } from "./stage";
 
 const MAX_PIXEL_RATIO = 1.5;
-/** Past this share of the spacing, neighbouring holes overlap and nothing is left between them. */
 const OPEN_RADIUS = 0.74;
 
 type Options = {
   width: number;
   height: number;
   pitch: number;
-  /** The colour of the cover that opens up. */
   color: string;
-  /** Unlit dots drawn on the cover where it is still closed. */
   dotColor?: string;
-  /** Where the opening starts, as shares of the width and height. */
   origin: { x: number; y: number };
 };
 
-/**
- * Covers a canvas with a colour and returns a painter that opens it dot by dot
- * onto whatever lies behind. Null when the browser has no 2D canvas.
- */
 export function dotReveal(
   canvas: HTMLCanvasElement,
   { width, height, pitch, color, dotColor, origin }: Options,
@@ -37,7 +29,6 @@ export function dotReveal(
     Math.max(start.y, height - start.y),
   );
   const dots: { x: number; y: number; distance: number }[] = [];
-  // Counted out from the middle, like a centred CSS background with the same spacing.
   for (let y = (height / 2) % pitch; y < height + pitch; y += pitch) {
     for (let x = (width / 2) % pitch; x < width + pitch; x += pitch) {
       dots.push({ x, y, distance: Math.hypot(x - start.x, y - start.y) / reach });

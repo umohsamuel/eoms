@@ -1,8 +1,6 @@
 // The mini build: these schemas also run in the browser, where the full one weighs 34 KB.
 import * as z from "zod/mini";
 
-/** Types and schemas shared by the mock API and the browser client. */
-
 export const REQUEST_STATUSES = ["pending", "accepted", "completed", "cancelled"] as const;
 const PROVIDER_STATUSES = ["available", "busy", "offline"] as const;
 const REQUEST_SORT_FIELDS = [
@@ -45,15 +43,12 @@ export type ServiceRequest = {
   pickup: Place;
   destination: Place;
   createdAt: string;
-  /** When a provider took the request. */
   acceptedAt: string | null;
-  /** When it was completed or cancelled. */
   closedAt: string | null;
   updatedAt: string;
   version: number;
 };
 
-/** A request without its route: enough to count, group and time all of them at once. */
 export type BoardItem = Omit<ServiceRequest, "pickup" | "destination">;
 
 export type Provider = {

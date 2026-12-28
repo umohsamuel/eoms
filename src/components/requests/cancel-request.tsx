@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCancelRequest } from "@/hooks/use-operations";
 import type { Role, ServiceRequest } from "@/lib/contracts";
 
-/**
- * The cancel action with its confirmation and outcome messages. Hiding it from
- * viewers is a convenience; the API is what enforces the permission.
- */
+/** Hiding this from viewers is a convenience; the API is what enforces the permission. */
 export function CancelRequest({ request, role }: { request: ServiceRequest; role: Role }) {
   const [open, setOpen] = useState(false);
   const cancel = useCancelRequest(request.id);

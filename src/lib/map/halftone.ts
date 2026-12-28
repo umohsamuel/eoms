@@ -1,17 +1,14 @@
 import { disc } from "@/lib/stage";
 import type { Geography } from "./geography";
 
-/** What the map shows: the grid point in the middle, and pixels per grid cell. */
 export type MapView = { x: number; y: number; scale: number };
 export type MapColors = { land: string; water: string; park: string; road: string };
 
 const LAND_RADIUS = 0.13;
 const PARK_RADIUS = 0.27;
 const WATER_RADIUS = 0.47;
-/** Below this, a pond or canal is a speck that says nothing. */
 const MIN_WATER = 0.26;
 const MIN_PARK = 0.45;
-/** Zoomed in, sampling a little wider than one cell rounds off the grid's corners. */
 const MIN_SAMPLE_CELLS = 1.5;
 const ROADS_FROM_SCALE = 4.5;
 const LENS_RADIUS = 110;
@@ -19,19 +16,12 @@ const LENS_RADIUS = 110;
 type Frame = {
   width: number;
   height: number;
-  /** Where the middle of the view sits on the canvas. */
   focus: { x: number; y: number };
   view: MapView;
-  /** 0 is an unlit board and 1 the finished map. Between them the river fills from the west. */
   reveal: number;
-  /** Dots near this point swell. */
   lens: { x: number; y: number; strength: number };
 };
 
-/**
- * Draws London on a fixed screen of dots. The dots never move: the map slides
- * underneath and each dot grows with the water or park it covers.
- */
 export class Halftone {
   private landKey = "";
   private land: CanvasPattern | null = null;
@@ -45,7 +35,6 @@ export class Halftone {
     colors: MapColors,
   ): void {
     const ratio = context.getTransform().a;
-    // A whole number of device pixels keeps every dot equally sharp.
     const pitch = Math.max(1, Math.round(this.targetPitch * ratio)) / ratio;
     this.drawLand(context, pitch * ratio, colors.land);
     const swell = (x: number, y: number) => {
@@ -89,7 +78,6 @@ export class Halftone {
     context.fill(water);
   }
 
-  /** One dot, repeated by the browser. */
   private drawLand(context: CanvasRenderingContext2D, size: number, color: string): void {
     const key = `${size} ${color}`;
     if (key !== this.landKey) {

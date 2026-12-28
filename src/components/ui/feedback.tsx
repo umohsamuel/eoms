@@ -6,7 +6,6 @@ import { RequestGlyph } from "./status";
 
 type SkeletonProps = { className?: string; index?: number; style?: CSSProperties };
 
-/** Unlit dots in the shape of the content to come. `index` staggers neighbouring pieces. */
 export function Skeleton({ className, index = 0, style }: SkeletonProps) {
   return (
     <span
@@ -17,7 +16,6 @@ export function Skeleton({ className, index = 0, style }: SkeletonProps) {
   );
 }
 
-/** Wraps a set of skeletons and announces the wait once. */
 export function Loading({
   label,
   className,

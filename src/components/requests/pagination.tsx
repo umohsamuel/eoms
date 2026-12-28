@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { PAGE_SIZES, type PageMeta } from "@/lib/contracts";
 import { plural } from "@/lib/format";
 
-/** With more pages than this, a dot for each would be too small to aim at. */
 const MAX_DOTS = 12;
 
 type Props = {

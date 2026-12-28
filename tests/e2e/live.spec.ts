@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { control, expect, expectLive, firstPendingId, signIn, test } from "./helpers";
 
-/** Drags the map. `midway` runs while it is still moving. */
 async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<void>) {
   const map = page.getByRole("region", { name: "Map of provider locations" });
   const box = (await map.boundingBox())!;
@@ -10,7 +9,6 @@ async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<
   await page.mouse.down();
   await page.mouse.move(from.x + x, from.y + y, { steps: 6 });
   await midway?.();
-  // Holding still before letting go leaves the map where it was put.
   await page.waitForTimeout(120);
   await page.mouse.up();
 }
@@ -74,7 +72,6 @@ test("a courier under way stays on course while the map is dragged", async ({ pa
   await signIn(page, "viewer", "/live");
   const place = async (name: string) =>
     (await page.getByRole("button", { name: `${name}, ` }).boundingBox())!;
-  /** Where the courier is, seen from one that is parked. Moving the map must not change it. */
   const course = async () => {
     const [courier, parked] = [await place("Nadia Osei"), await place("Tom Ashworth")];
     return { x: courier.x - parked.x, y: courier.y - parked.y };
@@ -87,12 +84,10 @@ test("a courier under way stays on course while the map is dragged", async ({ pa
   await control(page, { action: "tick", count: 1 });
   await expect.poll(async () => apart(await course(), start)).toBeGreaterThan(0.2);
   const underWay = await course();
-  // Two seconds take a courier some ten pixels. A pin left behind would be a hundred off.
   await dragMap(page, 90, -40, async () => {
     expect(apart(await course(), underWay)).toBeLessThan(12);
   });
 
-  // The browser glides it the rest of the way. Dragging again draws everything afresh.
   await page.waitForTimeout(2_200);
   const arrived = await course();
   await dragMap(page, -90, 40);
@@ -108,7 +103,6 @@ test("pages at rest leave the browser alone", async ({ page, context }) => {
       const tab = await context.newPage();
       await tab.goto(path);
       await expectLive(tab);
-      // Entrances take their time. What counts is whether anything goes on after them.
       await tab.waitForTimeout(4_000);
       return tab.evaluate(async () => {
         const original = window.requestAnimationFrame;
@@ -141,7 +135,6 @@ test("resynchronises what it missed while disconnected", async ({ page }) => {
   await expect(position).toHaveText(before);
 
   await page.getByRole("main").getByRole("button", { name: "Resume updates" }).click();
-  // No event follows the reconnection, so the new position can only come from the API.
   await expect(position).not.toHaveText(before);
 });
 
@@ -150,7 +143,6 @@ test("a status change elsewhere reaches an open request and the overview", async
   const id = await firstPendingId(page);
   await expect(page.getByTestId("count-accepted")).toHaveText("5");
   await control(page, { action: "set-status", id, status: "accepted" });
-  // At once, not when the board's own clock next moves.
   await expect(page.getByTestId("count-accepted")).toHaveText("6", { timeout: 2_000 });
 
   const next = await firstPendingId(page);

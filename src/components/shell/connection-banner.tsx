@@ -3,7 +3,6 @@
 import { useConnection } from "@/components/realtime-provider";
 import { Button } from "@/components/ui/button";
 
-/** Explains what the reader is looking at whenever the screen is not live. */
 export function ConnectionBanner() {
   const { status, resume } = useConnection();
   if (status !== "reconnecting" && status !== "paused") return null;

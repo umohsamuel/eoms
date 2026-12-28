@@ -1,12 +1,10 @@
 import { expect, test as base, type Page } from "@playwright/test";
 
-// The seeded test accounts, as documented in the README.
 const ACCOUNTS = {
   admin: { email: "admin@example.test", password: "admin-demo-2026" },
   viewer: { email: "viewer@example.test", password: "viewer-demo-2026" },
 };
 
-/** Every test starts from fresh seed data. */
 export const test = base.extend({
   page: async ({ page, request }, provide) => {
     await control(page, { action: "reset" }, request);
@@ -29,7 +27,6 @@ export async function submitLogin(page: Page, role: keyof typeof ACCOUNTS): Prom
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-/** Goes straight to a page. The sign-in form and the page loader have tests of their own. */
 export async function signIn(page: Page, role: keyof typeof ACCOUNTS, path = "/dashboard") {
   const response = await page.request.post("/api/auth/login", { data: ACCOUNTS[role] });
   expect(response.ok()).toBe(true);
@@ -39,7 +36,6 @@ export async function signIn(page: Page, role: keyof typeof ACCOUNTS, path = "/d
   await expectLive(page);
 }
 
-/** The page is connected to the event stream, and the loader no longer covers it. */
 export async function expectLive(page: Page): Promise<void> {
   await expect(page.getByRole("status").filter({ hasText: "Live updates: Live" })).toBeVisible();
   await expect(page.getByText("Starting EOMS…")).toBeHidden();

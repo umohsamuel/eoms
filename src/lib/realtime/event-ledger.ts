@@ -21,7 +21,6 @@ export class EventLedger {
     this.remember(event.eventId);
 
     const known = this.latest.get(event.entityId);
-    // Equal versions happen when an API response already delivered this change.
     if (known && event.sequence === known.version) return "duplicate";
     if (known && event.sequence < known.version) return "outdated";
     this.latest.set(event.entityId, { version: event.sequence, state: event.changes });

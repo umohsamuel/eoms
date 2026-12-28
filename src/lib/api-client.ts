@@ -43,7 +43,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-/** Shared with the server, which has the browser fetch some of these ahead of time. */
 export const apiPaths = {
   requests: (query: RequestListQuery) =>
     `/api/requests?${new URLSearchParams(

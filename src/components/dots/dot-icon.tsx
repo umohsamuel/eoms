@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 
-/** Two frames per icon: at rest, and what the discs flip to while it is pointed at. */
 const ICONS = {
   overview: [
     [".......", ".....#.", ".....#.", "...#.#.", "...#.#.", ".#.#.#.", ".#.#.#."],

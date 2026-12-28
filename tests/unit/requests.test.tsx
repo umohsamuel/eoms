@@ -40,7 +40,6 @@ let store: OperationsStore;
 let override: Handler;
 const calls: string[] = [];
 
-/** Serves the real store over a fake fetch. `override` lets a test change single responses. */
 async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(String(input), "http://localhost");
   calls.push(`${init?.method ?? "GET"} ${url.pathname}`);
@@ -93,7 +92,6 @@ describe("request list", () => {
     expect(await screen.findByText("36 requests, page 4 of 4")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
-    // Changing a filter goes back to page one.
     const statuses = within(screen.getByRole("group", { name: "Status" }));
     await user.click(statuses.getByRole("radio", { name: "Accepted 5" }));
     expect(await screen.findByText("5 requests, page 1 of 1")).toBeInTheDocument();

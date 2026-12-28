@@ -76,12 +76,10 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
   );
 }
 
-/** Draws the board across the page. The page loader starts from the same picture, so the two join up. */
 async function closeCurtain(curtain: HTMLElement | null): Promise<void> {
   try {
     sessionStorage.removeItem("booted");
   } catch {
-    // Storage can be blocked. Only the loader depends on it.
   }
   if (!curtain || !motionAllowed()) return;
   curtain.style.visibility = "visible";

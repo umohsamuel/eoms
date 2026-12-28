@@ -18,7 +18,6 @@ const ROWS = 5;
 const STEP_MS = 500;
 const DECAY = 0.5;
 
-/** Recent live events, half a second per column. A flat line means nothing is arriving. */
 export function Signal({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { applied, status } = useConnection();
@@ -41,7 +40,6 @@ export function Signal({ className }: { className?: string }) {
       const unlit = new Path2D();
       levels.forEach((level, column) => {
         for (let row = 0; row < ROWS; row += 1) {
-          // The bottom row always shows, as a baseline.
           const on = row < level || row === 0;
           disc(on ? lit : unlit, (column + 0.5) * pitch, height - (row + 0.5) * pitch, pitch * 0.36);
         }

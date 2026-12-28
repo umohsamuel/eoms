@@ -59,7 +59,6 @@ export class Stage {
   };
 }
 
-/** Canvas cannot use CSS variables, so ask the browser what they resolve to here. */
 export function readColors<Name extends string>(
   element: HTMLElement,
   names: readonly Name[],
@@ -75,7 +74,6 @@ export function readColors<Name extends string>(
   return colors;
 }
 
-/** Adds a disc to a path, so that one fill can draw a whole batch. */
 export function disc(path: CanvasPath, x: number, y: number, radius: number): void {
   path.moveTo(x + radius, y);
   path.arc(x, y, radius, 0, Math.PI * 2);

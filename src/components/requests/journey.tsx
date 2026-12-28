@@ -12,7 +12,6 @@ const MAX_DOTS = 26;
 
 type Step = { status: RequestStatus; label: string; at: string | null };
 
-/** What has happened so far. The gaps are to scale: one dot is one minute. */
 export function Journey({ request }: { request: ServiceRequest }) {
   const now = useNow(5_000);
   const steps = toSteps(request);

@@ -36,7 +36,6 @@ describe("Simulator", () => {
     const ledger = new EventLedger();
     events.forEach((event) => ledger.accept(event));
 
-    // A client that saw only the first snapshot and the events ends up with the API's state.
     for (const provider of before.providers) {
       expect(ledger.reconcile(provider)).toEqual(
         store.listProviders().find(({ id }) => id === provider.id),

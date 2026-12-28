@@ -1,4 +1,3 @@
-/** Stands in for the browser's EventSource; tests push messages through `emit`. */
 export class FakeEventSource extends EventTarget {
   static instances: FakeEventSource[] = [];
   static get latest(): FakeEventSource {

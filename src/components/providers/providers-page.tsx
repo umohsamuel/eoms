@@ -28,7 +28,6 @@ export function ProvidersPage() {
   const [lastPointedId, setLastPointedId] = useState<string | null>(null);
   const pointed = providers?.find(({ id }) => id === lastPointedId);
 
-  /** Rests beside the name it belongs to and follows the pointer up and down. */
   const follow = (cell: HTMLElement, y: number) =>
     gsap.to(porthole.current, {
       x: cell.querySelector("h2 > span")!.getBoundingClientRect().right,
@@ -38,8 +37,6 @@ export function ProvidersPage() {
       overwrite: true,
     });
 
-  // Only for a mouse. The live map has the same facts for everyone. Scrolling a row under a
-  // resting pointer sends "over" without "move", so both are needed.
   const point = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
     const cell = (event.target as Element).closest<HTMLElement>("[data-provider]");

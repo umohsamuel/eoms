@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
 
-/** As short as the board gets, on a phone. */
 const HEIGHT = 176;
 const MAX_PITCH = 32;
 
 describe("layoutBoard", () => {
-  // From a phone to a wide screen, and from one request to all the simulator ever makes.
   const cases = [280, 640, 1080, 1700].flatMap((width) =>
     [
       [12, 5, 12, 7],

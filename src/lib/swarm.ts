@@ -3,7 +3,6 @@ const MIN_RADIUS = 3;
 
 export type Swarm = {
   radius: number;
-  /** How far each disc sits from the middle of its row, in the order given. */
   offsets: number[][];
 };
 
@@ -21,7 +20,6 @@ export function layoutSwarm(rows: number[][], height: number): Swarm {
   }
 }
 
-/** Null where a disc has no free place. */
 function spread(row: number[], radius: number, height: number): (number | null)[] {
   const reach = height / 2 - radius;
   const offsets: (number | null)[] = [];

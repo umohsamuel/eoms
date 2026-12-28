@@ -4,7 +4,6 @@
  * wakes the page on every frame.
  */
 
-/** Calls back once, when an element has come a little way up the screen. */
 export function onceInView(element: Element, callback: () => void): () => void {
   const observer = new IntersectionObserver(
     ([entry]) => {
@@ -18,7 +17,6 @@ export function onceInView(element: Element, callback: () => void): () => void {
   return () => observer.disconnect();
 }
 
-/** Reports how far an element has crossed the screen: 0 as its top enters, 1 as its bottom leaves. */
 export function onCrossing(element: Element, report: (progress: number) => void): () => void {
   const measure = () => {
     const { top, height } = element.getBoundingClientRect();

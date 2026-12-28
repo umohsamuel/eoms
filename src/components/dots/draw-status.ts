@@ -3,10 +3,6 @@ import type { RequestStatus } from "@/lib/contracts";
 export const STATUS_COLORS = ["tangerine", "lilac", "green", "edge"] as const;
 export type StatusColors = Record<(typeof STATUS_COLORS)[number], string>;
 
-/**
- * The canvas version of the status glyphs in components/ui/status.tsx.
- * `turn` squeezes the disc sideways, as if it were partway through a flip.
- */
 export function drawStatus(
   context: CanvasRenderingContext2D,
   status: RequestStatus,

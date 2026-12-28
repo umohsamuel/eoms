@@ -18,7 +18,6 @@ export function useActivePage(): number {
   return PAGES.findIndex(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
 }
 
-/** The main menu: a column in the rail, a row along the bottom on phones. */
 export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
   const active = useActivePage();
   const { data: counts } = useRequestSummary();
@@ -26,7 +25,6 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
 
   return (
     <nav aria-label="Main" className={clsx("relative", !vertical && "grid grid-cols-4")}>
-      {/* One pill that travels, so the eye can follow where it went. */}
       <span
         aria-hidden
         className={clsx(

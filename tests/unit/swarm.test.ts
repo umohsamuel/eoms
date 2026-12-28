@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { layoutSwarm, MAX_RADIUS } from "@/lib/swarm";
 
 const HEIGHT = 62;
-/** Most waits fall in the same third of the axis and a few run long, as in the real chart. */
 const row = (count: number, width: number) =>
   Array.from({ length: count }, (_, index) => index / count).map(
     (share) => width * (share < 0.9 ? 0.15 + share / 3 : share),

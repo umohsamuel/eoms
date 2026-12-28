@@ -2,8 +2,7 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Next.js inlines its bootstrap scripts, hence 'unsafe-inline'. The README covers
-// moving to per-request nonces in production.
+// Next.js inlines its bootstrap scripts, hence 'unsafe-inline'. See the README for nonces.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -19,7 +18,6 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The default corner would cover the sign-out button.
   devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {

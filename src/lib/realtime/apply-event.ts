@@ -10,7 +10,6 @@ import type {
 } from "../contracts";
 import { queryKeys } from "../query-keys";
 
-/** Writes an accepted event into every cached view that shows the entity. */
 export function applyEventToCache(queryClient: QueryClient, event: LiveEvent): void {
   if (event.type === "provider.updated") applyProviderEvent(queryClient, event);
   else applyRequestEvent(queryClient, event);
@@ -48,12 +47,10 @@ export function refreshRequestCollections(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.requestSummary });
 }
 
-/** Events carry only what can change, so a new request has to be fetched to be shown. */
 export function refreshBoard(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.requestBoard });
 }
 
-/** Fetches again everything that events keep up to date. */
 export async function resynchronise(queryClient: QueryClient): Promise<void> {
   const refetch = () =>
     Promise.all([

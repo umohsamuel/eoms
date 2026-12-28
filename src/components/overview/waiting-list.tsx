@@ -10,7 +10,6 @@ import { waitingLongest, type Life } from "@/lib/insights";
 const SHOWN = 6;
 const MINUTE = 60_000;
 
-/** Who to help first. The row of dots is the wait itself, one dot a minute. */
 export function WaitingList({ lives }: { lives: Life[] }) {
   const now = useNow(5_000);
   const waiting = waitingLongest(lives);

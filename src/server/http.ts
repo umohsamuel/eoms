@@ -21,7 +21,6 @@ export function apiError(
 
 type Guard = { session: Session; denied?: never } | { session?: never; denied: NextResponse };
 
-/** Resolves the caller's session, or the 401/403 response to return instead. */
 export function requireSession(request: NextRequest, role?: Role): Guard {
   const lookup = getRuntime().sessions.find(request.cookies.get(SESSION_COOKIE)?.value);
   if (lookup.state === "expired") {
@@ -50,7 +49,6 @@ export function rejectCrossOrigin(request: NextRequest): NextResponse | null {
   return apiError(403, "cross_origin", "Cross-origin requests are not allowed.");
 }
 
-/** Makes loading and in-progress states visible locally. Set API_LATENCY_MS=0 to disable. */
 export async function simulateLatency(factor = 1): Promise<void> {
   const base = Number(process.env.API_LATENCY_MS ?? 250);
   if (base > 0) await new Promise((resolve) => setTimeout(resolve, base * factor));

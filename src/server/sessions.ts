@@ -11,7 +11,6 @@ export type SessionLookup =
   | { state: "expired" }
   | { state: "missing" };
 
-/** Server-side sessions. The browser only ever holds an opaque random ID. */
 export class SessionStore {
   private sessions = new Map<string, Session>();
 

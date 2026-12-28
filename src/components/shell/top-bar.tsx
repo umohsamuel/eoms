@@ -16,7 +16,6 @@ import { ConnectionLabel } from "./signal";
 type Props = {
   onToggleRail: () => void;
   onSearch: () => void;
-  /** Off while the page itself shows them. */
   showCounts: boolean;
 };
 

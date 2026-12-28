@@ -9,11 +9,6 @@ function initials(name: string): string {
     .slice(0, 2);
 }
 
-/**
- * A provider on a map. Its fill says what they are doing, in the same terms as
- * the glyphs. The initials are drawn by CSS because they are a symbol, not text
- * to read out: whatever holds the pin gives the full name.
- */
 export function CourierPin({
   name,
   status,

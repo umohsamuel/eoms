@@ -3,7 +3,6 @@ import { Brushable } from "@/components/dots/brushable";
 import { DotText } from "@/components/dots/dot-text";
 import { Button } from "./button";
 
-/** Takes the place of a page that threw an error. */
 export function Crash({ onRetry, className }: { onRetry: () => void; className?: string }) {
   return (
     <div

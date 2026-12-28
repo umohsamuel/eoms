@@ -1,6 +1,5 @@
 import { Loading, Skeleton } from "@/components/ui/feedback";
 
-/** Shown while the page itself is on its way. */
 export function LiveSkeleton() {
   return (
     <div className="loading live-layout">

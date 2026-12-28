@@ -19,7 +19,6 @@ const GROUPS: { status: ProviderStatus; label: string }[] = [
   { status: "offline", label: "offline" },
 ];
 const INSETS = { top: 90, right: 36, bottom: 44, left: 36 };
-/** Pixels the river travels while the panel crosses the screen. */
 const DRIFT = 70;
 
 export function CrewPanel() {
@@ -27,7 +26,6 @@ export function CrewPanel() {
   const section = useRef<HTMLElement>(null);
   const [scene, setScene] = useState<MapScene | null>(null);
 
-  // Scrolling makes the Thames run through the dots.
   useEffect(() => {
     if (!scene || !section.current || !motionAllowed()) return;
     return onCrossing(section.current, (progress) => scene.drift((0.5 - progress) * 2 * DRIFT));

@@ -1,12 +1,10 @@
 import type { Coordinates } from "@/lib/contracts";
 
-/** Opposite corners of the part of London the providers work in. */
 export const SERVICE_AREA: Coordinates[] = [
   { lat: 51.549, lng: -0.199 },
   { lat: 51.4605, lng: -0.006 },
 ];
 
-/** Neighbourhood names for orientation. Minor ones appear once there is room. */
 export const LABELS: (Coordinates & { name: string; minor?: boolean })[] = [
   { name: "City", lat: 51.5144, lng: -0.0918 },
   { name: "Westminster", lat: 51.4985, lng: -0.1337 },

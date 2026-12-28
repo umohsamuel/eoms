@@ -21,10 +21,8 @@ import { CourierPin } from "./courier-pin";
 import { ProviderRowsSkeleton } from "./live-skeleton";
 import { MapControls } from "./map-controls";
 
-/** Simulated providers report every two seconds; pins travel for exactly that long. */
 const REPORT_SECONDS = 2;
 const LIST_BESIDE_MAP_FROM = 860;
-/** Degrees shown either side of a courier without a job. */
 const CLOSE_UP = { lat: 0.012, lng: 0.02 };
 
 export function LivePage() {
@@ -103,10 +101,8 @@ export function LivePage() {
   );
 }
 
-/** What the camera frames: the whole service area, or one courier and the job they are on. */
 function toSubject(selected: Provider | undefined, job: ServiceRequest | undefined): Coordinates[] {
   if (!selected || (selected.activeRequestId && !job)) return SERVICE_AREA;
-  // To about a kilometre, so the camera follows in occasional steps and not with every update.
   const lat = Math.round(selected.position.lat * 100) / 100;
   const lng = Math.round(selected.position.lng * 60) / 60;
   if (job) return [{ lat, lng }, job.pickup, job.destination];
@@ -225,7 +221,6 @@ function ProviderRow({ provider, job, now, selected, index, onSelect }: RowProps
       <CourierPin name={name} status={status} stale={stale && status !== "offline"} className="mt-0.5" />
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-3">
-          {/* The button's ::after covers the row, so the whole row is clickable. */}
           <button
             type="button"
             aria-pressed={selected}

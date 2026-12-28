@@ -2,7 +2,6 @@
 
 import type { PointerEvent, ReactNode } from "react";
 
-/** Discs inside turn over as the pointer passes, as if brushed by hand. */
 export function Brushable({ children }: { children: ReactNode }) {
   return <div onPointerOver={flip}>{children}</div>;
 }

@@ -56,7 +56,6 @@ export class OperationsStore {
     return () => this.listeners.delete(listener);
   }
 
-  /** Sends an event as is. Used directly only to simulate duplicate or late delivery. */
   broadcast(event: LiveEvent): void {
     for (const listener of [...this.listeners]) listener(event);
   }
@@ -229,7 +228,6 @@ function compareRequests(
   order: "asc" | "desc",
 ): number {
   const direction = order === "asc" ? 1 : -1;
-  // Unassigned requests stay at the end whichever way providers are sorted.
   if (field === "provider" && (!a.provider || !b.provider)) {
     if (a.provider || b.provider) return a.provider ? -1 : 1;
   }

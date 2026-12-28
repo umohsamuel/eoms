@@ -107,7 +107,6 @@ describe("applyEventToCache", () => {
 });
 
 describe("resynchronise", () => {
-  /** An API whose answers arrive when the test says so. */
   function setup() {
     const queryClient = new QueryClient();
     const answers: ((lat: number) => void)[] = [];

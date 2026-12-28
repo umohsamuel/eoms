@@ -29,7 +29,6 @@
   --lilac: light-dark(#7e6ade, #a78ce5);
   --green: light-dark(#01603a, #56ac88);
 
-  /* Blocks: large fills that carry text. */
   --tangerine-block: #ff7a3d;
   --on-tangerine: #231007;
   --lilac-block: light-dark(#cdbfff, #b9a6ff);
@@ -104,7 +103,6 @@
   }
 }
 
-/* Mona Sans has a width axis: wide cuts speak, normal cuts work. */
 @utility wide {
   font-stretch: 114%;
 }
@@ -129,7 +127,6 @@
   background: var(--panel);
 }
 
-/** A block that is dark in both themes and therefore uses the dark steps. */
 @utility board {
   --well: #0e2820;
   --line: #28503f;
@@ -175,7 +172,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* The colour changes when the disc is edge-on, halfway through its turn. */
     .dot {
       transition: fill 1ms linear calc(var(--i, 0) * 14ms + 120ms);
     }
@@ -242,7 +238,6 @@
     padding-inline: 0.875rem;
   }
 
-  /* The disc beside a primary label grows until it has filled the button. */
   .button-disc {
     position: relative;
     width: 0.5rem;
@@ -274,10 +269,6 @@
 
   /* ---------- Loading ---------- */
 
-  /*
-   * Skeletons are unlit dots in the shape of what is coming. The highlight is a
-   * separate layer that only moves, so it costs no layout or repaint.
-   */
   .skeleton {
     --pitch: 0.5rem;
     position: relative;
@@ -285,7 +276,6 @@
     border-radius: 0.5rem;
     background-image: radial-gradient(circle, var(--skeleton-dot, var(--unlit)) 36%, transparent 40%);
     background-size: var(--pitch) var(--pitch);
-    /* Whole dots only, whatever the size of the box. */
     background-repeat: space;
     background-position: center;
   }
@@ -315,7 +305,6 @@
     }
   }
 
-  /* Quick responses never show a skeleton at all. */
   .loading {
     animation: appear 200ms linear 120ms backwards;
   }
@@ -390,7 +379,6 @@
 
   /* ---------- Theme change ---------- */
 
-  /* The new theme arrives as dots that grow until they meet. */
   :root[data-switching="theme"]::view-transition-old(root) {
     animation: none;
   }
@@ -441,7 +429,6 @@
     }
   }
 
-  /* Its width is the only thing here that animates layout, and only its own. */
   .rail {
     width: var(--rail);
     container-type: inline-size;
@@ -463,7 +450,6 @@
     clip-path: none;
   }
   @container (max-width: 9rem) {
-    /* Down to its first letter. */
     .rail-mark {
       clip-path: inset(0 78.5% 0 0);
     }
@@ -580,8 +566,6 @@
       transform: rotate(-80deg) scale(0.5);
     }
   }
-
-
 
   /* ---------- Map ---------- */
 
@@ -702,7 +686,6 @@
     background: var(--ink);
     translate: -50% 0;
   }
-  /* A native slider stretched over the chart: dragging, touch and arrow keys all come with it. */
   .timeline-input {
     appearance: none;
     position: absolute;
@@ -726,7 +709,6 @@
   .word {
     display: inline-block;
     overflow: clip;
-    /* Room for descenders inside the mask, without moving the line. */
     padding-block: 0.14em;
     margin-block: -0.14em;
   }
@@ -789,7 +771,6 @@
     --map-label: var(--on-lilac);
     --map-route: var(--on-lilac);
   }
-  /* Text over the dots carries its own patch of plain ground. */
   .crew-text {
     border-radius: 999px;
     background: var(--lilac-block);
@@ -919,7 +900,6 @@
     height: 2.75rem;
     border-radius: 999px;
   }
-  /* Too narrow for pills: five equal cells, so every status and its count stay in one line. */
   @container (max-width: 47.99rem) {
     .filter-placeholder {
       width: auto;
@@ -991,7 +971,6 @@
     width: 11%;
   }
   @media (min-width: 55.01rem) {
-    /* Its panel is a card of rows, so the header stays with them below the top bar. */
     .requests-table thead {
       position: sticky;
       top: 4.75rem;
@@ -1030,7 +1009,6 @@
       opacity 160ms linear;
   }
 
-  /* Below this the columns no longer fit: rows stack, and the header becomes a strip of sort buttons. */
   @media (max-width: 55rem) {
     .requests-table,
     .requests-table :is(thead, tbody) {
@@ -1074,7 +1052,6 @@
       align-self: end;
       text-align: right;
     }
-    /* The age of the last change says enough at this size; the rest is one tap away. */
     .requests-table td[data-column="createdAt"],
     .requests-table td[data-column="updatedAt"] > :first-child:not(:last-child) {
       position: absolute;
@@ -1190,7 +1167,6 @@
     background: light-dark(#cfd9cc, #22342c);
     color: var(--ink);
   }
-  /* On a coloured block the glyph keeps its shape and takes the text colour. */
   .hero-status {
     --tangerine: currentColor;
     --lilac: currentColor;
@@ -1199,7 +1175,6 @@
   }
 
   .journey-gap {
-    /* One dot a minute. */
     position: relative;
     width: 1.25rem;
     height: calc(var(--minutes) * 0.4375rem);
@@ -1209,7 +1184,6 @@
   .journey-gap::before {
     content: "";
     position: absolute;
-    /* One dot longer than the line, so that moving along by one leaves no gap. */
     inset: -0.4375rem 0 0;
     background: radial-gradient(circle, currentColor 1.6px, transparent 2.1px) center top / 100% 0.4375rem
       repeat-y;
@@ -1328,7 +1302,6 @@
     }
   }
 
-  /* Lettering set into a corner of a map, which gives up its dots there. */
   .corner-label {
     position: absolute;
     padding: 1.25rem 1.5rem;
@@ -1432,7 +1405,6 @@
 
   /* ---------- Providers ---------- */
 
-  /* Names start their slide beyond the right edge on narrow screens. The page must not scroll there. */
   .roster {
     margin-inline: -0.5rem;
     padding-inline: 0.5rem;
@@ -1459,13 +1431,11 @@
     }
   }
   @media (min-width: 70rem) {
-    /* As tall as the row: pointing anywhere at this end opens the porthole. */
     .roster-name {
       grid-column: auto;
       padding-block: 1.5rem;
     }
   }
-  /* Names slide into line as they scroll into view. Browsers without scroll timelines show them in place. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .roster-name {

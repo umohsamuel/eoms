@@ -8,10 +8,6 @@ import { gsap, motionAllowed } from "@/lib/motion";
 
 const PITCH = 22;
 
-/**
- * A block in the colour of a request's status. When the status changes, or
- * first becomes known, the old colour opens dot by dot onto the new one.
- */
 export function StatusHero({
   status = "loading",
   children,

@@ -9,10 +9,8 @@ import type { Place, ServiceRequest } from "@/lib/contracts";
 import { formatCoordinates } from "@/lib/format";
 import type { MapScene } from "@/lib/map/scene";
 
-/** The address cards sit side by side when there is room, and stack when there is not. */
 const insets = (width: number) => ({ top: 84, right: 48, bottom: width < 560 ? 216 : 128, left: 48 });
 
-/** Pickup, destination and, while the job is under way, the courier between them. */
 export function RouteMap({ request }: { request: ServiceRequest }) {
   const [scene, setScene] = useState<MapScene | null>(null);
   const { data: providers } = useProviders();

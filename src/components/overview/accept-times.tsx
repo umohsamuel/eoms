@@ -9,12 +9,9 @@ import { onceInView } from "@/lib/scroll";
 import { layoutSwarm, MAX_RADIUS } from "@/lib/swarm";
 
 const ROW_HEIGHT = 62;
-/** Room at both ends of the axis, so that no disc or label sticks out. */
 const MARGIN = MAX_RADIUS * 2;
-/** Entrance speed. Every disc runs at the same pace and stops at its own time. */
 const SECONDS_PER_MINUTE = 0.11;
 
-/** How long the latest accepted requests had waited: one disc per request, a line at the median. */
 export function AcceptTimes({ lives }: { lives: Life[] }) {
   const groups = useMemo(() => timeToAccept(lives), [lives]);
   const [plot, { width }] = useSize();
@@ -98,7 +95,6 @@ function Row({ group, discs, radius, median, width }: RowProps) {
       });
       return onceInView(row.current, () => race.play());
     },
-    // Only the first appearance races; later data and resizes simply redraw.
     { scope: row, dependencies: [] },
   );
 

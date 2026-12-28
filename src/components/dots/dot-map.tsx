@@ -17,21 +17,16 @@ import { MapScene, type Insets, type MapOptions } from "@/lib/map/scene";
 const SceneContext = createContext<MapScene | null>(null);
 
 type Props = Partial<MapOptions> & {
-  /** Positions to keep in view until the person moves the map. */
   subject: Coordinates[];
   route?: { from: Coordinates; to: Coordinates; flows: boolean } | null;
-  /** Must position the map: "relative" with a height, or "absolute inset-0". */
   className?: string;
   children?: ReactNode;
-  /** Names the map and lets people move it. "cooperative" leaves plain scrolling to the page. */
   interactive?: { label: string; cooperative: boolean };
-  /** Receives the scene, so other parts of the page can steer it. */
   onScene?: (scene: MapScene) => void;
 };
 
 const EVEN_INSETS: Insets = { top: 28, right: 28, bottom: 28, left: 28 };
 
-/** London in dots. Markers go in as children and stay real, focusable HTML. */
 export function DotMap({
   subject,
   route = null,
@@ -52,7 +47,6 @@ export function DotMap({
 
   const cooperative = interactive?.cooperative;
 
-  // Compared by value: callers build these on every render.
   const subjectKey = JSON.stringify(subject);
   const routeKey = JSON.stringify(route);
 
@@ -60,7 +54,6 @@ export function DotMap({
     if (!root.current || !base.current || !overlay.current) return;
     const unmount = scene.mount(root.current, base.current, overlay.current);
     let active = true;
-    // Without the geography the board stays unlit; markers and controls still work.
     loadGeography().then(
       (geography) => active && scene.setGeography(geography),
       () => {},
@@ -94,14 +87,12 @@ export function DotMap({
 
 type MarkerProps = {
   position: Coordinates;
-  /** Seconds until the next position is due. The marker spends them travelling. */
   glide?: number;
   trail?: boolean;
   className?: string;
   children: ReactNode;
 };
 
-/** Keeps its children centred on a place while the map moves. */
 export function MapMarker({ position, glide = 0, trail = false, className, children }: MarkerProps) {
   const scene = useContext(SceneContext);
   const element = useRef<HTMLDivElement>(null);
@@ -123,7 +114,6 @@ export function MapMarker({ position, glide = 0, trail = false, className, child
   );
 }
 
-/** OpenStreetMap's licence asks for this wherever its data is shown. */
 export function MapCredit({ className }: { className?: string }) {
   return (
     <a

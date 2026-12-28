@@ -18,7 +18,6 @@ const NO_ITEMS: BoardItem[] = [];
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
-/** Jump to any request, page or action from the keyboard. */
 export default function CommandMenu({ open, onOpenChange }: Props) {
   const router = useRouter();
   const { status, pause, resume } = useConnection();

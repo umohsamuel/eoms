@@ -9,7 +9,6 @@ type Props<Value extends string> = {
   onChange: (value: Value) => void;
 };
 
-/** A few exclusive choices in a row, built on radio buttons for free keyboard support. */
 export function Segmented<Value extends string>({ label, options, value, onChange }: Props<Value>) {
   const index = options.findIndex((option) => option.value === value);
   return (

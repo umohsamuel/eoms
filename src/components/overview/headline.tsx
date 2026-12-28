@@ -5,7 +5,6 @@ import { useNow } from "@/hooks/use-now";
 import { formatDuration, plural } from "@/lib/format";
 import { waitingLongest, type Life } from "@/lib/insights";
 
-/** The one thing to know right now, in a sentence. */
 export function Headline({ lives }: { lives: Life[] }) {
   const now = useNow(10_000);
   const waiting = waitingLongest(lives);
