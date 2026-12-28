@@ -10,7 +10,10 @@ import type {
   RequestSummary,
   ServiceRequest,
 } from "@/types/requests";
-import { createSeed } from "./seed";
+import { createSeed, requestId } from "./seed";
+
+/** The oldest closed requests make room for new ones, so that a server can run for days. */
+const KEPT_REQUESTS = 400;
 
 type Listener = (event: LiveEvent) => void;
 
@@ -28,6 +31,7 @@ export class OperationsStore {
   private providers = new Map<string, Provider>();
   private listeners = new Set<Listener>();
   private sequence = 0;
+  private created = 0;
 
   constructor(private readonly now: () => number = Date.now) {
     this.reset();
@@ -40,6 +44,7 @@ export class OperationsStore {
     const seed = createSeed(this.now());
     const version = this.sequence;
     this.requests = new Map(seed.requests.map((r) => [r.id, { ...r, version }]));
+    this.created = this.requests.size;
     this.providers = new Map(seed.providers.map((p) => [p.id, { ...p, version }]));
   }
 
@@ -124,11 +129,12 @@ export class OperationsStore {
   }
 
   createRequest(
-    input: Pick<ServiceRequest, "id" | "customer" | "service" | "pickup" | "destination">,
+    input: Pick<ServiceRequest, "customer" | "service" | "pickup" | "destination">,
   ): ServiceRequest {
     const timestamp = this.timestamp();
     const request: ServiceRequest = {
       ...input,
+      id: requestId(this.created++),
       status: "pending",
       provider: null,
       createdAt: timestamp,
@@ -138,8 +144,14 @@ export class OperationsStore {
       version: ++this.sequence,
     };
     this.requests.set(request.id, request);
+    if (this.requests.size > KEPT_REQUESTS) this.forgetOldestClosed();
     this.emitRequest("request.created", request);
     return request;
+  }
+
+  private forgetOldestClosed(): void {
+    const oldest = this.listAllRequests().find(({ closedAt }) => closedAt !== null);
+    if (oldest) this.requests.delete(oldest.id);
   }
 
   updateRequest(

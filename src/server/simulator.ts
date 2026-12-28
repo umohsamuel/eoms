@@ -4,7 +4,7 @@ import { metersBetween } from "@/lib/geo";
 import type { LiveEvent } from "@/schemas/live-event";
 import type { Leg, Provider } from "@/types/providers";
 import { createRandom } from "./random";
-import { pickCustomer, pickRoute, requestId } from "./seed";
+import { pickCustomer, pickRoute } from "./seed";
 import type { OperationsStore } from "./store";
 import { driveOn } from "./street-routes";
 
@@ -16,7 +16,6 @@ const ARRIVAL = { to_pickup: "at_pickup", to_destination: "at_destination" } as 
 
 const MIN_PENDING = 4;
 const MAX_PENDING = 14;
-const MAX_REQUESTS = 400;
 const ACCEPT_EVERY_TICKS = 10;
 const URGENCY: Record<string, number> = {
   "Medical delivery": 4,
@@ -162,10 +161,8 @@ export class Simulator {
   }
 
   private createRequest(): void {
-    if (this.store.requestCount >= MAX_REQUESTS) return;
     if (this.store.summary().pending >= MAX_PENDING) return;
     this.store.createRequest({
-      id: requestId(this.store.requestCount),
       ...pickCustomer(this.random),
       ...pickRoute(this.random),
     });

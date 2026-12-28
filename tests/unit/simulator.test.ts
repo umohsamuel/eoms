@@ -118,4 +118,12 @@ describe("Simulator", () => {
     expect(store.summary().completed).toBeGreaterThan(completedBefore);
     expect(store.summary().pending).toBeGreaterThanOrEqual(4);
   });
+
+  it("still has work for everyone after half a day", () => {
+    const { store } = run(20_000);
+    const ids = store.listAllRequests().map(({ id }) => id);
+    expect(ids.length).toBeLessThanOrEqual(400);
+    expect(Number(ids.at(-1)!.slice(4))).toBeGreaterThan(1_600);
+    expect(store.summary().accepted).toBeGreaterThan(3);
+  });
 });
