@@ -80,7 +80,7 @@ async function icons() {
   writeFileSync(
     "public/icons/maskable-512.png",
     await draw(
-      `<svg viewBox="0 0 32 32">${maskable}<rect width="32" height="32" fill="#143329"/>
+      `<svg viewBox="0 0 32 32">${maskable}<rect width="32" height="32" fill="#13211c"/>
        <use href="#icon" x="4.5" y="4.5" width="23" height="23"/></svg>`,
       512,
     ),
