@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import type { CSSProperties, ReactNode } from "react";
+import { RequestGlyph } from "@/components/domain/status";
 import { DotText } from "@/components/dots/dot-text";
 import { Button } from "./button";
-import { RequestGlyph } from "./status";
 
 type SkeletonProps = { className?: string; index?: number; style?: CSSProperties };
 

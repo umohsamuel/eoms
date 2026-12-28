@@ -1,8 +1,8 @@
 "use client";
 
 import clsx from "clsx";
+import { RequestGlyph } from "@/components/domain/status";
 import { ErrorState } from "@/components/ui/feedback";
-import { RequestGlyph } from "@/components/ui/status";
 import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { useRequestSummary } from "@/hooks/use-requests";
 import type { RequestListQuery } from "@/types/requests";

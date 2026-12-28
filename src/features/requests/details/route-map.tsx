@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CourierPin } from "@/components/domain/courier-pin";
 import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
-import { CourierPin } from "@/components/live/courier-pin";
-import { MapControls } from "@/components/live/map-controls";
+import { MapControls } from "@/components/map/map-controls";
 import { useProviders } from "@/hooks/use-providers";
 import { formatCoordinates } from "@/lib/format";
 import type { MapScene } from "@/lib/map/scene";

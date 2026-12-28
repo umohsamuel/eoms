@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { CourierPin } from "@/components/domain/courier-pin";
+import { ProviderStatusBadge } from "@/components/domain/status";
 import { DotMap, MapMarker } from "@/components/dots/dot-map";
-import { CourierPin } from "@/components/live/courier-pin";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
-import { ProviderStatusBadge } from "@/components/ui/status";
 import { Words } from "@/components/ui/words";
 import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";

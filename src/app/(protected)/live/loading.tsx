@@ -1,1 +1,1 @@
-export { LiveSkeleton as default } from "@/components/live/live-skeleton";
+export { LiveSkeleton as default } from "@/features/live-map/live-skeleton";

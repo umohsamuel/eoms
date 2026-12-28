@@ -3,8 +3,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CourierPin } from "@/components/domain/courier-pin";
 import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
-import { CourierPin } from "@/components/live/courier-pin";
 import { ErrorState } from "@/components/ui/feedback";
 import { ROUTES } from "@/constants/routes";
 import { useProviders } from "@/hooks/use-providers";

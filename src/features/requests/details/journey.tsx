@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import type { CSSProperties } from "react";
-import { RequestGlyph } from "@/components/ui/status";
+import { RequestGlyph } from "@/components/domain/status";
 import { MINUTE, SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { formatDuration, formatFullDateTime } from "@/lib/format";

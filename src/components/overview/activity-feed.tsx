@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { RequestGlyph } from "@/components/ui/status";
+import { RequestGlyph } from "@/components/domain/status";
 import { requestRoute } from "@/constants/routes";
 import { formatClock } from "@/lib/format";
 import { recentActivity, type Activity, type Life } from "@/lib/insights";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { LivePage } from "@/components/live/live-page";
 import { API_ROUTES } from "@/constants/api";
 import { ROUTES } from "@/constants/routes";
+import { LivePage } from "@/features/live-map/live-page";
 import { requireUser } from "@/server/auth";
 import { preloadData } from "@/server/preload";
 

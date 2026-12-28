@@ -3,9 +3,9 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { RequestStatusBadge } from "@/components/domain/status";
 import { DotText } from "@/components/dots/dot-text";
 import { ErrorState } from "@/components/ui/feedback";
-import { RequestStatusBadge } from "@/components/ui/status";
 import { ROUTES } from "@/constants/routes";
 import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
