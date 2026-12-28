@@ -1,7 +1,7 @@
 "use client";
 
-import { useConnection } from "@/components/realtime-provider";
 import { Button } from "@/components/ui/button";
+import { useConnection } from "@/realtime/realtime-provider";
 
 export function ConnectionBanner() {
   const { status, resume } = useConnection();

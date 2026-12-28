@@ -1,12 +1,12 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { QUERY_KEYS } from "@/constants/query-keys";
 import { LOCATION_STALE_AFTER_MS, SILENCE_LIMIT_MS } from "@/constants/live";
+import { QUERY_KEYS } from "@/constants/query-keys";
 import { safeReturnPath } from "@/lib/navigation";
-import { applyEventToCache, resynchronise } from "@/lib/realtime/apply-event";
-import { EventLedger } from "@/lib/realtime/event-ledger";
-import { LiveConnection } from "@/lib/realtime/live-connection";
-import { isStale } from "@/lib/realtime/staleness";
+import { applyEventToCache, resynchronise } from "@/realtime/apply-event";
+import { EventLedger } from "@/realtime/event-ledger";
+import { LiveConnection } from "@/realtime/live-connection";
+import { isStale } from "@/realtime/staleness";
 import type { LiveEvent } from "@/schemas/live-event";
 import { OperationsStore } from "@/server/store";
 import type { Provider } from "@/types/providers";

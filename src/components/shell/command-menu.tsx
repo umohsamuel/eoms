@@ -6,12 +6,12 @@ import { Moon, Pause, Play, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { DotIcon } from "@/components/dots/dot-icon";
-import { useConnection } from "@/components/realtime-provider";
 import { RequestGlyph } from "@/components/ui/status";
 import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import { requestRoute } from "@/constants/routes";
 import { useBoard } from "@/hooks/use-requests";
 import { toggleTheme } from "@/lib/theme";
+import { useConnection } from "@/realtime/realtime-provider";
 import type { BoardItem } from "@/types/requests";
 import { PAGES } from "./navigation";
 

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { useClockOffset } from "@/components/realtime-provider";
 import { SECOND } from "@/constants/time";
+import { useClockOffset } from "@/realtime/realtime-provider";
 
 let current = Date.now();
 let timer: ReturnType<typeof setInterval> | undefined;

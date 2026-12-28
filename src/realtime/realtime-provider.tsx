@@ -12,15 +12,15 @@ import {
 import { API_ROUTES } from "@/constants/api";
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { goToLogin } from "@/lib/navigation";
+import { authService } from "@/services/auth-service";
 import {
   applyEventToCache,
   refreshBoard,
   refreshRequestCollections,
   resynchronise,
-} from "@/lib/realtime/apply-event";
-import { EventLedger } from "@/lib/realtime/event-ledger";
-import { INITIAL_SNAPSHOT, LiveConnection } from "@/lib/realtime/live-connection";
-import { authService } from "@/services/auth-service";
+} from "./apply-event";
+import { EventLedger } from "./event-ledger";
+import { INITIAL_SNAPSHOT, LiveConnection } from "./live-connection";
 
 const REFRESH_DELAY_MS = 750;
 

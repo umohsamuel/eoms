@@ -14,7 +14,7 @@ import { useBoard } from "@/hooks/use-requests";
 import { formatAge, plural } from "@/lib/format";
 import { providerRecords, toLife, type ProviderRecord } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
-import { isStale, locationAge } from "@/lib/realtime/staleness";
+import { isStale, locationAge } from "@/realtime/staleness";
 import type { Provider } from "@/types/providers";
 import { RosterSkeleton } from "./providers-skeleton";
 

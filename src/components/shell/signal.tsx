@@ -2,9 +2,9 @@
 
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
-import { useConnection } from "@/components/realtime-provider";
-import type { ConnectionStatus } from "@/lib/realtime/live-connection";
 import { disc, readColors, Stage } from "@/lib/stage";
+import type { ConnectionStatus } from "@/realtime/live-connection";
+import { useConnection } from "@/realtime/realtime-provider";
 
 const CONNECTION_LABELS: Record<ConnectionStatus, string> = {
   connecting: "Connecting",

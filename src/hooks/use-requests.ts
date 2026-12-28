@@ -7,9 +7,9 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useLedger } from "@/components/realtime-provider";
 import { QUERY_KEYS } from "@/constants/query-keys";
-import { refreshBoard, refreshRequestCollections } from "@/lib/realtime/apply-event";
+import { refreshBoard, refreshRequestCollections } from "@/realtime/apply-event";
+import { useLedger } from "@/realtime/realtime-provider";
 import { ApiError } from "@/services/api-error";
 import { requestsService } from "@/services/requests-service";
 import type { RequestListQuery } from "@/types/requests";
