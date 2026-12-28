@@ -1158,6 +1158,127 @@
     }
   }
 
+  /* ---------- Request details ---------- */
+
+  .status-hero {
+    --unlit: color-mix(in srgb, currentColor 11%, transparent);
+    --focus: currentColor;
+  }
+  .status-hero.is-loading {
+    color-scheme: dark;
+    background: light-dark(var(--board), var(--board));
+    color: var(--ink);
+  }
+  .status-hero.is-pending {
+    color-scheme: light;
+    background: var(--tangerine-block);
+    color: var(--on-tangerine);
+  }
+  .status-hero.is-accepted {
+    background: var(--lilac-block);
+    color: var(--on-lilac);
+  }
+  .status-hero.is-completed {
+    color-scheme: dark;
+    background: light-dark(var(--board), var(--board));
+    color: var(--ink);
+  }
+  .status-hero.is-cancelled {
+    background: light-dark(#cfd9cc, #22342c);
+    color: var(--ink);
+  }
+  /* On a coloured block the glyph keeps its shape and takes the text colour. */
+  .hero-status {
+    --tangerine: currentColor;
+    --lilac: currentColor;
+    --edge: currentColor;
+    font-size: 1.125rem;
+  }
+
+  .journey-gap {
+    /* One dot a minute. */
+    position: relative;
+    width: 1.25rem;
+    height: calc(var(--minutes) * 0.4375rem);
+    overflow: clip;
+    color: var(--edge);
+  }
+  .journey-gap::before {
+    content: "";
+    position: absolute;
+    /* One dot longer than the line, so that moving along by one leaves no gap. */
+    inset: -0.4375rem 0 0;
+    background: radial-gradient(circle, currentColor 1.6px, transparent 2.1px) center top / 100% 0.4375rem
+      repeat-y;
+  }
+  .journey-gap[data-open="pending"] {
+    color: var(--tangerine);
+  }
+  .journey-gap[data-open="accepted"] {
+    color: var(--lilac);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .journey-gap[data-open]::before {
+      animation: flow 900ms linear infinite;
+    }
+  }
+  @keyframes flow {
+    to {
+      transform: translateY(0.4375rem);
+    }
+  }
+
+  .place-pin {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: #e4efe7;
+    color: #10261f;
+    box-shadow: 0 0 0 4px var(--map-ground);
+    font-weight: 700;
+  }
+  .place-pin[data-end] {
+    background: var(--map-ground);
+    color: #e4efe7;
+    outline: 2px solid #e4efe7;
+    outline-offset: -2px;
+  }
+
+  .dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 50;
+    width: calc(100% - 2rem);
+    max-width: 30rem;
+    translate: -50% -50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog {
+      animation: dialog 220ms var(--ease-out);
+    }
+  }
+  @keyframes dialog {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  [data-dragging],
+  [data-dragging] * {
+    cursor: grabbing;
+  }
+  .dot-map[role="region"]:not([data-dragging]) {
+    cursor: grab;
+  }
+  .dot-map[role="region"]:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-panel);
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { act, useSyncExternalStore } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RealtimeProvider } from "@/components/realtime-provider";
-import { CancelRequest } from "@/components/cancel-request";
+import { CancelRequest } from "@/components/requests/cancel-request";
 import { RequestsPage } from "@/components/requests/requests-page";
 import { listQuerySchema, type Role, type ServiceRequest } from "@/lib/contracts";
 import { createQueryClient } from "@/lib/query-client";

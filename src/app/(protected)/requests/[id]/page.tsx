@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RequestDetails } from "@/components/request-details";
+import { RequestDetails } from "@/components/requests/request-details";
 import { requireUser } from "@/server/auth";
 
 export async function generateMetadata({
