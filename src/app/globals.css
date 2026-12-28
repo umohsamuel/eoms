@@ -163,6 +163,45 @@
  * keeps every element it ran on in a GPU layer of its own, for hundreds of dots.
  */
 @layer components {
+  /* ---------- Dot matrix ---------- */
+
+  .dot {
+    fill: var(--dot-off, var(--unlit));
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot[data-on="true"] {
+    fill: var(--dot-on, currentColor);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The colour changes when the disc is edge-on, halfway through its turn. */
+    .dot {
+      transition: fill 1ms linear calc(var(--i, 0) * 14ms + 120ms);
+    }
+    .dot[data-on="true"] {
+      @starting-style {
+        fill: var(--dot-off, var(--unlit));
+      }
+      animation: flip-on 240ms var(--ease-flip) calc(var(--i, 0) * 14ms) backwards;
+    }
+    .dot[data-on="false"] {
+      animation: flip-off 240ms var(--ease-flip) calc(var(--i, 0) * 14ms) backwards;
+    }
+  }
+
+  /* Two names for one motion: changing the name is what restarts the animation. */
+  @keyframes flip-on {
+    50% {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes flip-off {
+    50% {
+      transform: scaleX(0);
+    }
+  }
+
   /* ---------- Theme change ---------- */
 
   /* The new theme arrives as dots that grow until they meet. */
