@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { DotMap, MapCredit, MapMarker } from "@/components/brand/dot-map";
 import { MapControls } from "@/components/map/map-controls";
+import { MapCredit } from "@/components/map/map-credit";
+import { PlacePin } from "@/components/map/place-pin";
+import { StreetMap } from "@/components/map/street-map";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QueryError } from "@/components/ui/error-state";
 import { Words } from "@/components/ui/words";
+import { SERVICE_AREA } from "@/constants/map";
 import { useProviders } from "@/hooks/use-providers";
 import { useRequestDetail } from "@/hooks/use-requests";
-import { SERVICE_AREA } from "@/lib/map/labels";
-import type { MapScene } from "@/lib/map/scene";
+import { closeUp, snap } from "@/lib/geo";
 import type { Coordinates } from "@/types/geo";
 import type { Provider } from "@/types/providers";
 import type { ServiceRequest } from "@/types/requests";
@@ -19,11 +21,9 @@ import { ProviderMarker } from "./provider-marker";
 import { ProviderRow } from "./provider-row";
 
 const LIST_BESIDE_MAP_FROM = 860;
-const CLOSE_UP = { lat: 0.012, lng: 0.02 };
 
-export function LivePage() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [scene, setScene] = useState<MapScene | null>(null);
+export function LivePage({ initialProviderId = null }: { initialProviderId?: string | null }) {
+  const [selectedId, setSelectedId] = useState(initialProviderId);
   const query = useProviders();
   const { data: providers, error } = query;
   const selected = providers?.find(({ id }) => id === selectedId);
@@ -33,15 +33,13 @@ export function LivePage() {
 
   return (
     <div className="live-layout">
-      <div className="live-map board">
-        <DotMap
+      <div className="live-map">
+        <StreetMap
           className="absolute inset-0"
-          labels
-          interactive={{ label: "Map of provider locations", cooperative: false }}
-          insets={mapInsets}
+          label="Map of provider locations"
+          padding={mapPadding}
           subject={toSubject(selected, job)}
-          route={job ? { from: job.pickup, to: job.destination, flows: true } : null}
-          onScene={setScene}
+          route={job ? { from: job.pickup, to: job.destination } : null}
         >
           {providers?.map((provider) => (
             <ProviderMarker
@@ -51,16 +49,21 @@ export function LivePage() {
               onSelect={() => select(provider)}
             />
           ))}
-          {job && <JobEnds job={job} />}
-        </DotMap>
-        <h1 className="display corner-label pointer-events-none top-0 left-0 rounded-br-panel text-4xl sm:text-6xl">
-          <Words text="Live map" />
-        </h1>
-        <div className="absolute bottom-4 left-4 flex flex-wrap items-center gap-2 sm:bottom-5 sm:left-5">
-          <MapControls scene={scene} />
-          <PauseButton />
-        </div>
-        <MapCredit className="absolute top-4 right-5 lg:top-auto lg:right-[26rem] lg:bottom-9" />
+          {job && (
+            <>
+              <PlacePin end="pickup" place={job.pickup} />
+              <PlacePin end="destination" place={job.destination} />
+            </>
+          )}
+          <h1 className="display live-title text-3xl sm:text-5xl">
+            <Words text="Live map" />
+          </h1>
+          <div className="absolute bottom-10 left-3 flex flex-wrap items-center gap-2 sm:left-4">
+            <MapControls />
+            <PauseButton />
+          </div>
+          <MapCredit />
+        </StreetMap>
       </div>
 
       <div className="live-list panel">
@@ -88,36 +91,13 @@ export function LivePage() {
 }
 
 function toSubject(selected: Provider | undefined, job: ServiceRequest | undefined): Coordinates[] {
+  // While the job is still loading, stay put instead of moving the camera twice.
   if (!selected || (selected.activeRequestId && !job)) return SERVICE_AREA;
-  const lat = Math.round(selected.position.lat * 100) / 100;
-  const lng = Math.round(selected.position.lng * 60) / 60;
-  if (job) return [{ lat, lng }, job.pickup, job.destination];
-  return [
-    { lat: lat - CLOSE_UP.lat, lng: lng - CLOSE_UP.lng },
-    { lat: lat + CLOSE_UP.lat, lng: lng + CLOSE_UP.lng },
-  ];
+  return job ? [snap(selected.position), job.pickup, job.destination] : closeUp(selected.position);
 }
 
-function mapInsets(width: number) {
-  const beside = width >= LIST_BESIDE_MAP_FROM;
-  return beside
-    ? { top: 96, right: 420, bottom: 84, left: 48 }
-    : { top: 84, right: 28, bottom: 84, left: 28 };
-}
-
-function JobEnds({ job }: { job: ServiceRequest }) {
-  return (
-    <>
-      <MapMarker position={job.pickup}>
-        <span className="route-end">
-          <span className="sr-only">Pickup: {job.pickup.label}</span>
-        </span>
-      </MapMarker>
-      <MapMarker position={job.destination}>
-        <span className="route-end" data-end>
-          <span className="sr-only">Destination: {job.destination.label}</span>
-        </span>
-      </MapMarker>
-    </>
-  );
+function mapPadding(width: number) {
+  return width >= LIST_BESIDE_MAP_FROM
+    ? { top: 104, right: 424, bottom: 108, left: 56 }
+    : { top: 88, right: 32, bottom: 112, left: 32 };
 }

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { TILE_HOST } from "./src/constants/map";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -7,8 +8,9 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  "img-src 'self' data: blob:",
+  `connect-src 'self' ${TILE_HOST}${isDev ? " ws:" : ""}`,
+  "worker-src 'self'",
   "font-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

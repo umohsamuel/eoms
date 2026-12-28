@@ -5,7 +5,23 @@ const ACCOUNTS = {
   viewer: { email: "viewer@example.test", password: "viewer-demo-2026" },
 };
 
-export const test = base.extend({
+/** The tests use a map without streets, so that they do not depend on somebody else's server. */
+const EMPTY_MAP = {
+  version: 8,
+  sources: {},
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#c8d3c6" } }],
+};
+
+export const testWithoutReset = base.extend({
+  context: async ({ context }, provide) => {
+    await context.route("https://tiles.openfreemap.org/**", (route) =>
+      route.fulfill({ json: EMPTY_MAP, headers: { "access-control-allow-origin": "*" } }),
+    );
+    await provide(context);
+  },
+});
+
+export const test = testWithoutReset.extend({
   page: async ({ page, request }, provide) => {
     await control(page, { action: "reset" }, request);
     await provide(page);

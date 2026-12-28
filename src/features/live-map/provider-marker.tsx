@@ -1,25 +1,17 @@
 "use client";
 
-import clsx from "clsx";
-import { MapMarker } from "@/components/brand/dot-map";
+import { CourierMarker } from "@/components/domain/courier-marker";
 import { CourierPin } from "@/components/domain/courier-pin";
 import { useIsStale } from "@/hooks/use-now";
 import type { Provider } from "@/types/providers";
 
-const REPORT_SECONDS = 2;
-
 type Props = { provider: Provider; selected: boolean; onSelect: () => void };
 
 export function ProviderMarker({ provider, selected, onSelect }: Props) {
-  const { name, status, position, lastLocationAt } = provider;
+  const { name, status, lastLocationAt } = provider;
   const stale = useIsStale(lastLocationAt) && status !== "offline";
   return (
-    <MapMarker
-      position={position}
-      glide={REPORT_SECONDS}
-      trail
-      className={clsx(selected ? "z-20" : "hover:z-10", status !== "offline" && !selected && "z-1")}
-    >
+    <CourierMarker provider={provider}>
       <button
         type="button"
         data-testid="provider-marker"
@@ -33,6 +25,6 @@ export function ProviderMarker({ provider, selected, onSelect }: Props) {
           {name}
         </span>
       </button>
-    </MapMarker>
+    </CourierMarker>
   );
 }

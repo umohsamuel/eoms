@@ -27,6 +27,9 @@ export const requestRoute = (id: string) =>
 export const requestsRoute = (filters: Partial<RequestListQuery>): Route =>
   withParams(ROUTES.requests, filters);
 
+/** The live map with one provider selected. */
+export const liveProviderRoute = (id: string): Route => withParams(ROUTES.live, { provider: id });
+
 type LoginParams = { next?: string; reason?: "expired" };
 
 export const loginRoute = (params: LoginParams = {}): Route => withParams(ROUTES.login, params);

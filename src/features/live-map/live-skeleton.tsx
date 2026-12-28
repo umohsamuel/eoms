@@ -3,9 +3,7 @@ import { Loading, Skeleton } from "@/components/ui/skeleton";
 export function LiveSkeleton() {
   return (
     <div className="loading live-layout">
-      <div className="live-map board overflow-hidden [--skeleton-surface:var(--board)]">
-        <Skeleton className="size-full rounded-none [--pitch:0.5625rem]" />
-      </div>
+      <div className="live-map street-map" />
       <div className="live-list panel">
         <ProviderRowsSkeleton />
       </div>

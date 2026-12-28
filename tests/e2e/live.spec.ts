@@ -9,7 +9,8 @@ async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<
   await page.mouse.down();
   await page.mouse.move(from.x + x, from.y + y, { steps: 6 });
   await midway?.();
-  await page.waitForTimeout(120);
+  // Letting go while the mouse still moves would throw the map further.
+  await page.waitForTimeout(250);
   await page.mouse.up();
 }
 
@@ -51,21 +52,45 @@ test("markers and locations move without a refresh, and old events are ignored",
 test("the map can be dragged and zoomed, and finds its way back", async ({ page }) => {
   await signIn(page, "viewer", "/live");
   const marker = page.getByRole("button", { name: /^Tom Ashworth, / });
-  const place = async () => {
+  const start = (await marker.boundingBox())!;
+  /** How far the marker is from where it should be. */
+  const distanceFrom = async (x: number, y: number) => {
     const box = (await marker.boundingBox())!;
-    return { x: Math.round(box.x), y: Math.round(box.y) };
+    return Math.hypot(box.x - x, box.y - y);
   };
-  await expect(marker).toBeVisible();
-  const start = await place();
 
   await dragMap(page, 120, -60);
-  expect(await place()).toEqual({ x: start.x + 120, y: start.y - 60 });
+  await expect.poll(() => distanceFrom(start.x + 120, start.y - 60)).toBeLessThan(2);
 
   await page.mouse.wheel(0, -600);
-  await expect.poll(async () => (await place()).y).not.toBe(start.y - 60);
+  await expect.poll(() => distanceFrom(start.x + 120, start.y - 60)).toBeGreaterThan(20);
 
   await page.getByRole("button", { name: "Recentre" }).click();
-  await expect.poll(place).toEqual(start);
+  await expect.poll(() => distanceFrom(start.x, start.y)).toBeLessThan(2);
+});
+
+test("the markers stay when the streets cannot load", async ({ page, context }) => {
+  await context.route("https://tiles.openfreemap.org/**", (route) => route.abort());
+  await signIn(page, "viewer", "/live");
+  await expect(page.getByText("The streets did not load.")).toBeVisible();
+  await expect(page.getByTestId("provider-marker")).toHaveCount(8);
+
+  await context.unroute("https://tiles.openfreemap.org/**");
+  await context.route("https://tiles.openfreemap.org/**", (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("The streets did not load.")).toBeHidden();
+});
+
+test("a provider can be opened on the map from the roster", async ({ page }) => {
+  await signIn(page, "viewer", "/providers");
+  await page.getByRole("link", { name: "Show on map: Nadia Osei" }).click();
+  await expect(page).toHaveURL("/live?provider=PRV-01");
+  await expect(page.getByRole("button", { name: "Nadia Osei, " })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("a courier under way stays on course while the map is dragged", async ({ page }) => {
@@ -91,7 +116,8 @@ test("a courier under way stays on course while the map is dragged", async ({ pa
   await page.waitForTimeout(2_200);
   const arrived = await course();
   await dragMap(page, -90, 40);
-  expect(apart(await course(), arrived)).toBeLessThan(0.1);
+  // The map rounds each marker to a whole pixel when it comes to rest.
+  expect(apart(await course(), arrived)).toBeLessThan(2);
 });
 
 test("pages at rest leave the browser alone", async ({ page, context }) => {

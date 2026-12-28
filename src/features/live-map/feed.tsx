@@ -13,11 +13,7 @@ export function PauseButton() {
   const { pause, resume } = useConnectionControls();
   const Icon = paused ? Play : Pause;
   return (
-    <Button
-      variant="quiet"
-      onClick={paused ? resume : pause}
-      className="min-h-[3.25rem] bg-well px-5"
-    >
+    <Button variant="quiet" onClick={paused ? resume : pause} className="map-bar min-h-[3.25rem] px-5">
       <Icon aria-hidden className="size-4" />
       {paused ? "Resume updates" : "Pause updates"}
     </Button>

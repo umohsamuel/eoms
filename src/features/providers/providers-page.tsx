@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { CourierPin } from "@/components/domain/courier-pin";
-import { DotMap, MapMarker } from "@/components/brand/dot-map";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QueryError } from "@/components/ui/error-state";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -10,6 +8,7 @@ import { useProviders } from "@/hooks/use-providers";
 import { useBoard } from "@/hooks/use-requests";
 import { providerRecords, toLife, type ProviderRecord } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
+import { Porthole } from "./porthole";
 import { RosterSkeleton } from "./providers-skeleton";
 import { RosterRow } from "./roster-row";
 
@@ -61,22 +60,7 @@ export function ProvidersPage() {
         ))}
       </ul>
 
-      <div ref={porthole} aria-hidden className="porthole" data-open={pointedId !== null || undefined}>
-        <div className="porthole-glass board">
-          {pointed && (
-            <DotMap
-              className="absolute inset-0"
-              pitch={8}
-              maxScale={5}
-              subject={[pointed.position]}
-            >
-              <MapMarker key={pointed.id} position={pointed.position} glide={2} trail>
-                <CourierPin name={pointed.name} status={pointed.status} />
-              </MapMarker>
-            </DotMap>
-          )}
-        </div>
-      </div>
+      <Porthole ref={porthole} provider={pointed} open={pointedId !== null} />
     </div>
   );
 }

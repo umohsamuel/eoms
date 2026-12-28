@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { firstPendingId, signIn } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { firstPendingId, signIn, testWithoutReset as test } from "./helpers";
 
 // Every page is judged in its finished state, so entrances are off unless a test asks for them.
 test.use({ contextOptions: { reducedMotion: "reduce" } });

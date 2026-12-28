@@ -1,21 +1,24 @@
+"use client";
+
 import clsx from "clsx";
 import { Maximize, Minus, Plus } from "lucide-react";
-import type { MapScene } from "@/lib/map/scene";
+import { IconButton } from "@/components/ui/icon-button";
+import { useMap } from "./map-engine";
 
-const STEP = 1.6;
-
-export function MapControls({ scene, className }: { scene: MapScene | null; className?: string }) {
+/** Belongs inside a `StreetMap`. */
+export function MapControls({ className }: { className?: string }) {
+  const map = useMap();
   const controls = [
-    { label: "Zoom in", icon: Plus, run: () => scene?.zoom(STEP, undefined, undefined, 0.35) },
-    { label: "Zoom out", icon: Minus, run: () => scene?.zoom(1 / STEP, undefined, undefined, 0.35) },
-    { label: "Recentre", icon: Maximize, run: () => scene?.recentre() },
+    { label: "Zoom in", icon: Plus, run: map?.zoomIn },
+    { label: "Zoom out", icon: Minus, run: map?.zoomOut },
+    { label: "Recentre", icon: Maximize, run: map?.recentre },
   ];
   return (
-    <div className={clsx("flex rounded-full bg-well p-1", className)}>
+    <div className={clsx("map-bar", className)}>
       {controls.map(({ label, icon: Icon, run }) => (
-        <button key={label} type="button" aria-label={label} title={label} onClick={run} className="icon-button">
+        <IconButton key={label} label={label} onClick={run} disabled={!run}>
           <Icon aria-hidden className="size-4.5" />
-        </button>
+        </IconButton>
       ))}
     </div>
   );

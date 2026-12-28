@@ -17,6 +17,8 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     channel: process.env.PLAYWRIGHT_CHANNEL,
+    // The map needs WebGL, which machines without a graphics card have to do in software.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
     actionTimeout: 8_000,
     trace: "retain-on-failure",
   },

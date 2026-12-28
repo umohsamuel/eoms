@@ -40,11 +40,12 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/services/**"],
+    ignores: ["src/services/**", "src/components/map/**"],
     rules: {
       "no-restricted-imports": [
         "error",
         { name: "axios", message: "Add a function to src/services and call that." },
+        { name: "maplibre-gl", message: "Use the components in src/components/map." },
       ],
     },
   },

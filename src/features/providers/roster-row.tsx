@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LastSeen } from "@/components/domain/last-seen";
 import { RequestLink } from "@/components/domain/request-link";
 import { ProviderStatusBadge } from "@/components/domain/status";
+import { liveProviderRoute } from "@/constants/routes";
 import { plural } from "@/lib/format";
 import type { ProviderRecord } from "@/lib/insights";
 import type { Provider } from "@/types/providers";
@@ -16,7 +18,17 @@ export function RosterRow({ provider, record, index }: Props) {
         <h2 className="display text-[clamp(1.75rem,3.4vw,3rem)]">
           <span>{name}</span>
         </h2>
-        <p className="mt-1.5 text-soft">{vehicle}</p>
+        <p className="mt-1.5 text-soft">
+          {vehicle},{" "}
+          <Link
+            href={liveProviderRoute(id)}
+            prefetch={false}
+            aria-label={`Show on map: ${name}`}
+            className="text-ink underline underline-offset-4"
+          >
+            show on map
+          </Link>
+        </p>
       </div>
       <div>
         <ProviderStatusBadge status={status} />

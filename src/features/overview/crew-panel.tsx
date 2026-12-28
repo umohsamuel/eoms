@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { CourierMarker } from "@/components/domain/courier-marker";
 import { CourierPin } from "@/components/domain/courier-pin";
-import { DotMap, MapCredit, MapMarker } from "@/components/brand/dot-map";
+import { MapCredit } from "@/components/map/map-credit";
+import { StreetMap } from "@/components/map/street-map";
 import { ButtonLink } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/error-state";
-import { ROUTES } from "@/constants/routes";
+import { Panel } from "@/components/ui/panel";
+import { SERVICE_AREA } from "@/constants/map";
+import { liveProviderRoute, ROUTES } from "@/constants/routes";
 import { useProviders } from "@/hooks/use-providers";
-import { SERVICE_AREA } from "@/lib/map/labels";
-import type { MapScene } from "@/lib/map/scene";
-import { motionAllowed } from "@/lib/motion";
-import { onCrossing } from "@/lib/scroll";
 import type { ProviderStatus } from "@/types/providers";
 
 const GROUPS: { status: ProviderStatus; label: string }[] = [
@@ -18,58 +18,56 @@ const GROUPS: { status: ProviderStatus; label: string }[] = [
   { status: "available", label: "free" },
   { status: "offline", label: "offline" },
 ];
-const INSETS = { top: 90, right: 36, bottom: 44, left: 36 };
-const DRIFT = 70;
 
 export function CrewPanel() {
   const query = useProviders();
   const { data: providers } = query;
-  const section = useRef<HTMLElement>(null);
-  const [scene, setScene] = useState<MapScene | null>(null);
-
-  useEffect(() => {
-    if (!scene || !section.current || !motionAllowed()) return;
-    return onCrossing(section.current, (progress) => scene.drift((0.5 - progress) * 2 * DRIFT));
-  }, [scene]);
 
   return (
-    <section
-      ref={section}
-      aria-labelledby="crew-title"
-      className="block-lilac relative min-h-[26rem] overflow-hidden rounded-panel"
+    <Panel
+      title="Where the crew is"
+      aside={
+        <ButtonLink href={ROUTES.live} variant="secondary">
+          Open live map
+        </ButtonLink>
+      }
+      className="flex flex-col"
     >
-      <DotMap
-        className="crew-map absolute inset-0"
-        pitch={11}
-        insets={() => INSETS}
+      {providers ? (
+        <ul className="flex flex-wrap gap-x-5 text-soft">
+          {GROUPS.map(({ status, label }) => (
+            <li key={status}>
+              <span className="font-semibold text-ink">
+                {providers.filter((provider) => provider.status === status).length}
+              </span>{" "}
+              {label}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <QueryError query={query} subject="Providers" className="mt-4" />
+      )}
+      <StreetMap
+        className="mt-5 min-h-[20rem] flex-1 rounded-inner"
+        label="Map of where every provider is"
+        gestures="none"
         subject={SERVICE_AREA}
-        onScene={setScene}
       >
         {providers?.map((provider) => (
-          <MapMarker key={provider.id} position={provider.position} glide={2}>
-            <CourierPin name={provider.name} status={provider.status} className="on-lilac" />
-          </MapMarker>
+          <CourierMarker key={provider.id} provider={provider}>
+            <Link
+              href={liveProviderRoute(provider.id)}
+              prefetch={false}
+              title={provider.name}
+              aria-label={`${provider.name}, ${provider.status}. Show on the live map`}
+              className="marker-button"
+            >
+              <CourierPin name={provider.name} status={provider.status} />
+            </Link>
+          </CourierMarker>
         ))}
-        <MapCredit className="absolute bottom-6 left-6 sm:left-7" />
-      </DotMap>
-      <div className="pointer-events-none relative flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-6 sm:p-7">
-        <h2 id="crew-title" className="title crew-text">
-          Where the crew is
-        </h2>
-        {providers && (
-          <ul className="crew-text flex flex-wrap gap-x-5 font-semibold">
-            {GROUPS.map(({ status, label }) => (
-              <li key={status}>
-                {providers.filter((provider) => provider.status === status).length} {label}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {!providers && <QueryError query={query} subject="Providers" className="relative mx-6" />}
-      <ButtonLink href={ROUTES.live} className="absolute! right-5 bottom-5">
-        Open live map
-      </ButtonLink>
-    </section>
+        <MapCredit />
+      </StreetMap>
+    </Panel>
   );
 }

@@ -2,7 +2,6 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { DotText } from "@/components/brand/dot-text";
 import { RequestStatusBadge } from "@/components/domain/status";
 import { ErrorState, QueryError } from "@/components/ui/error-state";
 import { ROUTES } from "@/constants/routes";
@@ -41,10 +40,7 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
       <QueryError query={query} subject="This request" />
       <StatusHero status={request?.status}>
         <BackLink />
-        <h1 className="mt-6">
-          <span className="sr-only">{id}</span>
-          <DotText text={id} className="w-full max-w-[46rem]" />
-        </h1>
+        <h1 className="display mt-6 text-[clamp(3.25rem,10vw,8.5rem)] tabular-nums">{id}</h1>
         {request ? (
           <div className="mt-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div>
