@@ -16,7 +16,7 @@ export function AcceptTimes({ lives }: { lives: Life[] }) {
       }
     >
       <BarList
-        color="var(--lilac)"
+        color="var(--settled)"
         bars={waits.map(({ service, minutes }) => ({
           key: service,
           label: service,

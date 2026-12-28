@@ -69,7 +69,7 @@ export function BootLoader() {
           ref={progress}
           aria-hidden
           viewBox={`0 0 ${COLUMNS} 1`}
-          className="mt-[6%] w-full overflow-visible text-lilac"
+          className="mt-[6%] w-full overflow-visible text-progress"
         >
           {Array.from({ length: COLUMNS }, (_, index) => (
             <circle

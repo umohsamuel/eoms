@@ -3,9 +3,9 @@ import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import type { RequestStatus } from "@/types/requests";
 
 const STATUS_COLORS: Record<RequestStatus, string> = {
-  pending: "var(--tangerine)",
-  accepted: "var(--lilac)",
-  completed: "var(--green)",
+  pending: "var(--attention)",
+  accepted: "var(--progress)",
+  completed: "var(--settled)",
   cancelled: "var(--edge)",
 };
 

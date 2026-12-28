@@ -19,7 +19,7 @@ export function ConnectionLabel() {
         aria-hidden
         className={clsx(
           "size-2.5 shrink-0 rounded-full",
-          status === "live" ? "breathe bg-lilac" : "bg-tangerine",
+          status === "live" ? "breathe bg-progress" : "bg-attention",
         )}
       />
       <span className="sr-only">Live updates: </span>

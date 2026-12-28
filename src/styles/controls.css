@@ -2,9 +2,6 @@
   /* ---------- Buttons ---------- */
 
   .button {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -43,29 +40,9 @@
     padding-inline: 0.875rem;
   }
 
-  .button-disc {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    flex: none;
-  }
-
-  .button-disc::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 999px;
-    background: var(--lilac-block);
-    transition: transform 520ms var(--ease-out);
-  }
-
   @media (hover: hover) {
     .button[data-variant="primary"]:hover:not(:disabled) {
-      color: var(--on-lilac);
-    }
-    .button[data-variant="primary"]:hover:not(:disabled) .button-disc::before {
-      transform: scale(90);
+      background: color-mix(in oklab, var(--ink) 84%, var(--ground));
     }
     .button[data-variant="secondary"]:hover:not(:disabled),
     .button[data-variant="quiet"]:hover:not(:disabled) {
@@ -149,7 +126,7 @@
     inset: 0.25rem auto 0.25rem 0.25rem;
     width: calc((100% - 0.5rem) / var(--count));
     border-radius: 999px;
-    background: var(--lilac-block);
+    background: var(--ink);
     transform: translateX(calc(var(--index) * 100%));
     transition: transform 380ms var(--ease-out);
   }
@@ -172,7 +149,7 @@
   }
 
   .segmented-option:has(:checked) {
-    color: var(--on-lilac);
+    color: var(--ground);
   }
 
   .segmented-option:has(:focus-visible) {

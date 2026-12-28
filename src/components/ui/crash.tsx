@@ -7,7 +7,7 @@ export function Crash({ onRetry, className }: { onRetry: () => void; className?:
   return (
     <div
       className={clsx(
-        "block-tangerine flex flex-col justify-between rounded-panel p-7 sm:p-12",
+        "block-attention flex flex-col justify-between rounded-panel p-7 sm:p-12",
         "[--unlit:color-mix(in_srgb,currentColor_11%,transparent)]",
         className,
       )}

@@ -20,7 +20,7 @@ export function ErrorState({ title, message, onRetry, retrying, className }: Err
       )}
     >
       <div className="flex min-w-56 flex-1 gap-3">
-        <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-tangerine" />
+        <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-attention" />
         <div>
           <p className="font-semibold">{title}</p>
           <p className="text-soft">{message}</p>

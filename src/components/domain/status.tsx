@@ -25,18 +25,18 @@ function Glyph({ shape, className }: { shape: Shape; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 16 16" className={clsx("size-4 shrink-0", className)}>
       {shape === "waiting" && (
-        <g className="fill-tangerine stroke-tangerine">
+        <g className="fill-attention stroke-attention">
           <circle cx={8} cy={8} r={6.5} fill="none" strokeWidth={2} />
           <circle cx={8} cy={8} r={3} stroke="none" />
         </g>
       )}
       {shape === "moving" && (
-        <g className="fill-lilac stroke-lilac">
+        <g className="fill-progress stroke-progress">
           <circle cx={8} cy={8} r={6.5} fill="none" strokeWidth={2} />
           <path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" stroke="none" />
         </g>
       )}
-      {shape === "settled" && <circle cx={8} cy={8} r={7.5} className="fill-green" />}
+      {shape === "settled" && <circle cx={8} cy={8} r={7.5} className="fill-settled" />}
       {shape === "void" && (
         <g className="fill-none stroke-edge" strokeWidth={1.5}>
           <circle cx={8} cy={8} r={6.75} />

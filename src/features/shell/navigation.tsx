@@ -17,7 +17,7 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
       <span
         aria-hidden
         className={clsx(
-          "nav-pill absolute top-0 left-0 rounded-full bg-lilac-block",
+          "nav-pill absolute top-0 left-0 rounded-full bg-ink",
           vertical ? "h-12 w-full" : "h-full w-1/4",
         )}
         style={{
@@ -36,7 +36,7 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
             vertical
               ? "h-12 gap-4 rounded-full px-[1.0625rem]"
               : "h-14 flex-col justify-center gap-0.5 rounded-full text-[0.6875rem]",
-            id === active ? "text-on-lilac" : "text-soft hover:text-ink",
+            id === active ? "text-board" : "text-soft hover:text-ink",
           )}
         >
           <DotIcon name={id} />
@@ -54,7 +54,7 @@ function WaitingBadge({ vertical }: { vertical: boolean }) {
   return (
     <span
       className={clsx(
-        "rounded-full bg-tangerine-block font-semibold text-on-tangerine",
+        "rounded-full bg-attention-block font-semibold text-on-attention",
         vertical
           ? "rail-badge px-2 text-xs leading-5"
           : "absolute top-1 left-[calc(50%+0.375rem)] px-1.5 text-[0.625rem] leading-4",

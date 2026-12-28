@@ -38,22 +38,7 @@
   }
 
   .filter-pill[data-checked] {
-    --tangerine: currentColor;
-    --lilac: currentColor;
-    --green: currentColor;
-    --edge: currentColor;
-    background: var(--ink);
-    color: var(--ground);
-  }
-
-  .filter-pending[data-checked] {
-    background: var(--tangerine-block);
-    color: var(--on-tangerine);
-  }
-
-  .filter-accepted[data-checked] {
-    background: var(--lilac-block);
-    color: var(--on-lilac);
+    @apply chosen;
   }
 
   .filters {
@@ -299,8 +284,7 @@
   }
 
   .page-number[aria-current] {
-    background: var(--lilac-block);
-    color: var(--on-lilac);
+    @apply chosen;
   }
 
   /* ---------- Request details ---------- */
@@ -319,10 +303,10 @@
   }
 
   .journey-line[data-open="pending"] {
-    color: var(--tangerine);
+    color: var(--attention);
   }
 
   .journey-line[data-open="accepted"] {
-    color: var(--lilac);
+    color: var(--progress);
   }
 }

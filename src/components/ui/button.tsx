@@ -16,7 +16,6 @@ export function Button({
 }: ButtonProps) {
   return (
     <button type={type} data-variant={variant} className={clsx("button", className)} {...props}>
-      {variant === "primary" && <Fill />}
       {children}
     </button>
   );
@@ -27,13 +26,7 @@ type ButtonLinkProps = { href: Route; variant?: Variant; className?: string; chi
 export function ButtonLink({ href, variant = "primary", className, children }: ButtonLinkProps) {
   return (
     <Link href={href} data-variant={variant} className={clsx("button", className)}>
-      {variant === "primary" && <Fill />}
       {children}
     </Link>
   );
-}
-
-/** The disc that grows to fill a primary button on hover. */
-function Fill() {
-  return <span aria-hidden className="button-disc" />;
 }

@@ -14,7 +14,7 @@ export function Notice({ tone, role, className, children }: Props) {
       role={role}
       className={clsx(
         "rounded-inner px-5 py-3.5 font-medium",
-        tone === "attention" ? "rise block-tangerine" : "block-lilac",
+        tone === "attention" ? "rise block-attention" : "bg-well",
         className,
       )}
     >

@@ -150,7 +150,7 @@ function Item({
     <Command.Item
       value={value}
       onSelect={onSelect}
-      className="flex h-12 cursor-pointer items-center gap-3.5 rounded-full px-4 data-[selected=true]:bg-lilac-block data-[selected=true]:text-on-lilac data-[selected=true]:*:text-on-lilac"
+      className="flex h-12 cursor-pointer items-center gap-3.5 rounded-full px-4 data-[selected=true]:bg-well"
     >
       {children}
     </Command.Item>

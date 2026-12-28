@@ -31,7 +31,7 @@ export function WaitingList({ lives, now }: { lives: Life[]; now: number }) {
       }
     >
       <BarList
-        color="var(--tangerine)"
+        color="var(--attention)"
         bars={waiting.slice(0, SHOWN).map(({ item, created }) => {
           const minutes = Math.max(0, Math.floor((now - created) / MINUTE));
           return {

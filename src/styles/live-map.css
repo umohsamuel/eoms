@@ -71,18 +71,11 @@
   }
 
   .provider-row[data-selected] {
-    --ink-soft: color-mix(in srgb, var(--on-lilac) 82%, var(--lilac-block));
-    --ink: var(--on-lilac);
-    --focus: currentColor;
-    --lilac: currentColor;
-    --green: currentColor;
-    --edge: currentColor;
-    background: var(--lilac-block);
-    color: var(--on-lilac);
+    @apply chosen;
   }
 
   .provider-row[data-selected] .courier-pin:not([data-stale]) {
-    --pin: var(--on-lilac);
-    --pin-ink: #efeaff;
+    --pin: var(--ground);
+    --pin-ink: var(--ink);
   }
 }

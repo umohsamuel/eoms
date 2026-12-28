@@ -27,7 +27,7 @@ const UNUSED_LAYERS = new Set([
 const NIGHT = {
   land: "#1c2925",
   water: "#0c1f2e",
-  park: "#1f4231",
+  park: "#243a30",
   building: "#23332d",
   casing: "#16211d",
   street: "#2f423a",

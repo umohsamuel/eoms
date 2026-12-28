@@ -56,7 +56,7 @@
   /* ---------- Markers ---------- */
 
   .courier-pin {
-    --pin: light-dark(#143329, #e4efe7);
+    --pin: light-dark(#13211c, #e4efe7);
     --pin-ink: light-dark(#f2f8f3, #10261f);
     display: grid;
     place-items: center;
@@ -86,8 +86,8 @@
     outline-offset: -1.5px;
   }
   .courier-pin[data-stale] {
-    --pin: var(--tangerine-block);
-    --pin-ink: var(--on-tangerine);
+    --pin: var(--attention-block);
+    --pin-ink: var(--on-attention);
   }
   .street-map .courier-pin {
     box-shadow:

@@ -31,7 +31,7 @@ export function AppShell({ user: initialUser, children }: { user: User; children
     <div className="shell">
       <a
         href="#content"
-        className="sr-only z-50 rounded-full bg-lilac-block px-5 py-3 font-semibold text-on-lilac focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-ink px-6 py-3 font-semibold text-ground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>

@@ -25,8 +25,8 @@
   }
 
   ::selection {
-    background: var(--lilac-block);
-    color: var(--on-lilac);
+    background: var(--ink);
+    color: var(--ground);
   }
 }
 
@@ -55,23 +55,26 @@
 }
 
 @utility board {
-  --well: #0e2820;
-  --line: #28503f;
-  --panel: #1b3f33;
   color-scheme: dark;
   background: var(--board);
   color: var(--ink);
 }
 
-@utility block-tangerine {
+@utility block-attention {
   color-scheme: light;
-  background: var(--tangerine-block);
-  color: var(--on-tangerine);
+  background: var(--attention-block);
+  color: var(--on-attention);
   --focus: currentColor;
 }
 
-@utility block-lilac {
-  background: var(--lilac-block);
-  color: var(--on-lilac);
+/* Whatever is chosen, in every control: the neutral turned inside out. */
+@utility chosen {
+  --attention: currentColor;
+  --progress: currentColor;
+  --settled: currentColor;
+  --edge: currentColor;
+  --ink-soft: color-mix(in srgb, currentColor 80%, transparent);
   --focus: currentColor;
+  background: var(--ink);
+  color: var(--ground);
 }
