@@ -53,7 +53,18 @@ export function refreshBoard(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.requestBoard });
 }
 
-export function resynchronise(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: queryKeys.requests });
-  void queryClient.invalidateQueries({ queryKey: queryKeys.providers });
+/** Fetches again everything that events keep up to date. */
+export async function resynchronise(queryClient: QueryClient): Promise<void> {
+  const refetch = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.requests }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.providers }),
+    ]);
+  const firstFetches = queryClient.isFetching({
+    predicate: ({ state }) => state.data === undefined,
+  });
+  await refetch();
+  // A first fetch that is under way is not restarted, so that something shows soon. Its answer
+  // can be older than the stream, though, and then nothing would report what happened in between.
+  if (firstFetches > 0) await refetch();
 }

@@ -48,7 +48,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         }
         return verdict;
       },
-      onResync: () => resynchronise(queryClient),
+      onResync: () => void resynchronise(queryClient),
       onFailure: () => {
         // If the stream failed because the session ended, this 401 triggers the redirect.
         void queryClient.fetchQuery({

@@ -1,9 +1,9 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BoardItem, LiveEvent, Provider, ServiceRequest } from "@/lib/contracts";
 import { safeReturnPath } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
-import { applyEventToCache } from "@/lib/realtime/apply-event";
+import { applyEventToCache, resynchronise } from "@/lib/realtime/apply-event";
 import { EventLedger } from "@/lib/realtime/event-ledger";
 import { LiveConnection, SILENCE_LIMIT_MS } from "@/lib/realtime/live-connection";
 import { isStale, STALE_AFTER_MS } from "@/lib/realtime/staleness";
@@ -103,6 +103,49 @@ describe("applyEventToCache", () => {
     expect(shown()).toEqual(["accepted", "accepted", "accepted"]);
     applyEventToCache(queryClient, requestEvent(request.id, 6, "pending"));
     expect(shown()).toEqual(["accepted", "accepted", "accepted"]);
+  });
+});
+
+describe("resynchronise", () => {
+  /** An API whose answers arrive when the test says so. */
+  function setup() {
+    const queryClient = new QueryClient();
+    const answers: ((lat: number) => void)[] = [];
+    const observer = new QueryObserver(queryClient, {
+      queryKey: queryKeys.providers,
+      queryFn: () => new Promise<number>((resolve) => answers.push(resolve)),
+    });
+    observer.subscribe(() => {});
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+    return { queryClient, answers, shown: () => observer.getCurrentResult().data, settle };
+  }
+
+  it("asks again after a first answer that may be older than the stream", async () => {
+    const { queryClient, answers, shown, settle } = setup();
+    const done = resynchronise(queryClient);
+    expect(answers).toHaveLength(1);
+
+    answers[0](51);
+    await settle();
+    expect(shown()).toBe(51);
+    expect(answers).toHaveLength(2);
+
+    answers[1](52);
+    await done;
+    expect(shown()).toBe(52);
+    expect(answers).toHaveLength(2);
+  });
+
+  it("asks once when the data was already on screen", async () => {
+    const { queryClient, answers, shown, settle } = setup();
+    answers[0](51);
+    await settle();
+    const done = resynchronise(queryClient);
+    expect(answers).toHaveLength(2);
+    answers[1](52);
+    await done;
+    expect(shown()).toBe(52);
+    expect(answers).toHaveLength(2);
   });
 });
 
