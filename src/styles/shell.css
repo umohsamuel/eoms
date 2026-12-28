@@ -44,6 +44,20 @@
     margin-left: auto;
   }
 
+  .live-panel {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-inner);
+    background: var(--well);
+  }
+  .live-meaning {
+    width: 11.5rem;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: normal;
+    color: var(--ink-soft);
+  }
+
   .rail-mark {
     clip-path: inset(0);
     transition: clip-path 320ms var(--ease-out);
@@ -69,17 +83,17 @@
       font-size: 0.625rem;
       line-height: 1rem;
     }
-    .rail-panel {
+    .live-panel {
       display: grid;
       place-items: center;
       height: 3.5rem;
       padding: 0;
     }
-    .rail-panel p {
-      width: 0.5rem;
+    .live-panel [role="status"] {
+      width: 0.625rem;
       overflow: hidden;
     }
-    .rail-panel canvas {
+    .live-meaning {
       display: none;
     }
   }

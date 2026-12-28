@@ -6,9 +6,9 @@ import { ROLE_LABELS } from "@/constants/roles";
 import { HOME_ROUTE } from "@/constants/routes";
 import { initials } from "@/lib/format";
 import type { User } from "@/types/auth";
+import { LivePanel } from "./live-panel";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
-import { ConnectionLabel, Signal } from "./signal";
 
 export function Rail({ user }: { user: User }) {
   return (
@@ -24,10 +24,7 @@ export function Rail({ user }: { user: User }) {
       <Navigation layout="rail" />
 
       <div className="mt-auto space-y-3">
-        <div className="rail-panel rounded-inner bg-well p-3.5">
-          <ConnectionLabel />
-          <Signal className="mt-3 w-full" />
-        </div>
+        <LivePanel />
         <div className="flex items-center gap-3.5 pl-1">
           <span
             aria-hidden

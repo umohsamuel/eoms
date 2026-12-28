@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useSyncExternalStore, type Context } from "react";
+import { SECOND } from "@/constants/time";
 import { INITIAL_SNAPSHOT, type ConnectionSnapshot } from "./live-connection";
 import { ConnectionContext, LedgerContext } from "./realtime-provider";
 
@@ -27,6 +28,10 @@ function useSnapshot<T>(select: (snapshot: ConnectionSnapshot) => T): T {
 
 export const useConnectionStatus = () => useSnapshot(({ status }) => status);
 export const useFeedCounts = () => useSnapshot(({ counts }) => counts);
+
+/** To the second, because several changes can arrive within one. */
+export const useLastChangeAt = () =>
+  useSnapshot(({ lastChangeAt }) => lastChangeAt && Math.floor(lastChangeAt / SECOND) * SECOND);
 
 const CLOCK_PRECISION_MS = 500;
 

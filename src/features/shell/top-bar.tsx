@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Wordmark } from "@/components/brand/wordmark";
 import { IconButton } from "@/components/ui/icon-button";
+import { ConnectionLabel } from "./connection-label";
 import { PAGES, useActivePage } from "./pages";
 import { SignOut } from "./sign-out";
-import { ConnectionLabel } from "./signal";
 import { StatusCounts } from "./status-counts";
 import { ThemeToggle } from "./theme-toggle";
 

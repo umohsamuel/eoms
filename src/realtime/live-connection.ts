@@ -11,6 +11,8 @@ export type FeedCounts = Record<EventVerdict, number>;
 export type ConnectionSnapshot = {
   status: ConnectionStatus;
   counts: FeedCounts;
+  /** When something last changed on the server, by its own clock. */
+  lastChangeAt: number | null;
   clockOffsetMs: number;
 };
 
@@ -26,6 +28,7 @@ type Options = {
 export const INITIAL_SNAPSHOT: ConnectionSnapshot = {
   status: "connecting",
   counts: { applied: 0, duplicate: 0, outdated: 0 },
+  lastChangeAt: null,
   clockOffsetMs: 0,
 };
 
@@ -97,8 +100,11 @@ export class LiveConnection {
     const event = liveEventSchema.safeParse(parseJson(message.data));
     if (!event.success) return;
     const verdict = this.options.onEvent(event.data);
-    const { counts } = this.snapshot;
-    this.update({ counts: { ...counts, [verdict]: counts[verdict] + 1 } });
+    const { counts, lastChangeAt } = this.snapshot;
+    this.update({
+      counts: { ...counts, [verdict]: counts[verdict] + 1 },
+      lastChangeAt: verdict === "applied" ? Date.parse(event.data.occurredAt) : lastChangeAt,
+    });
   }
 
   /** Backoff is handled here rather than by EventSource, which gives up on HTTP errors. */

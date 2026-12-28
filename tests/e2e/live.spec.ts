@@ -156,6 +156,7 @@ test("resynchronises what it missed while disconnected", async ({ page }) => {
 
   await page.getByRole("button", { name: "Pause updates" }).click();
   await expect(page.getByText("Live updates are paused.")).toBeVisible();
+  await expect(page.getByText("This screen stands still until you resume.")).toBeVisible();
   await control(page, { action: "tick", count: 3 });
   await page.waitForTimeout(500);
   await expect(position).toHaveText(before);
