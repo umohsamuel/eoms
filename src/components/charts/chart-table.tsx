@@ -5,7 +5,8 @@ export function ChartTable({ caption, head, rows }: Props) {
   return (
     <details className="chart-table">
       <summary>Show as a table</summary>
-      <div className="overflow-x-auto">
+      {/* On a very narrow screen this scrolls, which has to work from the keyboard too. */}
+      <div role="group" aria-label={caption} tabIndex={0} className="overflow-x-auto">
         <table>
           <caption className="sr-only">{caption}</caption>
           <thead>

@@ -265,6 +265,7 @@
   /* ---------- Table ---------- */
 
   .chart-table {
+    container-type: inline-size;
     margin-top: 0.5rem;
     font-size: 0.875rem;
   }
@@ -287,16 +288,19 @@
     border-top: 1px solid var(--line);
     text-align: left;
   }
+  .chart-table :is(th, td):last-child {
+    padding-right: 0;
+  }
   .chart-table thead th {
     border: 0;
     font-weight: 500;
     color: var(--ink-soft);
   }
-  @media (max-width: 40rem) {
+  @container (max-width: 24rem) {
     .chart-table table {
       font-size: 0.75rem;
     }
-    .chart-table :is(th, td) {
+    .chart-table :is(th, td):not(:last-child) {
       padding-right: 0.375rem;
     }
   }
