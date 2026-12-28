@@ -2,19 +2,11 @@ import type { Coordinates } from "./contracts";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 
-const dateTime = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 const fullDateTime = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "medium",
 });
 
-export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 export const formatDay = (iso: string) => day.format(new Date(iso));
 export const formatFullDateTime = (iso: string) => fullDateTime.format(new Date(iso));
 
