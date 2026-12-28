@@ -183,12 +183,12 @@ Measured on a production build in Chrome on one laptop. The phone is simulated, 
 
 | Page | Script | Desktop: first paint, main content | Phone: first paint, main content |
 | --- | --- | --- | --- |
-| Sign in | 191 KB | 0.4 s, 0.4 s | 0.8 s, 1.4 s |
-| Overview | 262 KB | 0.4 s, 0.8 s | 0.9 s, 3.3 s |
-| Requests | 268 KB | 0.6 s, 1.0 s | 1.0 s, 4.6 s |
-| Request | 524 KB with the map | 0.5 s, 0.5 s | 1.0 s, 3.2 s |
-| Live map | 521 KB with the map | 0.6 s, 0.6 s | 0.9 s, 3.7 s |
-| Providers | 255 KB | 0.4 s, 1.4 s | 1.0 s, 3.7 s |
+| Sign in | 191 KB | 0.3 s, 0.3 s | 0.7 s, 0.7 s |
+| Overview | 262 KB | 0.4 s, 0.7 s | 0.8 s, 3.1 s |
+| Requests | 268 KB | 0.6 s, 1.0 s | 0.9 s, 4.0 s |
+| Request | 524 KB with the map | 0.6 s, 0.6 s | 1.0 s, 3.1 s |
+| Live map | 521 KB with the map | 0.5 s, 0.5 s | 0.9 s, 3.6 s |
+| Providers | 255 KB | 0.5 s, 1.4 s | 0.9 s, 3.5 s |
 
 ### Limits
 
