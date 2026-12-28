@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
+import { HEARTBEAT_MS } from "@/constants/live";
 import { requireSession } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
-
-const HEARTBEAT_MS = 5_000;
 
 /**
  * Live event stream (Server-Sent Events).

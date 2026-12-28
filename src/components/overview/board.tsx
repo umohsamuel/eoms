@@ -16,6 +16,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { RequestGlyph } from "@/components/ui/status";
 import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { requestRoute, requestsRoute } from "@/constants/routes";
+import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { useSize } from "@/hooks/use-size";
 import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
@@ -45,7 +46,7 @@ const PEAK_SAMPLES = 60;
 
 export function Board({ lives }: { lives: Life[] }) {
   const router = useRouter();
-  const clock = useNow(5_000);
+  const clock = useNow(5 * SECOND);
   const now = useMemo(() => Math.max(clock, lastChange(lives)), [clock, lives]);
   const [grouping, setGrouping] = useState<Grouping>("status");
   const [moment, setMoment] = useState<number | null>(null);

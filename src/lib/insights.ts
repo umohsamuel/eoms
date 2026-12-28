@@ -1,6 +1,6 @@
+import { MINUTE } from "@/constants/time";
 import type { BoardItem, RequestStatus, RequestSummary } from "@/types/requests";
 
-const MINUTE = 60_000;
 const MAX_TIME_GROUPS = 12;
 const TIME_GROUP_MINUTES = [10, 20, 30, 60, 120, 240, 480];
 const STACK_ORDER: RequestStatus[] = ["completed", "cancelled", "accepted", "pending"];

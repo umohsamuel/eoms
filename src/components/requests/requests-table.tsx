@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { RequestStatusBadge } from "@/components/ui/status";
 import { requestRoute } from "@/constants/routes";
+import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { useRequestList } from "@/hooks/use-operations";
 import { formatAge, formatClock, formatDay } from "@/lib/format";
@@ -95,7 +96,7 @@ function Clock({ iso }: { iso: string }) {
 }
 
 function Age({ iso }: { iso: string }) {
-  return formatAge(useNow(5_000) - Date.parse(iso));
+  return formatAge(useNow(5 * SECOND) - Date.parse(iso));
 }
 
 type Props = {

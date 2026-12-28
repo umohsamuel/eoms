@@ -7,6 +7,7 @@ import { DotText } from "@/components/dots/dot-text";
 import { ErrorState } from "@/components/ui/feedback";
 import { RequestStatusBadge } from "@/components/ui/status";
 import { ROUTES } from "@/constants/routes";
+import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { useCurrentUser, useRequestDetail } from "@/hooks/use-operations";
 import { ApiError } from "@/lib/api-client";
@@ -118,7 +119,7 @@ function BackLink() {
 }
 
 function Situation({ request }: { request: ServiceRequest }) {
-  const now = useNow(5_000);
+  const now = useNow(5 * SECOND);
   const { customer, provider, status } = request;
   const created = Date.parse(request.createdAt);
   const accepted = Date.parse(request.acceptedAt ?? request.updatedAt);

@@ -5,14 +5,14 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DotNumber } from "@/components/dots/dot-text";
 import { requestRoute, requestsRoute } from "@/constants/routes";
+import { MINUTE, SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { waitingLongest, type Life } from "@/lib/insights";
 
 const SHOWN = 6;
-const MINUTE = 60_000;
 
 export function WaitingList({ lives }: { lives: Life[] }) {
-  const now = useNow(5_000);
+  const now = useNow(5 * SECOND);
   const waiting = waitingLongest(lives);
   const minutes = (life: Life) => Math.max(0, Math.floor((now - life.created) / MINUTE));
 

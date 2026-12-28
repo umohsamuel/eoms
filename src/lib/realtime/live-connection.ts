@@ -1,3 +1,5 @@
+import { SILENCE_LIMIT_MS } from "@/constants/live";
+import { SECOND } from "@/constants/time";
 import { liveEventSchema, type LiveEvent } from "@/schemas/live-event";
 import type { EventVerdict } from "./event-ledger";
 
@@ -28,9 +30,8 @@ export const INITIAL_SNAPSHOT: ConnectionSnapshot = {
   clockOffsetMs: 0,
 };
 
-/** The server sends a heartbeat every 5 s; three missed ones mean the link is dead. */
-export const SILENCE_LIMIT_MS = 15_000;
-const MAX_BACKOFF_MS = 15_000;
+const FIRST_BACKOFF_MS = SECOND;
+const MAX_BACKOFF_MS = 15 * SECOND;
 
 export class LiveConnection {
   private snapshot = INITIAL_SNAPSHOT;
@@ -106,7 +107,7 @@ export class LiveConnection {
   private fail(): void {
     this.close();
     this.update({ status: "reconnecting" });
-    const delay = Math.min(1_000 * 2 ** this.attempt, MAX_BACKOFF_MS);
+    const delay = Math.min(FIRST_BACKOFF_MS * 2 ** this.attempt, MAX_BACKOFF_MS);
     this.attempt += 1;
     // Jitter stops every open dashboard from reconnecting at the same moment.
     this.retryTimer = setTimeout(

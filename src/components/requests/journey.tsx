@@ -3,17 +3,17 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 import { RequestGlyph } from "@/components/ui/status";
+import { MINUTE, SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { formatDuration, formatFullDateTime } from "@/lib/format";
 import type { RequestStatus, ServiceRequest } from "@/types/requests";
 
-const MINUTE = 60_000;
 const MAX_DOTS = 26;
 
 type Step = { status: RequestStatus; label: string; at: string | null };
 
 export function Journey({ request }: { request: ServiceRequest }) {
-  const now = useNow(5_000);
+  const now = useNow(5 * SECOND);
   const steps = toSteps(request);
 
   return (

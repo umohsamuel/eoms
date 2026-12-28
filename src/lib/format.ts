@@ -1,3 +1,4 @@
+import { MINUTE, SECOND } from "@/constants/time";
 import type { Coordinates } from "@/types/geo";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -14,7 +15,7 @@ export const formatCoordinates = ({ lat, lng }: Coordinates) =>
   `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
 export function formatAge(milliseconds: number): string {
-  const seconds = Math.floor(milliseconds / 1000);
+  const seconds = Math.floor(milliseconds / SECOND);
   if (seconds < 3) return "just now";
   if (seconds < 60) return `${seconds}s ago`;
   const minutes = Math.floor(seconds / 60);
@@ -27,7 +28,7 @@ const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-dig
 export const formatClock = (time: string | number) => clock.format(new Date(time));
 
 export function formatDuration(milliseconds: number): string {
-  const minutes = Math.floor(milliseconds / 60_000);
+  const minutes = Math.floor(milliseconds / MINUTE);
   if (minutes < 1) return "under a minute";
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;

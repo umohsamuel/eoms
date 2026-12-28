@@ -1,3 +1,5 @@
+import { LOCATION_INTERVAL_MS } from "@/constants/live";
+import { MINUTE } from "@/constants/time";
 import type { LiveEvent } from "@/schemas/live-event";
 import type { Coordinates } from "@/types/geo";
 import type { Provider } from "@/types/providers";
@@ -5,7 +7,6 @@ import { createRandom } from "./random";
 import { pickCustomer, pickRoute, requestId, round } from "./seed";
 import type { OperationsStore } from "./store";
 
-const TICK_MS = 2_000;
 /** Roughly 150 m of travel per tick. */
 const STEP_DEGREES = 0.0018;
 const MIN_PENDING = 4;
@@ -46,7 +47,7 @@ export class Simulator {
 
   start(): void {
     if (this.timer) return;
-    this.timer = setInterval(() => this.tick(), TICK_MS);
+    this.timer = setInterval(() => this.tick(), LOCATION_INTERVAL_MS);
     this.timer.unref?.();
   }
 
@@ -120,7 +121,7 @@ export class Simulator {
     const newest = Math.max(...pending.map(({ createdAt }) => Date.parse(createdAt)));
     const [{ request }] = pending
       .map((request) => {
-        const waited = newest - Date.parse(request.createdAt) + 60_000;
+        const waited = newest - Date.parse(request.createdAt) + MINUTE;
         return { request, pressure: waited * URGENCY[request.service] * (0.5 + this.random()) };
       })
       .sort((a, b) => b.pressure - a.pressure);

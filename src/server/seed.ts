@@ -1,10 +1,10 @@
+import { MINUTE } from "@/constants/time";
 import type { Place } from "@/types/geo";
 import type { Provider } from "@/types/providers";
 import type { RequestStatus, ServiceRequest } from "@/types/requests";
 import { createRandom } from "./random";
 
 const SEED = 20260;
-const MINUTE = 60_000;
 
 const PLACES: Place[] = [
   { label: "King's Cross Station", lat: 51.5308, lng: -0.1238 },

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useClockOffset } from "@/components/realtime-provider";
+import { SECOND } from "@/constants/time";
 
 let current = Date.now();
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -11,7 +12,7 @@ function subscribe(listener: () => void): () => void {
   timer ??= setInterval(() => {
     current = Date.now();
     for (const notify of listeners) notify();
-  }, 1_000);
+  }, SECOND);
   return () => {
     listeners.delete(listener);
     if (listeners.size > 0) return;
@@ -21,7 +22,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** The server's current time, so ages are right on a device whose clock is not. */
-export function useNow(step = 1_000): number {
+export function useNow(step = SECOND): number {
   const offset = useClockOffset();
   return useSyncExternalStore(
     subscribe,

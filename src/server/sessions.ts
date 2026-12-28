@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
+import { HOUR, SECOND } from "@/constants/time";
 import type { User } from "@/types/auth";
 
 export const SESSION_COOKIE = "ops_session";
 const DEFAULT_TTL_SECONDS = 30 * 60;
-const KEEP_EXPIRED_MS = 60 * 60 * 1000;
+const KEEP_EXPIRED_MS = HOUR;
 
 export type Session = { id: string; user: User; expiresAt: number };
 export type SessionLookup =
@@ -24,7 +25,7 @@ export class SessionStore {
     const session = {
       id: randomBytes(32).toString("base64url"),
       user,
-      expiresAt: this.now() + this.ttlSeconds * 1000,
+      expiresAt: this.now() + this.ttlSeconds * SECOND,
     };
     this.sessions.set(session.id, session);
     return session;

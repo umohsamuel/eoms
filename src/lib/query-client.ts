@@ -1,4 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import { SECOND } from "@/constants/time";
 import { ApiError } from "./api-client";
 
 const MAX_RETRIES = 2;
@@ -17,9 +18,9 @@ export function createQueryClient(onUnauthorized: () => void): QueryClient {
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
-        staleTime: 10_000,
+        staleTime: 10 * SECOND,
         retry: (failures, error) => isRetryable(error) && failures < MAX_RETRIES,
-        retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 4_000),
+        retryDelay: (attempt) => Math.min(SECOND / 2 * 2 ** attempt, 4 * SECOND),
       },
       // Never repeat a write automatically; the person decides whether to try again.
       mutations: { retry: false },

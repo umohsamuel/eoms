@@ -3,6 +3,7 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { HOUR } from "@/constants/time";
 import { useSize } from "@/hooks/use-size";
 import { whenRevealed } from "@/lib/boot";
 import { formatClock } from "@/lib/format";
@@ -10,7 +11,6 @@ import { openOverTime, type Life, type OpenCount } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { disc, readColors, Stage } from "@/lib/stage";
 
-const HOUR = 3_600_000;
 export const TIMELINE_MS = 2 * HOUR;
 const LABEL_EVERY_MS = HOUR / 2;
 const REPLAY_SECONDS = 10;

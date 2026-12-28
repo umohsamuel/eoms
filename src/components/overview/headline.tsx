@@ -1,12 +1,13 @@
 "use client";
 
 import { Words } from "@/components/ui/words";
+import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { formatDuration, plural } from "@/lib/format";
 import { waitingLongest, type Life } from "@/lib/insights";
 
 export function Headline({ lives }: { lives: Life[] }) {
-  const now = useNow(10_000);
+  const now = useNow(10 * SECOND);
   const waiting = waitingLongest(lives);
   const [longest] = waiting;
   const lead = longest

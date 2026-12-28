@@ -1,11 +1,12 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LOCATION_STALE_AFTER_MS, SILENCE_LIMIT_MS } from "@/constants/live";
 import { safeReturnPath } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import { applyEventToCache, resynchronise } from "@/lib/realtime/apply-event";
 import { EventLedger } from "@/lib/realtime/event-ledger";
-import { LiveConnection, SILENCE_LIMIT_MS } from "@/lib/realtime/live-connection";
-import { isStale, STALE_AFTER_MS } from "@/lib/realtime/staleness";
+import { LiveConnection } from "@/lib/realtime/live-connection";
+import { isStale } from "@/lib/realtime/staleness";
 import type { LiveEvent } from "@/schemas/live-event";
 import { OperationsStore } from "@/server/store";
 import type { Provider } from "@/types/providers";
@@ -235,8 +236,8 @@ describe("LiveConnection", () => {
 
 it("marks a location stale only after the limit", () => {
   const reported = Date.parse(TIME);
-  expect(isStale(TIME, reported + STALE_AFTER_MS)).toBe(false);
-  expect(isStale(TIME, reported + STALE_AFTER_MS + 1)).toBe(true);
+  expect(isStale(TIME, reported + LOCATION_STALE_AFTER_MS)).toBe(false);
+  expect(isStale(TIME, reported + LOCATION_STALE_AFTER_MS + 1)).toBe(true);
 });
 
 it.each([
