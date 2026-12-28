@@ -7,6 +7,7 @@ import { CourierPin } from "@/components/live/courier-pin";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { ProviderStatusBadge } from "@/components/ui/status";
 import { Words } from "@/components/ui/words";
+import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useBoard, useProviders } from "@/hooks/use-operations";
 import type { Provider } from "@/lib/contracts";
@@ -119,7 +120,7 @@ function RosterRow({
         <p className="mt-1 text-soft">
           {activeRequestId ? (
             <Link
-              href={`/requests/${activeRequestId}`}
+              href={requestRoute(activeRequestId)}
               prefetch={false}
               className="font-medium text-ink tabular-nums underline underline-offset-4"
             >

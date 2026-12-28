@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
 import { CourierPin } from "@/components/live/courier-pin";
 import { ErrorState } from "@/components/ui/feedback";
+import { ROUTES } from "@/constants/routes";
 import { useProviders } from "@/hooks/use-operations";
 import { SERVICE_AREA } from "@/lib/map/labels";
 import type { MapScene } from "@/lib/map/scene";
@@ -76,7 +77,7 @@ export function CrewPanel() {
         </div>
       )}
       <Link
-        href="/live"
+        href={ROUTES.live}
         className="absolute right-5 bottom-5 flex h-11 items-center gap-2 rounded-full bg-on-lilac px-5 font-semibold text-lilac-block transition-transform duration-200 hover:scale-[1.03]"
       >
         Open live map

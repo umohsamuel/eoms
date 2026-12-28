@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { DotText } from "@/components/dots/dot-text";
 import { ErrorState } from "@/components/ui/feedback";
 import { RequestStatusBadge } from "@/components/ui/status";
+import { ROUTES } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useCurrentUser, useRequestDetail } from "@/hooks/use-operations";
 import { ApiError } from "@/lib/api-client";
@@ -103,7 +104,7 @@ function Facts({ request }: { request: ServiceRequest }) {
 function BackLink() {
   return (
     <Link
-      href="/requests"
+      href={ROUTES.requests}
       className="group inline-flex min-h-11 items-center gap-2.5 rounded-full font-semibold"
     >
       <ArrowLeft

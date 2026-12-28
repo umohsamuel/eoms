@@ -3,16 +3,16 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-operations";
 import type { User } from "@/lib/contracts";
-import { HOME_PATH } from "@/lib/navigation";
 import { BootLoader } from "./boot-loader";
 import { ConnectionBanner } from "./connection-banner";
 import { Navigation } from "./navigation";
 import { Rail } from "./rail";
 import { TopBar } from "./top-bar";
 
-const PAGES_WITH_COUNTS = [HOME_PATH, "/requests"];
+const PAGES_WITH_COUNTS: string[] = [ROUTES.overview, ROUTES.requests];
 
 const loadCommandMenu = () => import("./command-menu");
 const CommandMenu = dynamic(loadCommandMenu, { ssr: false });

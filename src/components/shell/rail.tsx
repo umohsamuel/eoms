@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { DotText } from "@/components/dots/dot-text";
+import { HOME_ROUTE } from "@/constants/routes";
 import type { User } from "@/lib/contracts";
-import { HOME_PATH } from "@/lib/navigation";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
 import { ConnectionLabel, Signal } from "./signal";
@@ -14,7 +14,7 @@ export function Rail({ user }: { user: User }) {
   return (
     <aside className="rail board fixed inset-y-3 left-3 z-40 hidden flex-col overflow-hidden rounded-panel p-3 md:flex">
       <Link
-        href={HOME_PATH}
+        href={HOME_ROUTE}
         aria-label="EOMS, overview"
         className="rail-mark mt-2 mb-9 ml-[1.0625rem] w-fit rounded-sm text-ink"
       >

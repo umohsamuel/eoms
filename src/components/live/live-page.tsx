@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { ProviderStatusBadge } from "@/components/ui/status";
 import { Words } from "@/components/ui/words";
+import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useProviders, useRequestDetail } from "@/hooks/use-operations";
 import type { Coordinates, Provider, ServiceRequest } from "@/lib/contracts";
@@ -241,7 +242,7 @@ function ProviderRow({ provider, job, now, selected, index, onSelect }: RowProps
           </p>
           {activeRequestId && (
             <Link
-              href={`/requests/${activeRequestId}`}
+              href={requestRoute(activeRequestId)}
               prefetch={false}
               className="relative z-10 font-semibold tabular-nums underline underline-offset-4"
             >

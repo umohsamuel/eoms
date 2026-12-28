@@ -18,6 +18,7 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  typedRoutes: true,
   devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { HOME_PATH } from "@/lib/navigation";
+import { HOME_ROUTE } from "@/constants/routes";
 
 export default function RootPage() {
-  redirect(HOME_PATH);
+  redirect(HOME_ROUTE);
 }

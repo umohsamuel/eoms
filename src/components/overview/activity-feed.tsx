@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { RequestGlyph } from "@/components/ui/status";
+import { requestRoute } from "@/constants/routes";
 import { formatClock } from "@/lib/format";
 import { recentActivity, type Activity, type Life } from "@/lib/insights";
 
@@ -19,7 +20,7 @@ export function ActivityFeed({ lives }: { lives: Life[] }) {
         {activity.map((entry) => (
           <li key={entry.key} className="feed-row">
             <Link
-              href={`/requests/${entry.item.id}`}
+              href={requestRoute(entry.item.id)}
               className="-mx-3 flex items-center gap-3.5 rounded-inner px-3 py-2 leading-snug transition-colors hover:bg-well"
             >
               <RequestGlyph status={entry.status} />

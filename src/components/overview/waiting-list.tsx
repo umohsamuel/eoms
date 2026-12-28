@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DotNumber } from "@/components/dots/dot-text";
+import { requestRoute, requestsRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { waitingLongest, type Life } from "@/lib/insights";
 
@@ -38,7 +39,7 @@ export function WaitingList({ lives }: { lives: Life[] }) {
           {waiting.slice(0, SHOWN).map((life, index) => (
             <li key={life.item.id} className="rise" style={{ "--i": index } as CSSProperties}>
               <Link
-                href={`/requests/${life.item.id}`}
+                href={requestRoute(life.item.id)}
                 className="wait-row group relative grid grid-cols-[1fr_auto] items-center gap-x-4 rounded-inner px-4 py-2.5"
               >
                 <span className="truncate font-semibold">
@@ -64,7 +65,7 @@ export function WaitingList({ lives }: { lives: Life[] }) {
       )}
       {waiting.length > SHOWN && (
         <Link
-          href="/requests?status=pending&sort=createdAt&order=asc"
+          href={requestsRoute({ status: "pending", sort: "createdAt", order: "asc" })}
           className="mt-3 w-fit rounded-full px-4 py-2 font-semibold underline underline-offset-4"
         >
           See all {waiting.length} waiting

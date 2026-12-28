@@ -1,16 +1,18 @@
 "use client";
 
 import clsx from "clsx";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DotIcon, type DotIconName } from "@/components/dots/dot-icon";
+import { ROUTES } from "@/constants/routes";
 import { useRequestSummary } from "@/hooks/use-operations";
 
-export const PAGES: { href: string; label: string; icon: DotIconName }[] = [
-  { href: "/dashboard", label: "Overview", icon: "overview" },
-  { href: "/requests", label: "Requests", icon: "requests" },
-  { href: "/live", label: "Live map", icon: "live" },
-  { href: "/providers", label: "Providers", icon: "providers" },
+export const PAGES: { href: Route; label: string; icon: DotIconName }[] = [
+  { href: ROUTES.overview, label: "Overview", icon: "overview" },
+  { href: ROUTES.requests, label: "Requests", icon: "requests" },
+  { href: ROUTES.live, label: "Live map", icon: "live" },
+  { href: ROUTES.providers, label: "Providers", icon: "providers" },
 ];
 
 export function useActivePage(): number {
@@ -52,7 +54,7 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
         >
           <DotIcon name={icon} />
           <span className={clsx(vertical && "rail-label")}>{label}</span>{" "}
-          {href === "/requests" && Boolean(counts?.pending) && (
+          {href === ROUTES.requests && Boolean(counts?.pending) && (
             <span
               className={clsx(
                 "rounded-full bg-tangerine-block font-semibold text-on-tangerine",

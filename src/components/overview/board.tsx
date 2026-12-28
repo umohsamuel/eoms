@@ -14,6 +14,7 @@ import {
 import { DotNumber } from "@/components/dots/dot-text";
 import { Segmented } from "@/components/ui/segmented";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
+import { requestRoute, requestsRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useSize } from "@/hooks/use-size";
 import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
@@ -172,7 +173,7 @@ export function Board({ lives }: { lives: Life[] }) {
         }}
         onClick={(event) => {
           const { id } = discAt(event);
-          if (id) router.push(`/requests/${id}`);
+          if (id) router.push(requestRoute(id));
         }}
       >
         <canvas ref={attach} aria-hidden className="absolute inset-0 size-full" />
@@ -206,7 +207,7 @@ function GroupHeader({
   if (grouping === "status") {
     const status = group.key as RequestStatus;
     return (
-      <Link href={`/requests?status=${status}`} className="group block w-fit rounded-lg">
+      <Link href={requestsRoute({ status })} className="group block w-fit rounded-lg">
         <DotNumber value={count} className="h-8 sm:h-16" testId={`count-${status}`} />{" "}
         <span className="mt-3 flex items-center gap-2 font-medium group-hover:underline max-sm:text-xs">
           <RequestGlyph status={status} className="max-sm:hidden" />

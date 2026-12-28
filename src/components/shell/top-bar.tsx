@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DotText } from "@/components/dots/dot-text";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
+import { requestsRoute } from "@/constants/routes";
 import { useRequestSummary } from "@/hooks/use-operations";
 import { REQUEST_STATUSES } from "@/lib/contracts";
 import { toggleTheme, useTheme } from "@/lib/theme";
@@ -98,7 +99,7 @@ function Counts({ shown }: { shown: boolean }) {
       {REQUEST_STATUSES.map((status) => (
         <li key={status}>
           <Link
-            href={`/requests?status=${status}`}
+            href={requestsRoute({ status })}
             title={REQUEST_STATUS_LABELS[status]}
             className="flex h-9 items-center gap-2 rounded-full px-2.5 font-semibold transition-colors hover:bg-panel"
           >

@@ -15,6 +15,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { RequestStatusBadge } from "@/components/ui/status";
+import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useRequestList } from "@/hooks/use-operations";
 import type { RequestListQuery, RequestSortField, ServiceRequest } from "@/lib/contracts";
@@ -32,7 +33,7 @@ const columns = column.columns([
     cell: ({ row: { original } }) => (
       <Lines below={original.service}>
         <Link
-          href={`/requests/${original.id}`}
+          href={requestRoute(original.id)}
           prefetch={false}
           className="rounded-sm font-semibold tabular-nums underline-offset-4 hover:underline"
         >

@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { DotIcon } from "@/components/dots/dot-icon";
 import { useConnection } from "@/components/realtime-provider";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
+import { requestRoute } from "@/constants/routes";
 import { useBoard } from "@/hooks/use-operations";
 import type { BoardItem } from "@/lib/contracts";
 import { toggleTheme } from "@/lib/theme";
@@ -91,7 +92,7 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
                     <Item
                       key={item.id}
                       value={item.id}
-                      onSelect={choose(() => router.push(`/requests/${item.id}`))}
+                      onSelect={choose(() => router.push(requestRoute(item.id)))}
                     >
                       <RequestGlyph status={item.status} />
                       <span className="font-semibold tabular-nums">{item.id}</span>
