@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type {
+  BoardResponse,
   LiveEvent,
   ProviderEvent,
   ProvidersResponse,
@@ -25,6 +26,9 @@ function applyRequestEvent(queryClient: QueryClient, event: RequestEvent): void 
   queryClient.setQueryData<RequestResponse>(queryKeys.requestDetail(event.entityId), (current) =>
     current && { data: merge(current.data, event) },
   );
+  queryClient.setQueryData<BoardResponse>(queryKeys.requestBoard, (current) =>
+    current && { data: current.data.map((item) => merge(item, event)) },
+  );
   queryClient.setQueriesData<RequestListResponse>({ queryKey: queryKeys.requestLists }, (current) =>
     current && { ...current, data: current.data.map((request) => merge(request, event)) },
   );
@@ -42,6 +46,11 @@ function merge<T extends { id: string; version: number }>(entity: T, event: Live
 export function refreshRequestCollections(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.requestLists });
   void queryClient.invalidateQueries({ queryKey: queryKeys.requestSummary });
+}
+
+/** Events carry only what can change, so a new request has to be fetched to be shown. */
+export function refreshBoard(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.requestBoard });
 }
 
 export function resynchronise(queryClient: QueryClient): void {

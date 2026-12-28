@@ -14,6 +14,7 @@ import { goToLogin } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import {
   applyEventToCache,
+  refreshBoard,
   refreshRequestCollections,
   resynchronise,
 } from "@/lib/realtime/apply-event";
@@ -37,6 +38,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         const verdict = ledger.accept(event);
         if (verdict !== "applied") return verdict;
         applyEventToCache(queryClient, event);
+        if (event.type === "request.created") refreshBoard(queryClient);
         if (event.type !== "provider.updated") {
           // One refetch covers a burst of status changes.
           refreshTimer ??= setTimeout(() => {
@@ -87,6 +89,20 @@ export function useLedger(): EventLedger {
   const ledger = useContext(LedgerContext);
   if (!ledger) throw new Error("useLedger must be used inside RealtimeProvider");
   return ledger;
+}
+
+const CLOCK_PRECISION_MS = 500;
+
+/** Server clock minus this device's, rounded so that network jitter does not re-render anything. */
+export function useClockOffset(): number {
+  const connection = useContext(ConnectionContext);
+  if (!connection) throw new Error("useClockOffset must be used inside RealtimeProvider");
+  return useSyncExternalStore(
+    connection.subscribe,
+    () =>
+      Math.round(connection.getSnapshot().clockOffsetMs / CLOCK_PRECISION_MS) * CLOCK_PRECISION_MS,
+    () => 0,
+  );
 }
 
 export function useConnection() {

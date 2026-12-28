@@ -6,6 +6,7 @@ export const queryKeys = {
   requestLists: ["requests", "list"] as const,
   requestList: (query: RequestListQuery) => ["requests", "list", query] as const,
   requestSummary: ["requests", "summary"] as const,
+  requestBoard: ["requests", "board"] as const,
   requestDetail: (id: string) => ["requests", "detail", id] as const,
   providers: ["providers"] as const,
 };

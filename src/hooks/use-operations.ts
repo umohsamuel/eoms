@@ -5,7 +5,7 @@ import { useLedger } from "@/components/realtime-provider";
 import { api, ApiError } from "@/lib/api-client";
 import type { MeResponse, RequestListQuery, User } from "@/lib/contracts";
 import { queryKeys } from "@/lib/query-keys";
-import { refreshRequestCollections } from "@/lib/realtime/apply-event";
+import { refreshBoard, refreshRequestCollections } from "@/lib/realtime/apply-event";
 
 /** The server renders the first value; later checks notice an expired session. */
 export function useCurrentUser(initialUser?: User) {
@@ -39,11 +39,27 @@ export function useRequestSummary() {
   });
 }
 
-export function useRequestDetail(id: string) {
+/** Every request, without its route. Live events keep it current between refetches. */
+export function useBoard() {
   const ledger = useLedger();
   return useQuery({
-    queryKey: queryKeys.requestDetail(id),
+    queryKey: queryKeys.requestBoard,
     queryFn: async ({ signal }) => {
+      const response = await api.requestBoard(signal);
+      return { data: response.data.map((item) => ledger.reconcile(item)) };
+    },
+    select: (response) => response.data,
+  });
+}
+
+/** Pass null while there is no request to show. */
+export function useRequestDetail(id: string | null) {
+  const ledger = useLedger();
+  return useQuery({
+    queryKey: queryKeys.requestDetail(id ?? ""),
+    enabled: id !== null,
+    queryFn: async ({ signal }) => {
+      if (id === null) throw new Error("No request to load");
       const response = await api.getRequest(id, signal);
       return { data: ledger.reconcile(response.data) };
     },
@@ -73,6 +89,7 @@ export function useCancelRequest(id: string) {
         data: ledger.reconcile(response.data),
       });
       refreshRequestCollections(queryClient);
+      refreshBoard(queryClient);
     },
     onError: (error) => {
       // 404 and 409 mean this screen is out of date; show what the server has now.

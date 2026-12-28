@@ -1,5 +1,6 @@
 import type {
   ApiErrorBody,
+  BoardResponse,
   MeResponse,
   ProvidersResponse,
   RequestListQuery,
@@ -61,6 +62,8 @@ export const api = {
   },
   requestSummary: (signal?: AbortSignal) =>
     request<RequestSummaryResponse>("/api/requests/summary", { signal }),
+  requestBoard: (signal?: AbortSignal) =>
+    request<BoardResponse>("/api/requests/board", { signal }),
   getRequest: (id: string, signal?: AbortSignal) =>
     request<RequestResponse>(`/api/requests/${encodeURIComponent(id)}`, { signal }),
   cancelRequest: (id: string) =>

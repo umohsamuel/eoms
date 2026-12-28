@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { LiveEvent, Provider, ServiceRequest } from "@/lib/contracts";
+import type { BoardItem, LiveEvent, Provider, ServiceRequest } from "@/lib/contracts";
 import { safeReturnPath } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import { applyEventToCache } from "@/lib/realtime/apply-event";
@@ -83,7 +83,7 @@ describe("EventLedger", () => {
 });
 
 describe("applyEventToCache", () => {
-  it("updates a request in the list and the details, and refuses to go backwards", () => {
+  it("updates a request in every view of it, and refuses to go backwards", () => {
     const [request] = new OperationsStore()
       .listAllRequests()
       .map((item): ServiceRequest => ({ ...item, status: "pending", version: 5 }));
@@ -91,16 +91,18 @@ describe("applyEventToCache", () => {
     const listKey = [...queryKeys.requestLists, { page: 1 }];
     queryClient.setQueryData(listKey, { data: [request], meta: {} });
     queryClient.setQueryData(queryKeys.requestDetail(request.id), { data: request });
+    queryClient.setQueryData(queryKeys.requestBoard, { data: [request] });
     const shown = () => [
       queryClient.getQueryData<{ data: ServiceRequest[] }>(listKey)?.data[0].status,
       queryClient.getQueryData<{ data: ServiceRequest }>(queryKeys.requestDetail(request.id))?.data
         .status,
+      queryClient.getQueryData<{ data: BoardItem[] }>(queryKeys.requestBoard)?.data[0].status,
     ];
 
     applyEventToCache(queryClient, requestEvent(request.id, 7, "accepted"));
-    expect(shown()).toEqual(["accepted", "accepted"]);
+    expect(shown()).toEqual(["accepted", "accepted", "accepted"]);
     applyEventToCache(queryClient, requestEvent(request.id, 6, "pending"));
-    expect(shown()).toEqual(["accepted", "accepted"]);
+    expect(shown()).toEqual(["accepted", "accepted", "accepted"]);
   });
 });
 
