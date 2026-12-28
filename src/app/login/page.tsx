@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { DotText } from "@/components/dots/dot-text";
-import { LoginForm } from "@/components/login/login-form";
-import { LoginWall } from "@/components/login/login-wall";
 import { Words } from "@/components/ui/words";
+import { LoginForm } from "@/features/auth/login-form";
+import { LoginWall } from "@/features/auth/login-wall";
 import { safeReturnPath } from "@/lib/navigation";
 import { getCurrentUser } from "@/server/auth";
 
