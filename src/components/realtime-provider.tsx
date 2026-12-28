@@ -1,0 +1,101 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { api } from "@/lib/api-client";
+import { goToLogin } from "@/lib/navigation";
+import { queryKeys } from "@/lib/query-keys";
+import {
+  applyEventToCache,
+  refreshRequestCollections,
+  resynchronise,
+} from "@/lib/realtime/apply-event";
+import { EventLedger } from "@/lib/realtime/event-ledger";
+import { INITIAL_SNAPSHOT, LiveConnection } from "@/lib/realtime/live-connection";
+
+const REFRESH_DELAY_MS = 750;
+
+const LedgerContext = createContext<EventLedger | null>(null);
+const ConnectionContext = createContext<LiveConnection | null>(null);
+
+export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const [{ ledger, connection, dispose }] = useState(() => {
+    const ledger = new EventLedger();
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const connection = new LiveConnection({
+      createSource: () => new EventSource("/api/events"),
+      onEvent: (event) => {
+        const verdict = ledger.accept(event);
+        if (verdict !== "applied") return verdict;
+        applyEventToCache(queryClient, event);
+        if (event.type !== "provider.updated") {
+          // One refetch covers a burst of status changes.
+          refreshTimer ??= setTimeout(() => {
+            refreshTimer = undefined;
+            refreshRequestCollections(queryClient);
+          }, REFRESH_DELAY_MS);
+        }
+        return verdict;
+      },
+      onResync: () => resynchronise(queryClient),
+      onFailure: () => {
+        // If the stream failed because the session ended, this 401 triggers the redirect.
+        void queryClient.fetchQuery({
+          queryKey: queryKeys.me,
+          queryFn: ({ signal }) => api.me(signal),
+          staleTime: 0,
+          retry: false,
+        }).catch(() => {});
+      },
+      onSessionExpired: () => goToLogin("expired"),
+    });
+
+    const dispose = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = undefined;
+      connection.stop();
+    };
+    return { ledger, connection, dispose };
+  });
+
+  useEffect(() => {
+    connection.start();
+    window.addEventListener("online", connection.retryNow);
+    return () => {
+      window.removeEventListener("online", connection.retryNow);
+      dispose();
+    };
+  }, [connection, dispose]);
+
+  return (
+    <LedgerContext value={ledger}>
+      <ConnectionContext value={connection}>{children}</ConnectionContext>
+    </LedgerContext>
+  );
+}
+
+export function useLedger(): EventLedger {
+  const ledger = useContext(LedgerContext);
+  if (!ledger) throw new Error("useLedger must be used inside RealtimeProvider");
+  return ledger;
+}
+
+export function useConnection() {
+  const connection = useContext(ConnectionContext);
+  if (!connection) throw new Error("useConnection must be used inside RealtimeProvider");
+  const snapshot = useSyncExternalStore(
+    connection.subscribe,
+    connection.getSnapshot,
+    () => INITIAL_SNAPSHOT,
+  );
+  return { ...snapshot, pause: connection.pause, resume: connection.start };
+}
