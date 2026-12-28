@@ -1,0 +1,3 @@
+# Never convert line endings inside these.
+*.bin binary
+*.woff2 binary
