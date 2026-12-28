@@ -6,9 +6,10 @@ import { QueryError } from "@/components/ui/error-state";
 import { PageHeading } from "@/components/ui/page-heading";
 import { useProviders } from "@/hooks/use-providers";
 import { useBoard } from "@/hooks/use-requests";
-import { providerRecords, toLife, type ProviderRecord } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
+import { toLife } from "@/lib/request-life";
 import { Porthole } from "./porthole";
+import { providerRecords, type ProviderRecord } from "./provider-records";
 import { RosterSkeleton } from "./providers-skeleton";
 import { RosterRow } from "./roster-row";
 

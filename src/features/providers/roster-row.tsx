@@ -5,8 +5,8 @@ import { RequestLink } from "@/components/domain/request-link";
 import { ProviderStatusBadge } from "@/components/domain/status";
 import { liveProviderRoute } from "@/constants/routes";
 import { plural } from "@/lib/format";
-import type { ProviderRecord } from "@/lib/insights";
 import type { Provider } from "@/types/providers";
+import type { ProviderRecord } from "./provider-records";
 
 type Props = { provider: Provider; record: ProviderRecord; index: number };
 

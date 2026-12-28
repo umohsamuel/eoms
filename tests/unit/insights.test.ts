@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { providerRecords } from "@/features/providers/provider-records";
 import {
   countsAt,
   groupBy,
   lastChange,
   LATEST_JOBS,
   openOverTime,
-  providerRecords,
   recentActivity,
   statusAt,
   timeToAccept,

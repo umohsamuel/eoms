@@ -1,45 +1,13 @@
 import { MINUTE } from "@/constants/time";
-import type { BoardItem, RequestStatus, RequestSummary } from "@/types/requests";
+import type { BoardItem, RequestStatus } from "@/types/requests";
+import { median } from "./median";
+import { countsAt, statusAt, type Life } from "./request-life";
+
+export * from "./request-life";
 
 const MAX_TIME_GROUPS = 12;
 const TIME_GROUP_MINUTES = [10, 20, 30, 60, 120, 240, 480];
 const STACK_ORDER: RequestStatus[] = ["completed", "cancelled", "accepted", "pending"];
-
-/** A request with its milestones as numbers. Ones that have not happened are at infinity. */
-export type Life = { item: BoardItem; created: number; accepted: number; closed: number };
-
-export function toLife(item: BoardItem): Life {
-  return {
-    item,
-    created: Date.parse(item.createdAt),
-    accepted: item.acceptedAt ? Date.parse(item.acceptedAt) : Infinity,
-    closed: item.closedAt ? Date.parse(item.closedAt) : Infinity,
-  };
-}
-
-export function statusAt(life: Life, time: number): RequestStatus | null {
-  if (time < life.created) return null;
-  if (time >= life.closed) return life.item.status;
-  return time >= life.accepted ? "accepted" : "pending";
-}
-
-export function lastChange(lives: Life[]): number {
-  return Math.max(
-    0,
-    ...lives.flatMap(({ created, accepted, closed }) =>
-      [created, accepted, closed].filter(Number.isFinite),
-    ),
-  );
-}
-
-export function countsAt(lives: Life[], time: number): RequestSummary {
-  const counts: RequestSummary = { pending: 0, accepted: 0, completed: 0, cancelled: 0 };
-  for (const life of lives) {
-    const status = statusAt(life, time);
-    if (status) counts[status] += 1;
-  }
-  return counts;
-}
 
 export type OpenCount = { time: number; pending: number; accepted: number };
 
@@ -133,13 +101,6 @@ export function timeToAccept(lives: Life[]): WaitGroup[] {
     .sort((a, b) => b.median - a.median);
 }
 
-export function median(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
 export type Activity = { key: string; time: number; status: RequestStatus; item: BoardItem };
 
 export function recentActivity(lives: Life[], limit: number): Activity[] {
@@ -153,22 +114,4 @@ export function recentActivity(lives: Life[], limit: number): Activity[] {
     .sort((a, b) => b.time - a.time)
     .slice(0, limit)
     .map((activity) => ({ ...activity, key: `${activity.item.id}-${activity.status}` }));
-}
-
-export type ProviderRecord = { completed: number; medianMinutes: number };
-
-export function providerRecords(lives: Life[]): Map<string, ProviderRecord> {
-  const durations = new Map<string, number[]>();
-  for (const { item, accepted, closed } of lives) {
-    if (item.status !== "completed" || !item.provider) continue;
-    const list = durations.get(item.provider.id) ?? [];
-    list.push((closed - accepted) / MINUTE);
-    durations.set(item.provider.id, list);
-  }
-  return new Map(
-    [...durations].map(([id, minutes]) => [
-      id,
-      { completed: minutes.length, medianMinutes: median(minutes) },
-    ]),
-  );
 }
