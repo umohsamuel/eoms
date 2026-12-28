@@ -80,7 +80,7 @@
    * The page waits for its cue, so its entrance is not spent behind the loader. Only
    * inside the shell: other pages have no loader, so nothing would ever give the cue.
    */
-  :root[data-boot=""] .shell-content :is(.rise, .word > span, .dot) {
+  :root[data-boot=""] .shell-content * {
     animation-play-state: paused;
   }
 

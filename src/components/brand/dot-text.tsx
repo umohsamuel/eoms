@@ -1,46 +1,24 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 
+/** Only the characters that the brand uses: EOMS, 404 and 500. */
 const FONT: Record<string, string[]> = {
   "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
-  "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-  "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-  "3": [".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."],
   "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
   "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-  "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
-  "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
-  "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-  "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
-  "-": ["...", "...", "...", "###", "...", "...", "..."],
   E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
   M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
   O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-  Q: [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
-  R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
   S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
 };
 const ROWS = 7;
+const COLUMNS = 5;
+const GAP = 1;
 
-export function dotColumns(text: string): number {
-  return [...text].reduce((sum, character) => sum + (FONT[character]?.[0].length ?? 0) + 1, -1);
-}
+export const dotColumns = (text: string) => text.length * (COLUMNS + GAP) - GAP;
 
-type Props = {
-  text: string;
-  className?: string;
-  delay?: number;
-  lit?: boolean;
-};
-
-export function DotText({ text, className, delay = 0, lit = true }: Props) {
-  const characters = [...text];
+export function DotText({ text, className }: { text: string; className?: string }) {
   const columns = dotColumns(text);
-  const numeric = /^\d+$/.test(text);
-  const starts = characters.map((_, index) =>
-    index === 0 ? 0 : dotColumns(characters.slice(0, index).join("")) + 1,
-  );
-
   return (
     <svg
       aria-hidden
@@ -48,43 +26,22 @@ export function DotText({ text, className, delay = 0, lit = true }: Props) {
       className={clsx("block overflow-visible", className)}
       style={{ aspectRatio: `${columns} / ${ROWS}` }}
     >
-      {characters.map((character, index) => (
-        <g
-          key={numeric ? characters.length - index : index}
-          transform={`translate(${starts[index]} 0)`}
-        >
-          {FONT[character]?.flatMap((row, y) =>
-            [...row].map((cell, x) => (
-              <circle
-                key={`${x}-${y}`}
-                className="dot"
-                data-on={lit ? cell === "#" : undefined}
-                cx={x + 0.5}
-                cy={y + 0.5}
-                r={0.41}
-                style={{ "--i": starts[index] + x + delay } as CSSProperties}
-              />
-            )),
-          )}
-        </g>
-      ))}
+      {[...text].map((character, index) => {
+        const start = index * (COLUMNS + GAP);
+        return FONT[character].map((row, y) =>
+          [...row].map((cell, x) => (
+            <circle
+              key={`${start + x}-${y}`}
+              className="dot"
+              data-on={cell === "#"}
+              cx={start + x + 0.5}
+              cy={y + 0.5}
+              r={0.41}
+              style={{ "--i": start + x } as CSSProperties}
+            />
+          )),
+        );
+      })}
     </svg>
-  );
-}
-
-export function DotNumber({
-  value,
-  className,
-  testId,
-}: {
-  value: number;
-  className?: string;
-  testId?: string;
-}) {
-  return (
-    <span className="inline-block" data-testid={testId}>
-      <span className="sr-only">{value}</span>
-      <DotText text={String(value)} className={className} />
-    </span>
   );
 }

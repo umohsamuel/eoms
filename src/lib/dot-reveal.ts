@@ -1,5 +1,3 @@
-import { disc } from "./stage";
-
 const MAX_PIXEL_RATIO = 1.5;
 const OPEN_RADIUS = 0.74;
 
@@ -8,10 +6,11 @@ type Options = {
   height: number;
   pitch: number;
   color: string;
-  dotColor?: string;
+  dotColor: string;
   origin: { x: number; y: number };
 };
 
+/** Uncovers what is under a canvas by opening its dots, outwards from `origin`. */
 export function dotReveal(
   canvas: HTMLCanvasElement,
   { width, height, pitch, color, dotColor, origin }: Options,
@@ -48,11 +47,14 @@ export function dotReveal(
       if (open < 1) disc(closed, x, y, pitch * 0.38);
       if (open > 0) disc(holes, x, y, pitch * OPEN_RADIUS * open);
     }
-    if (dotColor) {
-      context.fillStyle = dotColor;
-      context.fill(closed);
-    }
+    context.fillStyle = dotColor;
+    context.fill(closed);
     context.globalCompositeOperation = "destination-out";
     context.fill(holes);
   };
+}
+
+function disc(path: CanvasPath, x: number, y: number, radius: number): void {
+  path.moveTo(x + radius, y);
+  path.arc(x, y, radius, 0, Math.PI * 2);
 }

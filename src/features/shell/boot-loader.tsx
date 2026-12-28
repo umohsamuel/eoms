@@ -7,7 +7,6 @@ import { Wordmark, WORDMARK } from "@/components/brand/wordmark";
 import { finishBoot, reveal } from "@/lib/boot";
 import { dotReveal } from "@/lib/dot-reveal";
 import { gsap, motionAllowed } from "@/lib/motion";
-import { readColors } from "@/lib/stage";
 
 const COLUMNS = dotColumns(WORDMARK);
 const MIN_MS = 750;
@@ -83,7 +82,7 @@ export function BootLoader() {
   return (
     <div ref={cover} className="boot" role="status">
       <span className="sr-only">Starting EOMS…</span>
-      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
+      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full text-unlit" />
       <div ref={wordmark} className="relative w-[min(26rem,62vw)] bg-board p-6">
         <Wordmark className="w-full" />
         <svg
@@ -110,13 +109,13 @@ export function BootLoader() {
 }
 
 function openCover(cover: HTMLElement, canvas: HTMLCanvasElement) {
-  const colors = readColors(cover, ["board", "unlit"]);
+  const { backgroundColor, backgroundSize } = getComputedStyle(cover);
   return dotReveal(canvas, {
     width: window.innerWidth,
     height: window.innerHeight,
-    pitch: parseFloat(getComputedStyle(cover).backgroundSize),
-    color: colors.board,
-    dotColor: colors.unlit,
+    pitch: parseFloat(backgroundSize),
+    color: backgroundColor,
+    dotColor: getComputedStyle(canvas).color,
     origin: { x: 0.5, y: 0.5 },
   });
 }

@@ -15,7 +15,7 @@ function currentTheme(): Theme {
   return window.matchMedia(DARK).matches ? "dark" : "light";
 }
 
-export function onThemeChange(listener: () => void): () => void {
+function onThemeChange(listener: () => void): () => void {
   const media = window.matchMedia(DARK);
   media.addEventListener("change", listener);
   window.addEventListener(CHANGED, listener);
