@@ -1,1 +1,1 @@
-export { ProvidersSkeleton as default } from "@/components/providers/providers-skeleton";
+export { ProvidersSkeleton as default } from "@/features/providers/providers-skeleton";
