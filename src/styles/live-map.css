@@ -1,0 +1,88 @@
+@layer components {
+  .live-layout {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .live-map {
+    position: sticky;
+    top: 4.75rem;
+    z-index: 10;
+    height: 54dvh;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+  }
+
+  .live-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 64rem) {
+    .live-list > ul {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .live-layout {
+      position: relative;
+      height: calc(100dvh - 6.25rem);
+      min-height: 34rem;
+    }
+    .live-map {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    .live-list {
+      position: absolute;
+      inset: 1rem 1rem 1rem auto;
+      z-index: 20;
+      width: 23.5rem;
+      overflow: hidden;
+      border-radius: 1.25rem;
+    }
+  }
+
+  .live-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 1rem 1.5rem 1.125rem 1.25rem;
+    border-bottom-right-radius: var(--radius-panel);
+    background: var(--ground);
+    pointer-events: none;
+  }
+
+  .provider-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    padding: 0.5625rem 0.75rem;
+    border-radius: var(--radius-inner);
+    transition: background-color 160ms linear;
+  }
+
+  .provider-row:hover {
+    background: var(--well);
+  }
+
+  .provider-row[data-selected] {
+    --ink-soft: color-mix(in srgb, var(--on-lilac) 82%, var(--lilac-block));
+    --ink: var(--on-lilac);
+    --focus: currentColor;
+    --lilac: currentColor;
+    --green: currentColor;
+    --edge: currentColor;
+    background: var(--lilac-block);
+    color: var(--on-lilac);
+  }
+
+  .provider-row[data-selected] .courier-pin:not([data-stale]) {
+    --pin: var(--on-lilac);
+    --pin-ink: #efeaff;
+  }
+}

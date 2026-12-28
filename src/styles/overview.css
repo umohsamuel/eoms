@@ -1,0 +1,39 @@
+@layer components {
+  .wait-row {
+    transition: background-color 160ms linear;
+  }
+
+  .wait-row:hover {
+    background: color-mix(in srgb, var(--on-tangerine) 11%, transparent);
+  }
+
+  .wait-dots {
+    height: 0.375rem;
+    width: calc(var(--minutes) * 0.4375rem);
+    max-width: 100%;
+    background: radial-gradient(circle, currentColor 55%, transparent 62%) left center / 0.4375rem 0.375rem
+      repeat-x;
+  }
+
+  .feed-row {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .feed-row {
+      transition:
+        grid-template-rows 420ms var(--ease-out),
+        opacity 420ms linear;
+      @starting-style {
+        grid-template-rows: 0fr;
+        opacity: 0;
+      }
+    }
+  }
+
+  .feed-row > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+}

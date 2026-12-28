@@ -1,0 +1,106 @@
+@layer components {
+  /* ---------- Loading ---------- */
+
+  .skeleton {
+    --pitch: 0.5rem;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background-image: radial-gradient(circle, var(--skeleton-dot, var(--unlit)) 36%, transparent 40%);
+    background-size: var(--pitch) var(--pitch);
+    background-repeat: space;
+    background-position: center;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 25%,
+      var(--skeleton-surface, var(--panel)) 50%,
+      transparent 75%
+    );
+    opacity: 0.85;
+    transform: translateX(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton::after {
+      animation: sweep 1.5s var(--ease-flip) infinite;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+  }
+
+  @keyframes sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  .loading {
+    animation: appear 200ms linear 120ms backwards;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Page loader ---------- */
+
+  :is(.boot, .curtain) {
+    --pitch: clamp(0.8125rem, 2.1vw, 1.625rem);
+    background-color: var(--board);
+    background-image: radial-gradient(circle, var(--unlit) 36%, transparent 40%);
+    background-size: var(--pitch) var(--pitch);
+    background-position: center;
+    color-scheme: dark;
+    color: var(--ink);
+  }
+
+  /* Shown once per sign-in. The script in <head> sets data-boot before the first paint. */
+  .boot {
+    display: none;
+  }
+
+  :root[data-boot] .boot {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    /* If scripts never arrive, the loader still gets out of the way. */
+    animation: give-up 1ms linear 8s forwards;
+  }
+
+  :root[data-boot] .boot[data-leaving] {
+    background: none;
+    pointer-events: none;
+  }
+
+  /*
+   * The page waits for its cue, so its entrance is not spent behind the loader. Only
+   * inside the shell: other pages have no loader, so nothing would ever give the cue.
+   */
+  :root[data-boot=""] .shell-content :is(.rise, .word > span, .dot) {
+    animation-play-state: paused;
+  }
+
+  @keyframes give-up {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    margin: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,77 @@
+@layer base {
+  html {
+    background: var(--ground);
+    scrollbar-color: var(--edge) transparent;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    /* Panels slide in from the side while the rail resizes; never scroll sideways for it. */
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--lilac-block);
+    color: var(--on-lilac);
+  }
+}
+
+@utility wide {
+  font-stretch: 114%;
+}
+
+@utility display {
+  font-stretch: 114%;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+@utility panel {
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+@utility board {
+  --well: #0e2820;
+  --line: #28503f;
+  --panel: #1b3f33;
+  color-scheme: dark;
+  background: var(--board);
+  color: var(--ink);
+}
+
+@utility block-tangerine {
+  color-scheme: light;
+  background: var(--tangerine-block);
+  color: var(--on-tangerine);
+  --focus: currentColor;
+}
+
+@utility block-lilac {
+  background: var(--lilac-block);
+  color: var(--on-lilac);
+  --focus: currentColor;
+}

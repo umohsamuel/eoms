@@ -1,0 +1,62 @@
+@layer components {
+  .tooltip {
+    position: absolute;
+    z-index: 20;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.875rem;
+    background: var(--ink);
+    color: var(--ground);
+    --ink-soft: color-mix(in oklab, var(--ground) 78%, var(--ink));
+    --unlit: color-mix(in oklab, var(--ground) 22%, var(--ink));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  .timeline:has(:focus-visible) {
+    border-radius: 0.5rem;
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .timeline-head {
+    position: absolute;
+    inset-block: -0.25rem;
+    left: -1px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+
+  .timeline-head::after {
+    content: "";
+    position: absolute;
+    top: -0.25rem;
+    left: 50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 999px;
+    background: var(--ink);
+    translate: -50% 0;
+  }
+
+  .timeline-input {
+    appearance: none;
+    position: absolute;
+    inset: -0.5rem 0;
+    width: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .timeline-input::-webkit-slider-thumb {
+    appearance: none;
+    width: 8px;
+    height: 100%;
+  }
+
+  .timeline-input::-moz-range-thumb {
+    width: 8px;
+    height: 100%;
+  }
+}

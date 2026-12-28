@@ -1,0 +1,70 @@
+/*
+ * Colour system: three hues, each with a light and a dark step.
+ *
+ *   Tangerine  someone is waiting, or something needs attention
+ *   Lilac      moving, live or selected
+ *   Pine       the ground: surfaces, text, and work that is settled
+ *
+ * light-dark() picks the step from the element's own color-scheme, so a dark
+ * block inside a light page (see `board`) gets the dark steps by itself.
+ */
+:root {
+  color-scheme: light dark;
+
+  --ground: light-dark(#e6ece4, #0a1411);
+  --panel: light-dark(#fbfdf9, #13211c);
+  --well: light-dark(#edf2ea, #1b2d26);
+  --line: light-dark(#d2dcd0, #263b32);
+  --edge: light-dark(#73887c, #64806f);
+  --ink: light-dark(#10261f, #e4efe7);
+  --ink-soft: light-dark(#4a6056, #9db4a8);
+
+  --board: #143329;
+  --unlit: light-dark(#d5dfd2, #1f4437);
+
+  /* Marks: these three pass the colour-blindness and contrast checks as a set. */
+  --tangerine: light-dark(#dc5a0a, #f96a14);
+  --lilac: light-dark(#7e6ade, #a78ce5);
+  --green: light-dark(#01603a, #56ac88);
+
+  --tangerine-block: #ff7a3d;
+  --on-tangerine: #231007;
+  --lilac-block: light-dark(#cdbfff, #b9a6ff);
+  --on-lilac: #1c1440;
+
+  --focus: light-dark(#5b3fd1, #cdbfff);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-board: var(--board);
+  --color-unlit: var(--unlit);
+  --color-tangerine: var(--tangerine);
+  --color-lilac: var(--lilac);
+  --color-green: var(--green);
+  --color-tangerine-block: var(--tangerine-block);
+  --color-on-tangerine: var(--on-tangerine);
+  --color-lilac-block: var(--lilac-block);
+  --color-on-lilac: var(--on-lilac);
+
+  --radius-panel: 1.75rem;
+  --radius-inner: 1rem;
+}

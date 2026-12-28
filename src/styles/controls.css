@@ -1,0 +1,203 @@
+@layer components {
+  /* ---------- Buttons ---------- */
+
+  .button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      transform 160ms var(--ease-out),
+      color 160ms linear,
+      background-color 160ms linear;
+  }
+
+  .button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .button[data-variant="primary"] {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  .button[data-variant="secondary"] {
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+
+  .button[data-variant="quiet"] {
+    padding-inline: 0.875rem;
+  }
+
+  .button-disc {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+  }
+
+  .button-disc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--lilac-block);
+    transition: transform 520ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .button[data-variant="primary"]:hover:not(:disabled) {
+      color: var(--on-lilac);
+    }
+    .button[data-variant="primary"]:hover:not(:disabled) .button-disc::before {
+      transform: scale(90);
+    }
+    .button[data-variant="secondary"]:hover:not(:disabled),
+    .button[data-variant="quiet"]:hover:not(:disabled) {
+      background: color-mix(in oklab, currentColor 9%, transparent);
+    }
+  }
+
+  /* ---------- Icon button ---------- */
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    transition:
+      color 160ms linear,
+      background-color 160ms linear,
+      transform 160ms var(--ease-out);
+  }
+
+  .icon-button:hover {
+    color: var(--ink);
+    background: color-mix(in oklab, currentColor 9%, transparent);
+  }
+
+  .icon-button:active {
+    transform: scale(0.92);
+  }
+
+  /* ---------- Dialog ---------- */
+
+  .dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: color-mix(in srgb, #06100c 62%, transparent);
+  }
+
+  .dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 50;
+    width: calc(100% - 2rem);
+    max-width: 30rem;
+    translate: -50% -50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog-overlay {
+      animation: appear 160ms linear;
+    }
+    .dialog {
+      animation: dialog 220ms var(--ease-out);
+    }
+  }
+
+  @keyframes dialog {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /* ---------- Segmented control ---------- */
+
+  .segmented {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    width: fit-content;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--well);
+  }
+
+  .segmented-pill {
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc((100% - 0.5rem) / var(--count));
+    border-radius: 999px;
+    background: var(--lilac-block);
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform 380ms var(--ease-out);
+  }
+
+  .segmented-option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 160ms linear;
+  }
+
+  .segmented-option:hover {
+    color: var(--ink);
+  }
+
+  .segmented-option:has(:checked) {
+    color: var(--on-lilac);
+  }
+
+  .segmented-option:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Text field ---------- */
+
+  .field {
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    margin-top: 0.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 1.125rem;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: box-shadow 160ms linear;
+  }
+
+  .field:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+}
