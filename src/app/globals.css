@@ -158,6 +158,38 @@
   initial-value: 0%;
 }
 
+/*
+ * Entrances fill backwards, never forwards: an animation that holds its last frame
+ * keeps every element it ran on in a GPU layer of its own, for hundreds of dots.
+ */
+@layer components {
+  /* ---------- Theme change ---------- */
+
+  /* The new theme arrives as dots that grow until they meet. */
+  :root[data-switching="theme"]::view-transition-old(root) {
+    animation: none;
+  }
+  :root[data-switching="theme"]::view-transition-new(root) {
+    animation: grow 620ms var(--ease-flip) both;
+    mix-blend-mode: normal;
+    mask-image: radial-gradient(circle, #000 var(--grow), transparent calc(var(--grow) + 1%));
+    mask-size: 2.5rem 2.5rem;
+    mask-position: center;
+  }
+  @keyframes grow {
+    from {
+      --grow: 0%;
+    }
+    to {
+      --grow: 100%;
+    }
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

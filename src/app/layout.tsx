@@ -22,9 +22,19 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Applies saved choices before the first paint, so nothing flashes or jumps. */
+const restoreChoices = `try{
+var root=document.documentElement,theme=localStorage.getItem("theme"),rail=localStorage.getItem("rail");
+if(theme==="light"||theme==="dark")root.dataset.theme=theme;
+if(rail==="wide"||rail==="narrow")root.dataset.rail=rail;
+}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${mona.variable} antialiased`}>
+    <html lang="en" className={`${mona.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: restoreChoices }} />
+      </head>
       <body className="min-h-dvh">
         <QueryProvider>{children}</QueryProvider>
       </body>
