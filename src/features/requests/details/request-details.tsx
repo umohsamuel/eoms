@@ -2,28 +2,24 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { DotText } from "@/components/brand/dot-text";
 import { RequestStatusBadge } from "@/components/domain/status";
-import { DotText } from "@/components/dots/dot-text";
-import { ErrorState } from "@/components/ui/feedback";
+import { ErrorState, QueryError } from "@/components/ui/error-state";
 import { ROUTES } from "@/constants/routes";
-import { SECOND } from "@/constants/time";
-import { useNow } from "@/hooks/use-now";
 import { useRequestDetail } from "@/hooks/use-requests";
 import { useCurrentUser } from "@/hooks/use-session";
-import { formatDuration, formatFullDateTime } from "@/lib/format";
 import { ApiError } from "@/services/api-error";
 import type { User } from "@/types/auth";
-import type { ServiceRequest } from "@/types/requests";
 import { CancelRequest } from "./cancel-request";
 import { FactsSkeleton, SituationSkeleton } from "./details-skeleton";
-import { Journey } from "./journey";
-import { RouteMap } from "./route-map";
+import { RequestFacts } from "./request-facts";
+import { Situation } from "./situation";
 import { StatusHero } from "./status-hero";
 
 export function RequestDetails({ id, user: initialUser }: { id: string; user: User }) {
   const { data: user = initialUser } = useCurrentUser(initialUser);
-  const { data: request, error, isFetching, refetch } = useRequestDetail(id);
+  const query = useRequestDetail(id);
+  const { data: request, error } = query;
   const missing = error instanceof ApiError && error.status === 404;
 
   if (missing || (error && !request)) {
@@ -31,26 +27,18 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
       <>
         <BackLink />
         <h1 className="display mt-6 mb-8 text-5xl">{id}</h1>
-        <ErrorState
-          title={missing ? "Request not found" : "This request did not load"}
-          message={error.message}
-          onRetry={missing ? undefined : () => refetch()}
-          retrying={isFetching}
-        />
+        {missing ? (
+          <ErrorState title="Request not found" message={error.message} />
+        ) : (
+          <QueryError query={query} subject="This request" />
+        )}
       </>
     );
   }
 
   return (
     <div className="space-y-4 pt-1 sm:space-y-5">
-      {error && (
-        <ErrorState
-          title="This request could not be refreshed"
-          message={`${error.message} You are seeing the last version that loaded.`}
-          onRetry={() => refetch()}
-          retrying={isFetching}
-        />
-      )}
+      <QueryError query={query} subject="This request" />
       <StatusHero status={request?.status}>
         <BackLink />
         <h1 className="mt-6">
@@ -63,9 +51,7 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
               <p role="status" className="hero-status">
                 <RequestStatusBadge key={request.status} status={request.status} />
               </p>
-              <p className="wide mt-2 max-w-2xl text-[clamp(1.375rem,2.4vw,2rem)] leading-tight font-semibold tracking-tight text-balance">
-                <Situation request={request} />
-              </p>
+              <Situation request={request} />
             </div>
             <CancelRequest request={request} role={user.role} />
           </div>
@@ -73,33 +59,7 @@ export function RequestDetails({ id, user: initialUser }: { id: string; user: Us
           <SituationSkeleton />
         )}
       </StatusHero>
-      {request ? <Facts request={request} /> : <FactsSkeleton />}
-    </div>
-  );
-}
-
-function Facts({ request }: { request: ServiceRequest }) {
-  return (
-    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[7fr_5fr]">
-      <RouteMap request={request} />
-      <section aria-labelledby="journey-title" className="panel flex flex-col p-6 sm:p-7">
-        <h2 id="journey-title" className="title mb-6">
-          Journey
-        </h2>
-        <Journey request={request} />
-        <dl className="mt-auto grid gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-2">
-          <Field label="Customer">{request.customer}</Field>
-          <Field label="Service">{request.service}</Field>
-          <Field label="Assigned provider">
-            {request.provider ? `${request.provider.name}, ${request.provider.id}` : "Unassigned"}
-          </Field>
-          <Field label="Last updated">
-            <time dateTime={request.updatedAt} className="tabular-nums">
-              {formatFullDateTime(request.updatedAt)}
-            </time>
-          </Field>
-        </dl>
-      </section>
+      {request ? <RequestFacts request={request} /> : <FactsSkeleton />}
     </div>
   );
 }
@@ -116,33 +76,5 @@ function BackLink() {
       />
       All requests
     </Link>
-  );
-}
-
-function Situation({ request }: { request: ServiceRequest }) {
-  const now = useNow(5 * SECOND);
-  const { customer, provider, status } = request;
-  const created = Date.parse(request.createdAt);
-  const accepted = Date.parse(request.acceptedAt ?? request.updatedAt);
-  const closed = Date.parse(request.closedAt ?? request.updatedAt);
-  const courier = provider?.name ?? "A provider";
-  switch (status) {
-    case "pending":
-      return `${customer} has been waiting ${formatDuration(now - created)} for a provider.`;
-    case "accepted":
-      return `${courier} has been on it for ${formatDuration(now - accepted)}.`;
-    case "completed":
-      return `${courier} finished in ${formatDuration(closed - accepted)}.`;
-    case "cancelled":
-      return `${customer} waited ${formatDuration(closed - created)} before this was cancelled.`;
-  }
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="text-sm text-soft">{label}</dt>
-      <dd className="font-medium">{children}</dd>
-    </div>
   );
 }

@@ -1,28 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import type { Route } from "next";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { DotIcon, type DotIconName } from "@/components/dots/dot-icon";
+import { DotIcon } from "@/components/brand/dot-icon";
 import { ROUTES } from "@/constants/routes";
 import { useRequestSummary } from "@/hooks/use-requests";
-
-export const PAGES: { href: Route; label: string; icon: DotIconName }[] = [
-  { href: ROUTES.overview, label: "Overview", icon: "overview" },
-  { href: ROUTES.requests, label: "Requests", icon: "requests" },
-  { href: ROUTES.live, label: "Live map", icon: "live" },
-  { href: ROUTES.providers, label: "Providers", icon: "providers" },
-];
-
-export function useActivePage(): number {
-  const pathname = usePathname();
-  return PAGES.findIndex(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
-}
+import { PAGES, useActivePage } from "./pages";
 
 export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
   const active = useActivePage();
-  const { data: counts } = useRequestSummary();
   const vertical = layout === "rail";
 
   return (
@@ -54,21 +40,27 @@ export function Navigation({ layout }: { layout: "rail" | "bottom" }) {
         >
           <DotIcon name={icon} />
           <span className={clsx(vertical && "rail-label")}>{label}</span>{" "}
-          {href === ROUTES.requests && Boolean(counts?.pending) && (
-            <span
-              className={clsx(
-                "rounded-full bg-tangerine-block font-semibold text-on-tangerine",
-                vertical
-                  ? "rail-badge px-2 text-xs leading-5"
-                  : "absolute top-1 left-[calc(50%+0.375rem)] px-1.5 text-[0.625rem] leading-4",
-              )}
-            >
-              {counts?.pending}
-              <span className="sr-only"> waiting</span>
-            </span>
-          )}
+          {href === ROUTES.requests && <WaitingBadge vertical={vertical} />}
         </Link>
       ))}
     </nav>
+  );
+}
+
+function WaitingBadge({ vertical }: { vertical: boolean }) {
+  const { data: counts } = useRequestSummary();
+  if (!counts?.pending) return null;
+  return (
+    <span
+      className={clsx(
+        "rounded-full bg-tangerine-block font-semibold text-on-tangerine",
+        vertical
+          ? "rail-badge px-2 text-xs leading-5"
+          : "absolute top-1 left-[calc(50%+0.375rem)] px-1.5 text-[0.625rem] leading-4",
+      )}
+    >
+      {counts.pending}
+      <span className="sr-only"> waiting</span>
+    </span>
   );
 }

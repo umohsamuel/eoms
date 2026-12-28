@@ -1,6 +1,9 @@
+"use client";
+
 import { useSyncExternalStore } from "react";
 import { SECOND } from "@/constants/time";
-import { useClockOffset } from "@/realtime/realtime-provider";
+import { isStale } from "@/realtime/staleness";
+import { useClockOffset } from "@/realtime/use-connection";
 
 let current = Date.now();
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -28,5 +31,15 @@ export function useNow(step = SECOND): number {
     subscribe,
     () => Math.floor((current + offset) / step) * step,
     () => 0,
+  );
+}
+
+/** Whether a location is out of date. Re-renders only when that changes, not every second. */
+export function useIsStale(lastLocationAt: string): boolean {
+  const offset = useClockOffset();
+  return useSyncExternalStore(
+    subscribe,
+    () => isStale(lastLocationAt, current + offset),
+    () => false,
   );
 }

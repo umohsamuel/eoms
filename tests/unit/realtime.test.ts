@@ -183,9 +183,7 @@ describe("LiveConnection", () => {
     source.emit("update", { nonsense: true });
     expect(connection.getSnapshot()).toMatchObject({
       status: "live",
-      applied: 1,
-      duplicates: 1,
-      outdated: 1,
+      counts: { applied: 1, duplicate: 1, outdated: 1 },
     });
   });
 

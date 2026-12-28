@@ -3,7 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { DotNumber } from "@/components/dots/dot-text";
+import { DotNumber } from "@/components/brand/dot-text";
 import { requestRoute, requestsRoute } from "@/constants/routes";
 import { MINUTE, SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";

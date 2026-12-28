@@ -2,13 +2,13 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { dotColumns, DotText } from "@/components/dots/dot-text";
+import { dotColumns } from "@/components/brand/dot-text";
+import { Wordmark, WORDMARK } from "@/components/brand/wordmark";
 import { finishBoot, reveal } from "@/lib/boot";
 import { dotReveal } from "@/lib/dot-reveal";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { readColors } from "@/lib/stage";
 
-const WORDMARK = "EOMS";
 const COLUMNS = dotColumns(WORDMARK);
 const MIN_MS = 750;
 const MAX_MS = 2_800;
@@ -85,7 +85,7 @@ export function BootLoader() {
       <span className="sr-only">Starting EOMS…</span>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
       <div ref={wordmark} className="relative w-[min(26rem,62vw)] bg-board p-6">
-        <DotText text={WORDMARK} className="w-full" />
+        <Wordmark className="w-full" />
         <svg
           ref={progress}
           aria-hidden

@@ -1,39 +1,31 @@
 "use client";
 
-import clsx from "clsx";
-import { Pause, Play } from "lucide-react";
-import Link from "next/link";
-import { useState, type CSSProperties } from "react";
-import { CourierPin } from "@/components/domain/courier-pin";
-import { ProviderStatusBadge } from "@/components/domain/status";
-import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
+import { useState } from "react";
+import { DotMap, MapCredit, MapMarker } from "@/components/brand/dot-map";
 import { MapControls } from "@/components/map/map-controls";
-import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QueryError } from "@/components/ui/error-state";
 import { Words } from "@/components/ui/words";
-import { requestRoute } from "@/constants/routes";
-import { useNow } from "@/hooks/use-now";
 import { useProviders } from "@/hooks/use-providers";
 import { useRequestDetail } from "@/hooks/use-requests";
-import { formatAge, formatCoordinates } from "@/lib/format";
 import { SERVICE_AREA } from "@/lib/map/labels";
 import type { MapScene } from "@/lib/map/scene";
-import { useConnection } from "@/realtime/realtime-provider";
-import { isStale, locationAge } from "@/realtime/staleness";
 import type { Coordinates } from "@/types/geo";
 import type { Provider } from "@/types/providers";
 import type { ServiceRequest } from "@/types/requests";
+import { FeedCounters, PauseButton } from "./feed";
 import { ProviderRowsSkeleton } from "./live-skeleton";
+import { ProviderMarker } from "./provider-marker";
+import { ProviderRow } from "./provider-row";
 
-const REPORT_SECONDS = 2;
 const LIST_BESIDE_MAP_FROM = 860;
 const CLOSE_UP = { lat: 0.012, lng: 0.02 };
 
 export function LivePage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scene, setScene] = useState<MapScene | null>(null);
-  const { data: providers, error, isFetching, refetch } = useProviders();
-  const now = useNow();
+  const query = useProviders();
+  const { data: providers, error } = query;
   const selected = providers?.find(({ id }) => id === selectedId);
   const { data: job } = useRequestDetail(selected?.activeRequestId ?? null);
 
@@ -55,7 +47,6 @@ export function LivePage() {
             <ProviderMarker
               key={provider.id}
               provider={provider}
-              stale={isStale(provider.lastLocationAt, now)}
               selected={provider.id === selectedId}
               onSelect={() => select(provider)}
             />
@@ -73,15 +64,7 @@ export function LivePage() {
       </div>
 
       <div className="live-list panel">
-        {error && (
-          <ErrorState
-            title={providers ? "Providers could not be refreshed" : "Providers did not load"}
-            message={error.message}
-            onRetry={() => refetch()}
-            retrying={isFetching}
-            className="m-2.5"
-          />
-        )}
+        <QueryError query={query} subject="Providers" className="m-2.5" />
         {providers?.length === 0 && <EmptyState title="No providers are registered" />}
         {providers && providers.length > 0 && (
           <ul aria-label="Providers" className="p-2.5">
@@ -91,7 +74,6 @@ export function LivePage() {
                 index={index}
                 provider={provider}
                 job={provider.id === selectedId ? job : undefined}
-                now={now}
                 selected={provider.id === selectedId}
                 onSelect={() => select(provider)}
               />
@@ -123,69 +105,6 @@ function mapInsets(width: number) {
     : { top: 84, right: 28, bottom: 84, left: 28 };
 }
 
-function PauseButton() {
-  const { status, pause, resume } = useConnection();
-  const paused = status === "paused";
-  const Icon = paused ? Play : Pause;
-  return (
-    <Button
-      variant="quiet"
-      onClick={paused ? resume : pause}
-      className="min-h-[3.25rem] bg-well px-5"
-    >
-      <Icon aria-hidden className="size-4" />
-      {paused ? "Resume updates" : "Pause updates"}
-    </Button>
-  );
-}
-
-function FeedCounters() {
-  const { applied, duplicates, outdated } = useConnection();
-  return (
-    <p
-      data-testid="feed-counters"
-      className="mt-auto border-t border-line px-5 py-4 text-sm text-soft tabular-nums"
-    >
-      {applied} updates applied since this page opened. Ignored {duplicates} duplicate and{" "}
-      {outdated} out-of-date.
-    </p>
-  );
-}
-
-type MarkerProps = {
-  provider: Provider;
-  stale: boolean;
-  selected: boolean;
-  onSelect: () => void;
-};
-
-function ProviderMarker({ provider, stale, selected, onSelect }: MarkerProps) {
-  const { name, status } = provider;
-  const outOfDate = stale && status !== "offline";
-  return (
-    <MapMarker
-      position={provider.position}
-      glide={REPORT_SECONDS}
-      trail
-      className={clsx(selected ? "z-20" : "hover:z-10", status !== "offline" && !selected && "z-1")}
-    >
-      <button
-        type="button"
-        data-testid="provider-marker"
-        aria-pressed={selected}
-        aria-label={`${name}, ${status}${outOfDate ? ", location out of date" : ""}`}
-        onClick={onSelect}
-        className="marker-button"
-      >
-        <CourierPin name={name} status={status} stale={outOfDate} selected={selected} />
-        <span aria-hidden className="marker-name">
-          {name}
-        </span>
-      </button>
-    </MapMarker>
-  );
-}
-
 function JobEnds({ job }: { job: ServiceRequest }) {
   return (
     <>
@@ -200,65 +119,5 @@ function JobEnds({ job }: { job: ServiceRequest }) {
         </span>
       </MapMarker>
     </>
-  );
-}
-
-type RowProps = {
-  provider: Provider;
-  job: ServiceRequest | undefined;
-  now: number;
-  selected: boolean;
-  index: number;
-  onSelect: () => void;
-};
-
-function ProviderRow({ provider, job, now, selected, index, onSelect }: RowProps) {
-  const { id, name, status, position, lastLocationAt, activeRequestId } = provider;
-  const stale = isStale(lastLocationAt, now);
-  return (
-    <li
-      data-testid={`provider-${id}`}
-      data-selected={selected || undefined}
-      className="provider-row rise"
-      style={{ "--i": index } as CSSProperties}
-    >
-      <CourierPin name={name} status={status} stale={stale && status !== "offline"} className="mt-0.5" />
-      <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
-          <button
-            type="button"
-            aria-pressed={selected}
-            onClick={onSelect}
-            className="truncate text-left font-semibold after:absolute after:inset-0 after:rounded-inner"
-          >
-            {name}
-          </button>
-          <span className="text-sm">
-            <ProviderStatusBadge status={status} />
-          </span>
-        </div>
-        <p className="text-sm text-soft tabular-nums">{formatCoordinates(position)}</p>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-          <p className={stale ? "font-medium" : "text-soft"}>
-            {stale ? "Out of date, seen " : "Updated "}
-            {formatAge(locationAge(lastLocationAt, now))}
-          </p>
-          {activeRequestId && (
-            <Link
-              href={requestRoute(activeRequestId)}
-              prefetch={false}
-              className="relative z-10 font-semibold tabular-nums underline underline-offset-4"
-            >
-              {activeRequestId}
-            </Link>
-          )}
-        </div>
-        {job && (
-          <p className="rise mt-2 border-t border-current/20 pt-2 text-sm">
-            {job.service} for {job.customer}, {job.pickup.label} to {job.destination.label}
-          </p>
-        )}
-      </div>
-    </li>
   );
 }

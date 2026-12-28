@@ -1,14 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useEffect, useState, type ReactNode } from "react";
 import { API_ROUTES } from "@/constants/api";
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { goToLogin } from "@/lib/navigation";
@@ -20,12 +13,13 @@ import {
   resynchronise,
 } from "./apply-event";
 import { EventLedger } from "./event-ledger";
-import { INITIAL_SNAPSHOT, LiveConnection } from "./live-connection";
+import { LiveConnection } from "./live-connection";
 
+/** Changes often come in bursts, which one refetch then covers. */
 const REFRESH_DELAY_MS = 750;
 
-const LedgerContext = createContext<EventLedger | null>(null);
-const ConnectionContext = createContext<LiveConnection | null>(null);
+export const LedgerContext = createContext<EventLedger | null>(null);
+export const ConnectionContext = createContext<LiveConnection | null>(null);
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -83,35 +77,4 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       <ConnectionContext value={connection}>{children}</ConnectionContext>
     </LedgerContext>
   );
-}
-
-export function useLedger(): EventLedger {
-  const ledger = useContext(LedgerContext);
-  if (!ledger) throw new Error("useLedger must be used inside RealtimeProvider");
-  return ledger;
-}
-
-const CLOCK_PRECISION_MS = 500;
-
-/** Server clock minus this device's, rounded so that network jitter does not re-render anything. */
-export function useClockOffset(): number {
-  const connection = useContext(ConnectionContext);
-  if (!connection) throw new Error("useClockOffset must be used inside RealtimeProvider");
-  return useSyncExternalStore(
-    connection.subscribe,
-    () =>
-      Math.round(connection.getSnapshot().clockOffsetMs / CLOCK_PRECISION_MS) * CLOCK_PRECISION_MS,
-    () => 0,
-  );
-}
-
-export function useConnection() {
-  const connection = useContext(ConnectionContext);
-  if (!connection) throw new Error("useConnection must be used inside RealtimeProvider");
-  const snapshot = useSyncExternalStore(
-    connection.subscribe,
-    connection.getSnapshot,
-    () => INITIAL_SNAPSHOT,
-  );
-  return { ...snapshot, pause: connection.pause, resume: connection.start };
 }

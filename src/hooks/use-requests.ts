@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { refreshBoard, refreshRequestCollections } from "@/realtime/apply-event";
-import { useLedger } from "@/realtime/realtime-provider";
+import { useLedger } from "@/realtime/use-connection";
 import { ApiError } from "@/services/api-error";
 import { requestsService } from "@/services/requests-service";
 import type { RequestListQuery } from "@/types/requests";

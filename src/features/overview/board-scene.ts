@@ -1,4 +1,4 @@
-import { drawStatus, STATUS_COLORS, type StatusColors } from "@/components/dots/draw-status";
+import { drawStatus, STATUS_COLORS, type StatusColors } from "@/components/brand/draw-status";
 import { motionAllowed } from "@/lib/motion";
 import { disc, readColors, Stage } from "@/lib/stage";
 import type { RequestStatus } from "@/types/requests";

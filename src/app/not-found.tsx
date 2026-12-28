@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Brushable } from "@/components/dots/brushable";
-import { DotText } from "@/components/dots/dot-text";
+import { Brushable } from "@/components/brand/brushable";
+import { DotText } from "@/components/brand/dot-text";
+import { ButtonLink } from "@/components/ui/button";
 import { HOME_ROUTE } from "@/constants/routes";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -17,10 +17,9 @@ export default function NotFound() {
         <p className="mt-4 text-lg text-soft">
           The address may be mistyped, or the page may have moved.
         </p>
-        <Link href={HOME_ROUTE} className="button mt-8" data-variant="primary">
-          <span aria-hidden className="button-disc" />
+        <ButtonLink href={HOME_ROUTE} className="mt-8">
           Go to the overview
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

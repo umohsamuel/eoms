@@ -1,4 +1,4 @@
-import { Loading, Skeleton } from "@/components/ui/feedback";
+import { Loading, Skeleton } from "@/components/ui/skeleton";
 
 export function OverviewSkeleton() {
   return (

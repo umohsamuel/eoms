@@ -3,8 +3,7 @@ import { Button } from "@/components/ui/button";
 import { PAGE_SIZES } from "@/constants/requests";
 import { plural } from "@/lib/format";
 import type { PageMeta } from "@/types/api";
-
-const MAX_DOTS = 12;
+import { pagesToShow } from "./pages-to-show";
 
 type Props = {
   meta: PageMeta | undefined;
@@ -47,18 +46,24 @@ export function Pagination({ meta, pageSize, disabled, onPage, onPageSize }: Pro
           <ArrowLeft aria-hidden className="size-4" />
           <span className="max-sm:hidden">Previous</span>
         </Button>
-        {totalPages > 1 && totalPages <= MAX_DOTS && (
-          <ol className="flex max-sm:hidden">
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
-              <li key={number}>
-                <button
-                  type="button"
-                  className="page-dot"
-                  aria-label={`Page ${number}`}
-                  aria-current={number === page ? "page" : undefined}
-                  disabled={disabled}
-                  onClick={() => onPage(number)}
-                />
+        {totalPages > 1 && (
+          <ol className="flex items-center gap-1 max-sm:hidden">
+            {pagesToShow(page, totalPages).map((number, index) => (
+              <li key={number ?? `gap-${index}`}>
+                {number === null ? (
+                  <span className="px-1 text-soft">…</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="page-number"
+                    aria-label={`Page ${number}`}
+                    aria-current={number === page ? "page" : undefined}
+                    disabled={disabled}
+                    onClick={() => onPage(number)}
+                  >
+                    {number}
+                  </button>
+                )}
               </li>
             ))}
           </ol>

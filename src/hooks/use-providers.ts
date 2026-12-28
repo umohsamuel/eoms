@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/constants/query-keys";
-import { useLedger } from "@/realtime/realtime-provider";
+import { useLedger } from "@/realtime/use-connection";
 import { providersService } from "@/services/providers-service";
 
 export function useProviders() {

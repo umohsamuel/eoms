@@ -1,28 +1,23 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { CourierPin } from "@/components/domain/courier-pin";
-import { ProviderStatusBadge } from "@/components/domain/status";
-import { DotMap, MapMarker } from "@/components/dots/dot-map";
-import { EmptyState, ErrorState } from "@/components/ui/feedback";
-import { Words } from "@/components/ui/words";
-import { requestRoute } from "@/constants/routes";
-import { useNow } from "@/hooks/use-now";
+import { DotMap, MapMarker } from "@/components/brand/dot-map";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QueryError } from "@/components/ui/error-state";
+import { PageHeading } from "@/components/ui/page-heading";
 import { useProviders } from "@/hooks/use-providers";
 import { useBoard } from "@/hooks/use-requests";
-import { formatAge, plural } from "@/lib/format";
 import { providerRecords, toLife, type ProviderRecord } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
-import { isStale, locationAge } from "@/realtime/staleness";
-import type { Provider } from "@/types/providers";
 import { RosterSkeleton } from "./providers-skeleton";
+import { RosterRow } from "./roster-row";
 
 const NO_RECORD: ProviderRecord = { completed: 0, medianMinutes: 0 };
-const MAX_JOB_DOTS = 24;
 
 export function ProvidersPage() {
-  const { data: providers, error, isFetching, refetch } = useProviders();
+  const query = useProviders();
+  const { data: providers, error } = query;
   const { data: board } = useBoard();
   const records = useMemo(() => providerRecords((board ?? []).map(toLife)), [board]);
   const porthole = useRef<HTMLDivElement>(null);
@@ -51,18 +46,8 @@ export function ProvidersPage() {
 
   return (
     <div onPointerOver={point} onPointerMove={point} onPointerLeave={() => setPointedId(null)}>
-      <h1 className="display pt-2 pb-8 text-[clamp(2.5rem,6vw,5.5rem)] sm:pt-4 sm:pb-10">
-        <Words text="Providers" />
-      </h1>
-      {error && (
-        <ErrorState
-          title={providers ? "Providers could not be refreshed" : "Providers did not load"}
-          message={error.message}
-          onRetry={() => refetch()}
-          retrying={isFetching}
-          className="mb-4"
-        />
-      )}
+      <PageHeading>Providers</PageHeading>
+      <QueryError query={query} subject="Providers" className="mb-4" />
       {!providers && !error && <RosterSkeleton />}
       {providers?.length === 0 && <EmptyState title="No providers are registered" />}
       <ul className="roster">
@@ -93,64 +78,5 @@ export function ProvidersPage() {
         </div>
       </div>
     </div>
-  );
-}
-
-function RosterRow({
-  provider,
-  record,
-  index,
-}: {
-  provider: Provider;
-  record: ProviderRecord;
-  index: number;
-}) {
-  const now = useNow();
-  const { id, name, vehicle, status, activeRequestId, lastLocationAt } = provider;
-  const stale = isStale(lastLocationAt, now);
-  return (
-    <li className="roster-row rise" style={{ "--i": index } as CSSProperties}>
-      <div data-provider={id} className="roster-name">
-        <h2 className="display text-[clamp(1.75rem,3.4vw,3rem)]">
-          <span>{name}</span>
-        </h2>
-        <p className="mt-1.5 text-soft">{vehicle}</p>
-      </div>
-      <div>
-        <ProviderStatusBadge status={status} />
-        <p className="mt-1 text-soft">
-          {activeRequestId ? (
-            <Link
-              href={requestRoute(activeRequestId)}
-              prefetch={false}
-              className="font-medium text-ink tabular-nums underline underline-offset-4"
-            >
-              {activeRequestId}
-            </Link>
-          ) : (
-            "No job"
-          )}
-        </p>
-      </div>
-      <div>
-        <p className="font-medium">
-          {record.completed === 0 ? "Nothing completed yet" : `${plural(record.completed, "job")} completed`}
-        </p>
-        {record.completed > 0 && (
-          <p className="mt-1.5 flex items-center gap-3 text-soft">
-            <span
-              aria-hidden
-              className="job-dots"
-              style={{ "--jobs": Math.min(record.completed, MAX_JOB_DOTS) } as CSSProperties}
-            />
-            {Math.round(record.medianMinutes)} min each
-          </p>
-        )}
-      </div>
-      <p className="text-soft min-[70rem]:text-right">
-        {stale ? "Out of date, seen " : "Updated "}
-        {formatAge(locationAge(lastLocationAt, now))}
-      </p>
-    </li>
   );
 }

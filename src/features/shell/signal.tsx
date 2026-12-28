@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useEffect, useRef } from "react";
 import { disc, readColors, Stage } from "@/lib/stage";
 import type { ConnectionStatus } from "@/realtime/live-connection";
-import { useConnection } from "@/realtime/realtime-provider";
+import { useConnectionStatus, useFeedCounts } from "@/realtime/use-connection";
 
 const CONNECTION_LABELS: Record<ConnectionStatus, string> = {
   connecting: "Connecting",
@@ -20,9 +20,9 @@ const DECAY = 0.5;
 
 export function Signal({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { applied, status } = useConnection();
+  const { applied } = useFeedCounts();
   const latest = useRef(applied);
-  const live = status === "live";
+  const live = useConnectionStatus() === "live";
 
   useEffect(() => {
     latest.current = applied;
@@ -71,7 +71,7 @@ export function Signal({ className }: { className?: string }) {
 }
 
 export function ConnectionLabel() {
-  const { status } = useConnection();
+  const status = useConnectionStatus();
   return (
     <p role="status" className="flex items-center gap-2 font-medium whitespace-nowrap">
       <span

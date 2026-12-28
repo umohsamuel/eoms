@@ -3,6 +3,9 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/text-field";
 import { STORAGE_KEYS } from "@/constants/storage";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { save } from "@/lib/storage";
@@ -16,6 +19,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const curtain = useRef<HTMLDivElement>(null);
+  const Icon = revealed ? EyeOff : Eye;
 
   // Not a TanStack mutation: a 401 here means wrong password, not an ended session.
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -37,40 +41,31 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
   return (
     <form method="post" onSubmit={handleSubmit} className="mt-10 space-y-6">
       {sessionExpired && !error && (
-        <p role="status" className="block-lilac rounded-inner px-5 py-3.5 font-medium">
+        <Notice tone="info" role="status">
           Your session expired. Sign in again to pick up where you left off.
-        </p>
+        </Notice>
       )}
       {error && (
-        <p role="alert" className="rise block-tangerine rounded-inner px-5 py-3.5 font-medium">
+        <Notice tone="attention" role="alert">
           {error}
-        </p>
+        </Notice>
       )}
-      <label className="block font-medium">
-        Email
-        <input name="email" type="email" autoComplete="username" required className="field" />
-      </label>
-      <div className="relative">
-        <label className="block font-medium">
-          Password
-          <input
-            name="password"
-            type={revealed ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            className="field pr-14"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setRevealed(!revealed)}
-          aria-label="Show characters"
-          aria-pressed={revealed}
-          className="icon-button absolute right-1.5 bottom-1.5"
-        >
-          {revealed ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
-        </button>
-      </div>
+      <TextField label="Email" name="email" type="email" autoComplete="username" />
+      <TextField
+        label="Password"
+        name="password"
+        type={revealed ? "text" : "password"}
+        autoComplete="current-password"
+        trailing={
+          <IconButton
+            label="Show characters"
+            aria-pressed={revealed}
+            onClick={() => setRevealed(!revealed)}
+          >
+            <Icon aria-hidden className="size-5" />
+          </IconButton>
+        }
+      />
       <Button type="submit" disabled={submitting} className="min-h-14 w-full text-base">
         {submitting ? "Signing in…" : "Sign in"}
       </Button>
@@ -79,6 +74,7 @@ export function LoginForm({ returnTo, sessionExpired }: Props) {
   );
 }
 
+/** Covers the page the way the loader on the next one starts, so the two read as one move. */
 async function closeCurtain(curtain: HTMLElement | null): Promise<void> {
   save("sessionStorage", STORAGE_KEYS.booted, null);
   if (!curtain || !motionAllowed()) return;

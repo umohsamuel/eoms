@@ -6,14 +6,14 @@ import { Moon, Pause, Play, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { RequestGlyph } from "@/components/domain/status";
-import { DotIcon } from "@/components/dots/dot-icon";
+import { DotIcon } from "@/components/brand/dot-icon";
 import { REQUEST_STATUS_LABELS } from "@/constants/requests";
 import { requestRoute } from "@/constants/routes";
 import { useBoard } from "@/hooks/use-requests";
-import { toggleTheme } from "@/lib/theme";
-import { useConnection } from "@/realtime/realtime-provider";
+import { toggleTheme } from "@/hooks/use-theme";
+import { useConnectionControls, useConnectionStatus } from "@/realtime/use-connection";
 import type { BoardItem } from "@/types/requests";
-import { PAGES } from "./navigation";
+import { PAGES } from "./pages";
 
 const MAX_RESULTS = 7;
 const NO_ITEMS: BoardItem[] = [];
@@ -22,7 +22,8 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
 export default function CommandMenu({ open, onOpenChange }: Props) {
   const router = useRouter();
-  const { status, pause, resume } = useConnection();
+  const paused = useConnectionStatus() === "paused";
+  const { pause, resume } = useConnectionControls();
   const { data: items = NO_ITEMS } = useBoard();
   const [text, setText] = useState("");
 
@@ -46,7 +47,6 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
     )
     .slice(0, terms.length === 0 ? 3 : MAX_RESULTS);
 
-  const paused = status === "paused";
   const actions = [
     { label: "Switch between light and dark", icon: Moon, run: toggleTheme },
     paused

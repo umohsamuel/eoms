@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CourierPin } from "@/components/domain/courier-pin";
-import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
+import { DotMap, MapCredit, MapMarker } from "@/components/brand/dot-map";
 import { MapControls } from "@/components/map/map-controls";
 import { useProviders } from "@/hooks/use-providers";
 import { formatCoordinates } from "@/lib/format";

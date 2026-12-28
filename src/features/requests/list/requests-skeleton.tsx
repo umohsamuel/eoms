@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Loading, Skeleton } from "@/components/ui/feedback";
+import { Loading, Skeleton } from "@/components/ui/skeleton";
 
 const PILL_WIDTHS = ["5rem", "8.75rem", "9rem", "10rem", "9.5rem"];
 

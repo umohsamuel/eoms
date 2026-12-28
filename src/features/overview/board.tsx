@@ -12,7 +12,7 @@ import {
   type PointerEvent,
 } from "react";
 import { RequestGlyph } from "@/components/domain/status";
-import { DotNumber } from "@/components/dots/dot-text";
+import { DotNumber } from "@/components/brand/dot-text";
 import { Segmented } from "@/components/ui/segmented";
 import { REQUEST_STATUS_LABELS, REQUEST_STATUSES } from "@/constants/requests";
 import { requestRoute, requestsRoute } from "@/constants/routes";

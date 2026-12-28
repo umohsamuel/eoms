@@ -1,6 +1,8 @@
+"use client";
+
 import { useSyncExternalStore } from "react";
 import { STORAGE_KEYS } from "@/constants/storage";
-import { save } from "./storage";
+import { save } from "@/lib/storage";
 
 export type Theme = "light" | "dark";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DotMap } from "@/components/dots/dot-map";
+import { DotMap } from "@/components/brand/dot-map";
 import type { MapScene } from "@/lib/map/scene";
 import { gsap, motionAllowed, useGSAP } from "@/lib/motion";
 

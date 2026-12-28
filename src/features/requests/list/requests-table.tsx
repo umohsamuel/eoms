@@ -1,103 +1,17 @@
 "use client";
 
-import {
-  createColumnHelper,
-  rowPaginationFeature,
-  rowSortingFeature,
-  tableFeatures,
-  useTable,
-  type SortingState,
-} from "@tanstack/react-table";
 import clsx from "clsx";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
-import Link from "next/link";
-import { useRef, type CSSProperties, type ReactNode } from "react";
-import { RequestStatusBadge } from "@/components/domain/status";
+import type { CSSProperties, MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState } from "@/components/ui/feedback";
-import { requestRoute } from "@/constants/routes";
-import { SECOND } from "@/constants/time";
-import { useNow } from "@/hooks/use-now";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QueryError } from "@/components/ui/error-state";
 import { useRequestList } from "@/hooks/use-requests";
-import { formatAge, formatClock, formatDay } from "@/lib/format";
-import type { RequestListQuery, RequestSortField, ServiceRequest } from "@/types/requests";
+import type { RequestListQuery } from "@/types/requests";
 import { Pagination } from "./pagination";
 import { SkeletonRows } from "./requests-skeleton";
-
-const features = tableFeatures({ rowSortingFeature, rowPaginationFeature });
-const column = createColumnHelper<typeof features, ServiceRequest>();
-const NO_ROWS: ServiceRequest[] = [];
-
-const columns = column.columns([
-  column.accessor("id", {
-    header: "Request",
-    cell: ({ row: { original } }) => (
-      <Lines below={original.service}>
-        <Link
-          href={requestRoute(original.id)}
-          prefetch={false}
-          className="rounded-sm font-semibold tabular-nums underline-offset-4 hover:underline"
-        >
-          {original.id}
-        </Link>
-      </Lines>
-    ),
-  }),
-  column.accessor("customer", {
-    header: "Customer",
-    cell: ({ row: { original } }) => (
-      <Lines below={`${original.pickup.label} to ${original.destination.label}`}>
-        {original.customer}
-      </Lines>
-    ),
-  }),
-  column.accessor((request) => request.provider?.name ?? null, {
-    id: "provider",
-    header: "Provider",
-    cell: ({ getValue }) => getValue() ?? <span className="text-soft">Unassigned</span>,
-  }),
-  column.accessor("status", {
-    header: "Status",
-    cell: ({ getValue }) => <RequestStatusBadge key={getValue()} status={getValue()} />,
-  }),
-  column.accessor("createdAt", {
-    header: "Created",
-    cell: ({ getValue }) => (
-      <Lines below={formatDay(getValue())}>
-        <Clock iso={getValue()} />
-      </Lines>
-    ),
-  }),
-  column.accessor("updatedAt", {
-    header: "Last update",
-    cell: ({ getValue }) => (
-      <Lines below={<Age iso={getValue()} />}>
-        <Clock iso={getValue()} />
-      </Lines>
-    ),
-  }),
-]);
-
-function Lines({ children, below }: { children: ReactNode; below: ReactNode }) {
-  return (
-    <>
-      <span className="block font-medium">{children}</span>
-      <span className="block truncate text-sm text-soft">{below}</span>
-    </>
-  );
-}
-
-function Clock({ iso }: { iso: string }) {
-  return (
-    <time dateTime={iso} className="tabular-nums">
-      {formatClock(iso)}
-    </time>
-  );
-}
-
-function Age({ iso }: { iso: string }) {
-  return formatAge(useNow(5 * SECOND) - Date.parse(iso));
-}
+import { SortableHeader } from "./sortable-header";
+import { useRequestsTable } from "./use-requests-table";
+import { useRowHighlight } from "./use-row-highlight";
 
 type Props = {
   query: RequestListQuery;
@@ -105,69 +19,16 @@ type Props = {
 };
 
 export function RequestsTable({ query, onChange }: Props) {
-  const { data, error, isFetching, isPlaceholderData, refetch } = useRequestList(query);
-  const highlight = useRef<HTMLDivElement>(null);
-  const sorting: SortingState = [{ id: query.sort, desc: query.order === "desc" }];
-  const pagination = {
-    pageIndex: (data?.meta.page ?? query.page) - 1,
-    pageSize: query.pageSize,
-  };
+  const requests = useRequestList(query);
+  const { data, error, isPlaceholderData } = requests;
+  const table = useRequestsTable(data, query, onChange);
+  const { highlight, handlers } = useRowHighlight();
 
-  const table = useTable({
-    features,
-    columns,
-    data: data?.data ?? NO_ROWS,
-    getRowId: (request) => request.id,
-    manualSorting: true,
-    manualPagination: true,
-    enableSortingRemoval: false,
-    rowCount: data?.meta.totalItems ?? 0,
-    state: { sorting, pagination },
-    onSortingChange: (updater) => {
-      const [next] = typeof updater === "function" ? updater(sorting) : updater;
-      if (next) onChange({ sort: next.id as RequestSortField, order: next.desc ? "desc" : "asc" });
-    },
-    onPaginationChange: (updater) => {
-      const next = typeof updater === "function" ? updater(pagination) : updater;
-      if (next.pageSize !== pagination.pageSize) onChange({ pageSize: next.pageSize });
-      else onChange({ page: next.pageIndex + 1 });
-    },
-  });
-
-  if (error && !data) {
-    return (
-      <ErrorState
-        title="Requests did not load"
-        message={error.message}
-        onRetry={() => refetch()}
-        retrying={isFetching}
-        className="mt-5"
-      />
-    );
-  }
-
-  const filtered = query.search !== "" || query.status !== "all";
-
-  const highlightRow = (target: EventTarget | null) => {
-    const row = target instanceof Element ? target.closest<HTMLElement>("tbody tr[data-row]") : null;
-    if (!highlight.current) return;
-    highlight.current.style.opacity = row ? "1" : "0";
-    if (!row) return;
-    highlight.current.style.transform = `translateY(${row.offsetTop}px)`;
-    highlight.current.style.height = `${row.offsetHeight}px`;
-  };
+  if (error && !data) return <QueryError query={requests} subject="Requests" className="mt-5" />;
 
   return (
     <section aria-label="Request list" className="panel mt-5 p-3 sm:p-4">
-      {error && (
-        <ErrorState
-          title="This list could not be refreshed"
-          message={`${error.message} You are seeing the last version that loaded.`}
-          onRetry={() => refetch()}
-          retrying={isFetching}
-          className="mb-3"
-        />
-      )}
+      <QueryError query={requests} subject="This list" className="mb-3" />
       <div className="relative">
         <div ref={highlight} aria-hidden className="row-highlight" />
         {/* Explicit roles: rows become stacked blocks on phones, which would drop the built-in ones. */}
@@ -176,74 +37,50 @@ export function RequestsTable({ query, onChange }: Props) {
           aria-label="Service requests"
           aria-busy={!data || isPlaceholderData}
           className={clsx("requests-table", isPlaceholderData && "opacity-55")}
-          onPointerOver={(event) => highlightRow(event.target)}
-          onPointerLeave={() => highlightRow(null)}
+          {...handlers}
         >
           <thead role="rowgroup">
             {table.getHeaderGroups().map((group) => (
               <tr role="row" key={group.id}>
-                {group.headers.map((header) => {
-                  const sorted = header.column.getIsSorted();
-                  const Icon = sorted ? (sorted === "asc" ? ArrowUp : ArrowDown) : ChevronsUpDown;
-                  return (
-                    <th
-                      key={header.id}
-                      role="columnheader"
-                      scope="col"
-                      data-column={header.column.id}
-                      aria-sort={
-                        sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined
-                      }
-                    >
-                      <button
-                        type="button"
-                        onClick={header.column.getToggleSortingHandler()}
-                        className={clsx("sort-button", sorted && "is-sorted")}
-                      >
-                        <table.FlexRender header={header} />
-                        <Icon aria-hidden className="size-3.5" />
-                      </button>
-                    </th>
-                  );
-                })}
+                {group.headers.map((header) => (
+                  <SortableHeader
+                    key={header.id}
+                    column={header.column.id}
+                    sorted={header.column.getIsSorted()}
+                    onSort={header.column.getToggleSortingHandler()}
+                  >
+                    <table.FlexRender header={header} />
+                  </SortableHeader>
+                ))}
               </tr>
             ))}
           </thead>
           <tbody role="rowgroup">
-            {data ? (
-              table.getRowModel().rows.map((row, index) => (
-                <tr
-                  key={row.id}
-                  role="row"
-                  data-row
-                  className="row-in"
-                  style={{ "--i": index } as CSSProperties}
-                  onClick={(event) => {
-                    if (event.target instanceof Element && event.target.closest("a")) return;
-                    event.currentTarget.querySelector("a")?.click();
-                  }}
-                >
-                  {row.getAllCells().map((cell) => (
-                    <td key={cell.id} role="cell" data-column={cell.column.id}>
-                      <table.FlexRender cell={cell} />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : (
-              <SkeletonRows count={query.pageSize} />
-            )}
+            {!data && <SkeletonRows count={query.pageSize} />}
+            {table.getRowModel().rows.map((row, index) => (
+              <tr
+                key={row.id}
+                role="row"
+                data-row
+                className="row-in"
+                style={{ "--i": index } as CSSProperties}
+                onClick={openRow}
+              >
+                {row.getAllCells().map((cell) => (
+                  <td key={cell.id} role="cell" data-column={cell.column.id}>
+                    <table.FlexRender cell={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
       {data?.data.length === 0 && (
-        <EmptyState title={filtered ? "No requests match these filters" : "No requests yet"}>
-          {filtered && (
-            <Button variant="secondary" onClick={() => onChange({ search: "", status: "all" })}>
-              Clear filters
-            </Button>
-          )}
-        </EmptyState>
+        <NoRequests
+          filtered={query.search !== "" || query.status !== "all"}
+          onClear={() => onChange({ search: "", status: "all" })}
+        />
       )}
       <Pagination
         meta={data?.meta}
@@ -253,5 +90,23 @@ export function RequestsTable({ query, onChange }: Props) {
         onPageSize={(size) => table.setPageSize(size)}
       />
     </section>
+  );
+}
+
+/** The whole row opens the request, but the link inside stays the only stop for the keyboard. */
+function openRow({ target, currentTarget }: MouseEvent<HTMLElement>): void {
+  if (target instanceof Element && target.closest("a")) return;
+  currentTarget.querySelector("a")?.click();
+}
+
+function NoRequests({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
+  return (
+    <EmptyState title={filtered ? "No requests match these filters" : "No requests yet"}>
+      {filtered && (
+        <Button variant="secondary" onClick={onClear}>
+          Clear filters
+        </Button>
+      )}
+    </EmptyState>
   );
 }

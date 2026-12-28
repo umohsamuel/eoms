@@ -3,6 +3,7 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { ROLE_LABELS } from "@/constants/roles";
 import { useCancelRequest } from "@/hooks/use-requests";
 import type { Role } from "@/types/auth";
@@ -57,9 +58,9 @@ export function CancelRequest({ request, role }: { request: ServiceRequest; role
               undone.
             </AlertDialog.Description>
             {cancel.error && (
-              <p role="alert" className="block-tangerine mt-5 rounded-inner px-4 py-3 font-medium">
+              <Notice tone="attention" role="alert" className="mt-5">
                 {cancel.error.message}
-              </p>
+              </Notice>
             )}
             <div className="mt-8 flex flex-wrap justify-end gap-3">
               <AlertDialog.Cancel asChild>

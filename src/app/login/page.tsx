@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
-import { DotText } from "@/components/dots/dot-text";
+import { Wordmark } from "@/components/brand/wordmark";
 import { Words } from "@/components/ui/words";
 import { LoginForm } from "@/features/auth/login-form";
 import { LoginWall } from "@/features/auth/login-wall";
@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="grid min-h-dvh gap-3 p-3 lg:grid-cols-[minmax(26rem,5fr)_7fr]">
       <main className="flex flex-col px-3 py-6 max-lg:order-last sm:px-10 lg:px-12 lg:py-10">
-        <DotText text="EOMS" className="h-7 w-fit max-lg:hidden" />
+        <Wordmark className="h-7 w-fit max-lg:hidden" />
         <div className="my-auto w-full max-w-md py-6 max-lg:mx-auto">
           <h1 className="display text-[clamp(2.75rem,5vw,4.5rem)]">
             <Words text="Sign in" />
@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </main>
       <aside className="board relative flex min-h-56 flex-col justify-between overflow-hidden rounded-panel p-6 sm:p-9 lg:min-h-0">
         <LoginWall />
-        <DotText text="EOMS" className="pointer-events-none relative h-6 w-fit lg:hidden" />
+        <Wordmark className="pointer-events-none relative h-6 w-fit lg:hidden" />
         <p className="display corner-label pointer-events-none bottom-0 left-0 rounded-tr-panel text-[clamp(1.75rem,4.6vw,4.75rem)]">
           London, live.
         </p>

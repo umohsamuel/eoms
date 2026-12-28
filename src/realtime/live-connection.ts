@@ -5,11 +5,12 @@ import type { EventVerdict } from "./event-ledger";
 
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "paused";
 
+/** What became of the events that arrived. */
+export type FeedCounts = Record<EventVerdict, number>;
+
 export type ConnectionSnapshot = {
   status: ConnectionStatus;
-  applied: number;
-  duplicates: number;
-  outdated: number;
+  counts: FeedCounts;
   clockOffsetMs: number;
 };
 
@@ -24,9 +25,7 @@ type Options = {
 
 export const INITIAL_SNAPSHOT: ConnectionSnapshot = {
   status: "connecting",
-  applied: 0,
-  duplicates: 0,
-  outdated: 0,
+  counts: { applied: 0, duplicate: 0, outdated: 0 },
   clockOffsetMs: 0,
 };
 
@@ -98,9 +97,8 @@ export class LiveConnection {
     const event = liveEventSchema.safeParse(parseJson(message.data));
     if (!event.success) return;
     const verdict = this.options.onEvent(event.data);
-    if (verdict === "applied") this.update({ applied: this.snapshot.applied + 1 });
-    if (verdict === "duplicate") this.update({ duplicates: this.snapshot.duplicates + 1 });
-    if (verdict === "outdated") this.update({ outdated: this.snapshot.outdated + 1 });
+    const { counts } = this.snapshot;
+    this.update({ counts: { ...counts, [verdict]: counts[verdict] + 1 } });
   }
 
   /** Backoff is handled here rather than by EventSource, which gives up on HTTP errors. */

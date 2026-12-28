@@ -1,8 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { DotText } from "@/components/dots/dot-text";
-import { Loading, Skeleton } from "@/components/ui/feedback";
+import { DotText } from "@/components/brand/dot-text";
+import { Loading, Skeleton } from "@/components/ui/skeleton";
 import { StatusHero } from "./status-hero";
 
 export function DetailsSkeleton() {

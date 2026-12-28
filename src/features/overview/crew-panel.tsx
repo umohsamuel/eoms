@@ -1,11 +1,10 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CourierPin } from "@/components/domain/courier-pin";
-import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
-import { ErrorState } from "@/components/ui/feedback";
+import { DotMap, MapCredit, MapMarker } from "@/components/brand/dot-map";
+import { ButtonLink } from "@/components/ui/button";
+import { QueryError } from "@/components/ui/error-state";
 import { ROUTES } from "@/constants/routes";
 import { useProviders } from "@/hooks/use-providers";
 import { SERVICE_AREA } from "@/lib/map/labels";
@@ -23,7 +22,8 @@ const INSETS = { top: 90, right: 36, bottom: 44, left: 36 };
 const DRIFT = 70;
 
 export function CrewPanel() {
-  const { data: providers, error, isFetching, refetch } = useProviders();
+  const query = useProviders();
+  const { data: providers } = query;
   const section = useRef<HTMLElement>(null);
   const [scene, setScene] = useState<MapScene | null>(null);
 
@@ -66,23 +66,10 @@ export function CrewPanel() {
           </ul>
         )}
       </div>
-      {error && !providers && (
-        <div className="relative px-6 text-ink">
-          <ErrorState
-            title="Providers did not load"
-            message={error.message}
-            onRetry={() => refetch()}
-            retrying={isFetching}
-          />
-        </div>
-      )}
-      <Link
-        href={ROUTES.live}
-        className="absolute right-5 bottom-5 flex h-11 items-center gap-2 rounded-full bg-on-lilac px-5 font-semibold text-lilac-block transition-transform duration-200 hover:scale-[1.03]"
-      >
+      {!providers && <QueryError query={query} subject="Providers" className="relative mx-6" />}
+      <ButtonLink href={ROUTES.live} className="absolute! right-5 bottom-5">
         Open live map
-        <ArrowUpRight aria-hidden className="size-4" />
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

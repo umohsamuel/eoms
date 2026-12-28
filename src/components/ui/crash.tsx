@@ -1,6 +1,6 @@
 import clsx from "clsx";
-import { Brushable } from "@/components/dots/brushable";
-import { DotText } from "@/components/dots/dot-text";
+import { Brushable } from "@/components/brand/brushable";
+import { DotText } from "@/components/brand/dot-text";
 import { Button } from "./button";
 
 export function Crash({ onRetry, className }: { onRetry: () => void; className?: string }) {

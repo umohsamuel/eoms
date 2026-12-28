@@ -2,56 +2,30 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ROUTES } from "@/constants/routes";
-import { STORAGE_KEYS } from "@/constants/storage";
 import { useCurrentUser } from "@/hooks/use-session";
-import { motionAllowed } from "@/lib/motion";
-import { save } from "@/lib/storage";
 import type { User } from "@/types/auth";
 import { BootLoader } from "./boot-loader";
 import { ConnectionBanner } from "./connection-banner";
 import { Navigation } from "./navigation";
 import { Rail } from "./rail";
+import { toggleRail } from "./toggle-rail";
 import { TopBar } from "./top-bar";
+import { useCommandMenu } from "./use-command-menu";
+import { useScrolledPast } from "./use-scrolled-past";
 
 const PAGES_WITH_COUNTS: string[] = [ROUTES.overview, ROUTES.requests];
 
 const loadCommandMenu = () => import("./command-menu");
 const CommandMenu = dynamic(loadCommandMenu, { ssr: false });
-const PRELOAD_MENU_MS = 3_000;
 
 export function AppShell({ user: initialUser, children }: { user: User; children: ReactNode }) {
   const pathname = usePathname();
   const { data: user = initialUser } = useCurrentUser(initialUser);
-  const [menu, setMenu] = useState<"unused" | "open" | "closed">("unused");
+  const menu = useCommandMenu(loadCommandMenu);
   const content = useRef<HTMLDivElement>(null);
-  const sentinel = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
-      event.preventDefault();
-      setMenu((state) => (state === "open" ? "closed" : "open"));
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => void loadCommandMenu(), PRELOAD_MENU_MS);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!sentinel.current) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setScrolled(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-    );
-    observer.observe(sentinel.current);
-    return () => observer.disconnect();
-  }, []);
+  const [pageCounts, scrolledPast] = useScrolledPast();
 
   return (
     <div className="shell">
@@ -63,11 +37,11 @@ export function AppShell({ user: initialUser, children }: { user: User; children
       </a>
       <Rail user={user} />
       <div ref={content} className="shell-content relative">
-        <div ref={sentinel} aria-hidden className="absolute top-[38rem] size-px" />
+        <div ref={pageCounts} aria-hidden className="absolute top-[38rem] size-px" />
         <TopBar
           onToggleRail={() => content.current && toggleRail(content.current)}
-          onSearch={() => setMenu("open")}
-          showCounts={scrolled || !PAGES_WITH_COUNTS.includes(pathname)}
+          onSearch={() => menu.setOpen(true)}
+          showCounts={scrolledPast || !PAGES_WITH_COUNTS.includes(pathname)}
         />
         <ConnectionBanner />
         <main id="content" tabIndex={-1} className="outline-none">
@@ -77,26 +51,8 @@ export function AppShell({ user: initialUser, children }: { user: User; children
       <div className="board fixed inset-x-3 bottom-3 z-40 rounded-full p-1.5 md:hidden">
         <Navigation layout="bottom" />
       </div>
-      {menu !== "unused" && (
-        <CommandMenu
-          open={menu === "open"}
-          onOpenChange={(open) => setMenu(open ? "open" : "closed")}
-        />
-      )}
+      {menu.used && <CommandMenu open={menu.open} onOpenChange={menu.setOpen} />}
       <BootLoader />
     </div>
   );
-}
-
-function toggleRail(content: HTMLElement): void {
-  const root = document.documentElement;
-  const left = () => parseFloat(getComputedStyle(content).paddingLeft);
-  const before = left();
-  const narrow = before < 150;
-  root.dataset.rail = narrow ? "wide" : "narrow";
-  save("localStorage", STORAGE_KEYS.rail, root.dataset.rail);
-  content.animate([{ transform: `translateX(${before - left()}px)` }, { transform: "none" }], {
-    duration: motionAllowed() ? 420 : 0,
-    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-  });
 }
