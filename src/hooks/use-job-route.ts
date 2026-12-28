@@ -25,11 +25,15 @@ export function useJobRoute(
     courier && isPickingUp(courier) ? courier.leg : undefined,
   );
 
+  const isCompleted = job?.status === "completed";
+
   return useMemo(() => {
     if (!delivery || isLoading) return LOADING;
     return {
-      route: routeParts(delivery.path, approach?.path, courier),
+      route: isCompleted
+        ? { done: delivery.path, now: [], next: [] }
+        : routeParts(delivery.path, approach?.path, courier),
       places: [...(approach?.path ?? []), ...delivery.path],
     };
-  }, [delivery, approach, isLoading, courier]);
+  }, [delivery, approach, isLoading, isCompleted, courier]);
 }

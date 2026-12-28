@@ -4,13 +4,13 @@ import { pathLength, slicePath } from "./path";
 
 export const isPickingUp = ({ stage }: Provider) => stage === "to_pickup" || stage === "at_pickup";
 
-/** Cuts the way of a job where the courier is. */
+/** Cuts the way of a job where the courier is. Without one, all of it is still to come. */
 export function routeParts(
   toDestination: Coordinates[],
   toPickup: Coordinates[] = [],
   courier?: Provider,
 ): RouteParts {
-  if (!courier?.stage) return { done: [], now: toDestination, next: [] };
+  if (!courier?.stage) return { done: [], now: [], next: toDestination };
 
   // The marker is still sliding along the latest stretch, so that one is not behind it yet.
   const behind = Math.max(0, courier.leg.driven - pathLength(courier.trail));

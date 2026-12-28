@@ -85,8 +85,8 @@ const NIGHT_LAYERS: Record<string, Changes> = {
 };
 
 const ROUTE_COLORS = {
-  light: { line: "#5b3fd1", casing: "#ffffff" },
-  dark: { line: "#cdbfff", casing: NIGHT.casing },
+  light: { now: "#5b3fd1", rest: "#10261f", casing: "#ffffff" },
+  dark: { now: "#b9a6ff", rest: "#e4efe7", casing: NIGHT.casing },
 };
 
 export function prepareStyle(style: StyleSpecification, theme: Theme, route: RouteData) {
@@ -122,9 +122,9 @@ function recolour(layer: LayerSpecification): LayerSpecification {
   return { ...layer, ...rest, paint, layout: { ...layer.layout, ...layout } } as LayerSpecification;
 }
 
-/** Bold for where the courier is going now, faint for what is done, dashed for what comes later. */
+/** Bold and coloured for where the courier is going now, faint for what is done, dashed for what is to come. */
 function routeLayers(theme: Theme): LayerSpecification[] {
-  const { line, casing } = ROUTE_COLORS[theme];
+  const { now, rest, casing } = ROUTE_COLORS[theme];
   const round = { "line-cap": "round", "line-join": "round" } as const;
   const ofPart = (part: keyof RouteParts): FilterSpecification => ["==", ["get", "part"], part];
   return [
@@ -141,14 +141,14 @@ function routeLayers(theme: Theme): LayerSpecification[] {
       source: ROUTE_SOURCE,
       filter: ofPart("done"),
       layout: round,
-      paint: { "line-color": line, "line-width": 4, "line-opacity": 0.35 },
+      paint: { "line-color": rest, "line-width": 4, "line-opacity": 0.45 },
     },
     {
       id: "route-next",
       type: "line",
       source: ROUTE_SOURCE,
       filter: ofPart("next"),
-      paint: { "line-color": line, "line-width": 4, "line-dasharray": [1.5, 1] },
+      paint: { "line-color": rest, "line-width": 4, "line-dasharray": [1.5, 1] },
     },
     {
       id: "route",
@@ -156,7 +156,7 @@ function routeLayers(theme: Theme): LayerSpecification[] {
       source: ROUTE_SOURCE,
       filter: ofPart("now"),
       layout: round,
-      paint: { "line-color": line, "line-width": 5 },
+      paint: { "line-color": now, "line-width": 5 },
     },
   ];
 }

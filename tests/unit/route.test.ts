@@ -39,8 +39,8 @@ describe("the route of a job", () => {
   const courier = (stage: JobStage | null, driven: number, trail = [START]) =>
     ({ stage, trail, leg: { driven } }) as Provider;
 
-  it("is one line without a courier", () => {
-    expect(routeParts(PATH)).toEqual({ done: [], now: PATH, next: [] });
+  it("is still to come without a courier", () => {
+    expect(routeParts(PATH)).toEqual({ done: [], now: [], next: PATH });
   });
 
   it("starts with the way to the pickup", () => {
