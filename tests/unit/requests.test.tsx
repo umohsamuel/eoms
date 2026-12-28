@@ -1,12 +1,11 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useSyncExternalStore } from "react";
-import { act } from "react";
+import { act, useSyncExternalStore } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { CancelRequest } from "@/components/cancel-request";
 import { RealtimeProvider } from "@/components/realtime-provider";
-import { RequestsDashboard } from "@/components/requests-dashboard";
+import { CancelRequest } from "@/components/cancel-request";
+import { RequestsPage } from "@/components/requests/requests-page";
 import { listQuerySchema, type Role, type ServiceRequest } from "@/lib/contracts";
 import { createQueryClient } from "@/lib/query-client";
 import { OperationsStore } from "@/server/store";
@@ -67,7 +66,7 @@ beforeEach(() => {
   store = new OperationsStore();
   override = () => undefined;
   calls.length = 0;
-  window.history.replaceState(null, "", "/dashboard");
+  window.history.replaceState(null, "", "/requests");
   vi.stubGlobal("fetch", fakeFetch);
 });
 
@@ -85,17 +84,20 @@ const bodyRows = () => within(screen.getAllByRole("rowgroup")[1]).getAllByRole("
 
 describe("request list", () => {
   it("filters by status and search, and pages through the results", async () => {
-    const { user } = renderApp(<RequestsDashboard />);
+    const { user } = renderApp(<RequestsPage />);
     expect(await screen.findByText("36 requests, page 1 of 4")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next page" }));
     expect(await screen.findByText("36 requests, page 2 of 4")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Page 4" }));
+    expect(await screen.findByText("36 requests, page 4 of 4")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
     // Changing a filter goes back to page one.
-    await user.selectOptions(screen.getByLabelText("Status"), "accepted");
+    const statuses = within(screen.getByRole("group", { name: "Status" }));
+    await user.click(statuses.getByRole("radio", { name: "Accepted 5" }));
     expect(await screen.findByText("5 requests, page 1 of 1")).toBeInTheDocument();
     expect(bodyRows()).toHaveLength(5);
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
 
     await user.type(screen.getByRole("searchbox"), "nobody has this name");
     expect(await screen.findByText("No requests match these filters")).toBeInTheDocument();
@@ -106,7 +108,7 @@ describe("request list", () => {
   });
 
   it("sorts through the API and announces the direction", async () => {
-    const { user } = renderApp(<RequestsDashboard />);
+    const { user } = renderApp(<RequestsPage />);
     await screen.findByText("36 requests, page 1 of 4");
     await user.click(screen.getByRole("button", { name: "Customer" }));
 
@@ -122,7 +124,7 @@ describe("request list", () => {
       broken && url.pathname === "/api/requests"
         ? failure(400, "broken", "The list is unavailable.")
         : undefined;
-    const { user } = renderApp(<RequestsDashboard />);
+    const { user } = renderApp(<RequestsPage />);
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Requests did not load");
@@ -135,7 +137,7 @@ describe("request list", () => {
   });
 
   it("shows a live status change, and a late older event does not undo it", async () => {
-    renderApp(<RequestsDashboard />);
+    renderApp(<RequestsPage />);
     await screen.findByText("36 requests, page 1 of 4");
     const request = store
       .queryRequests(listQuerySchema.parse({}))
@@ -164,7 +166,7 @@ describe("request list", () => {
 
   it("ends the session on any 401", async () => {
     override = () => failure(401, "session_expired", "Your session has expired.");
-    const { onUnauthorized } = renderApp(<RequestsDashboard />);
+    const { onUnauthorized } = renderApp(<RequestsPage />);
     await waitFor(() => expect(onUnauthorized).toHaveBeenCalled());
   });
 });
