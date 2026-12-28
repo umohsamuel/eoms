@@ -375,8 +375,11 @@
     background: none;
     pointer-events: none;
   }
-  /* The page waits for its cue, so its entrance is not spent behind the loader. */
-  :root[data-boot=""] :is(.rise, .word > span, .shell-content .dot) {
+  /*
+   * The page waits for its cue, so its entrance is not spent behind the loader. Only
+   * inside the shell: other pages have no loader, so nothing would ever give the cue.
+   */
+  :root[data-boot=""] .shell-content :is(.rise, .word > span, .dot) {
     animation-play-state: paused;
   }
   @keyframes give-up {

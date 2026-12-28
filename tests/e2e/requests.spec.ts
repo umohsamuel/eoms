@@ -31,6 +31,22 @@ test("admin signs in, finds a pending request and cancels it", async ({ page }) 
   await expect(page.getByTestId("count-cancelled")).toHaveText("8");
 });
 
+test("a first visit shows the sign-in form", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page.getByLabel("Email")).toBeInViewport();
+  // To Playwright a transparent form is visible, so look at what a person would see:
+  // every entrance has to finish, and nothing may stay transparent.
+  const hidden = () =>
+    page.locator("main").evaluate((main) => {
+      const all = [...main.querySelectorAll("*")];
+      return {
+        paused: main.getAnimations({ subtree: true }).filter((a) => a.playState === "paused").length,
+        transparent: all.filter((element) => getComputedStyle(element).opacity === "0").length,
+      };
+    });
+  await expect.poll(hidden).toEqual({ paused: 0, transparent: 0 });
+});
+
 test("viewer cannot cancel, in the interface or through the API", async ({ page }) => {
   await signIn(page, "viewer");
   const id = await firstPendingId(page);
