@@ -5,6 +5,7 @@ const SUITES = [
   { name: "requests", port: 3100 },
   { name: "live", port: 3101 },
   { name: "accessibility", port: 3102 },
+  { name: "public", port: 3103 },
 ];
 
 export default defineConfig({
