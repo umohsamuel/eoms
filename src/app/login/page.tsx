@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import type { CSSProperties } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Words } from "@/components/ui/words";
@@ -41,10 +40,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <h1 className="display text-page">
             <Words text="Sign in" />
           </h1>
-          <div className="rise" style={{ "--i": 3 } as CSSProperties}>
-            <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
-            <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
-          </div>
+          <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
+          <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
         </div>
         <p className="text-sm text-soft">
           Test accounts are in the README. Map data ©{" "}
