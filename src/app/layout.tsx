@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { QueryProvider } from "@/components/query-provider";
 import { restoreChoicesScript } from "@/lib/storage";
 import "./globals.css";
+import { QueryProvider } from "./query-provider";
 
 const mona = localFont({
   src: "./fonts/mona-sans.woff2",

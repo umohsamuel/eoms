@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Overview } from "@/components/overview/overview";
 import { API_ROUTES } from "@/constants/api";
 import { ROUTES } from "@/constants/routes";
+import { Overview } from "@/features/overview/overview-page";
 import { requireUser } from "@/server/auth";
 import { preloadData } from "@/server/preload";
 

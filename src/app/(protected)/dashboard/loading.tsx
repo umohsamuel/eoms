@@ -1,1 +1,1 @@
-export { OverviewSkeleton as default } from "@/components/overview/overview-skeleton";
+export { OverviewSkeleton as default } from "@/features/overview/overview-skeleton";

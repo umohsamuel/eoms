@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutSwarm, MAX_RADIUS } from "@/lib/swarm";
+import { layoutSwarm, MAX_RADIUS } from "@/features/overview/swarm";
 
 const HEIGHT = 62;
 const row = (count: number, width: number) =>

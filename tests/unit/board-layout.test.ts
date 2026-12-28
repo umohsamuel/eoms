@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
+import { discPosition, groupEdges, layoutBoard } from "@/features/overview/board-layout";
 
 const HEIGHT = 176;
 const MAX_PITCH = 32;

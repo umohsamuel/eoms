@@ -19,7 +19,6 @@ import { requestRoute, requestsRoute } from "@/constants/routes";
 import { SECOND } from "@/constants/time";
 import { useNow } from "@/hooks/use-now";
 import { useSize } from "@/hooks/use-size";
-import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
 import { whenRevealed } from "@/lib/boot";
 import { formatClock, formatDuration } from "@/lib/format";
 import {
@@ -33,6 +32,7 @@ import {
   type Life,
 } from "@/lib/insights";
 import type { RequestStatus } from "@/types/requests";
+import { discPosition, groupEdges, layoutBoard } from "./board-layout";
 import { BoardScene, type Placement } from "./board-scene";
 import { Timeline, TIMELINE_MS } from "./timeline";
 

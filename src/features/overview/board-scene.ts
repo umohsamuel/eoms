@@ -1,8 +1,8 @@
 import { drawStatus, STATUS_COLORS, type StatusColors } from "@/components/dots/draw-status";
-import type { BoardLayout } from "@/lib/board-layout";
 import { motionAllowed } from "@/lib/motion";
 import { disc, readColors, Stage } from "@/lib/stage";
 import type { RequestStatus } from "@/types/requests";
+import type { BoardLayout } from "./board-layout";
 
 export type Placement = { id: string; status: RequestStatus; x: number; y: number };
 

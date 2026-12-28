@@ -6,7 +6,7 @@ import { formatClock, plural } from "@/lib/format";
 import { LATEST_JOBS, timeToAccept, type Life, type WaitGroup } from "@/lib/insights";
 import { gsap, motionAllowed, useGSAP } from "@/lib/motion";
 import { onceInView } from "@/lib/scroll";
-import { layoutSwarm, MAX_RADIUS } from "@/lib/swarm";
+import { layoutSwarm, MAX_RADIUS } from "./swarm";
 
 const ROW_HEIGHT = 62;
 const MARGIN = MAX_RADIUS * 2;
