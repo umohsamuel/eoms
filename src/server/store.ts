@@ -5,6 +5,7 @@ import {
   type Provider,
   type RequestListQuery,
   type RequestSortField,
+  type RequestStatus,
   type RequestSummary,
   type ServiceRequest,
 } from "@/lib/contracts";
@@ -108,7 +109,7 @@ export class OperationsStore {
   }
 
   createRequest(
-    input: Omit<ServiceRequest, "status" | "provider" | "createdAt" | "updatedAt" | "version">,
+    input: Pick<ServiceRequest, "id" | "customer" | "service" | "pickup" | "destination">,
   ): ServiceRequest {
     const timestamp = this.timestamp();
     const request: ServiceRequest = {
@@ -116,6 +117,8 @@ export class OperationsStore {
       status: "pending",
       provider: null,
       createdAt: timestamp,
+      acceptedAt: null,
+      closedAt: null,
       updatedAt: timestamp,
       version: ++this.sequence,
     };
@@ -130,7 +133,14 @@ export class OperationsStore {
   ): ServiceRequest {
     const current = this.requests.get(id);
     if (!current) throw new Error(`Unknown request ${id}`);
-    const next = { ...current, ...changes, updatedAt: this.timestamp(), version: ++this.sequence };
+    const timestamp = this.timestamp();
+    const next: ServiceRequest = {
+      ...current,
+      ...changes,
+      ...milestone(changes.status, timestamp),
+      updatedAt: timestamp,
+      version: ++this.sequence,
+    };
     this.requests.set(id, next);
     this.emitRequest("request.updated", next);
     return next;
@@ -175,6 +185,8 @@ export class OperationsStore {
       changes: {
         status: request.status,
         provider: request.provider,
+        acceptedAt: request.acceptedAt,
+        closedAt: request.closedAt,
         updatedAt: request.updatedAt,
       },
     });
@@ -183,6 +195,15 @@ export class OperationsStore {
   private timestamp(): string {
     return new Date(this.now()).toISOString();
   }
+}
+
+function milestone(
+  status: RequestStatus | undefined,
+  timestamp: string,
+): Partial<Pick<ServiceRequest, "acceptedAt" | "closedAt">> {
+  if (status === "accepted") return { acceptedAt: timestamp };
+  if (status === "completed" || status === "cancelled") return { closedAt: timestamp };
+  return {};
 }
 
 function compareRequests(

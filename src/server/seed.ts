@@ -43,13 +43,20 @@ const PROVIDERS: Array<Pick<Provider, "id" | "name" | "vehicle">> = [
   { id: "PRV-08", name: "Tom Ashworth", vehicle: "Van" },
 ];
 
-/** 36 requests: 12 pending, 5 accepted, 12 completed, 7 cancelled. */
-const STATUS_MIX: RequestStatus[] = [
-  ...Array<RequestStatus>(12).fill("completed"),
-  ...Array<RequestStatus>(7).fill("cancelled"),
-  ...Array<RequestStatus>(5).fill("accepted"),
-  ...Array<RequestStatus>(12).fill("pending"),
-];
+/**
+ * 36 requests, oldest first: 12 completed (c), 7 cancelled (x), 5 accepted (a), 12 pending (p).
+ * A quiet stretch whose requests are all settled, then a rush that is still being worked through.
+ */
+const STATUS_SEQUENCE = "ccxcccxccxccxcxccxx" + "apaapapappppppppp";
+const STATUS_CODES: Record<string, RequestStatus> = {
+  c: "completed",
+  x: "cancelled",
+  a: "accepted",
+  p: "pending",
+};
+const QUIET_REQUESTS = 19;
+const OLDEST_MINUTES = 116;
+const RUSH_MINUTES = 31;
 
 export function requestId(index: number): string {
   return `REQ-${1001 + index}`;
@@ -73,24 +80,33 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
   const random = createRandom(SEED);
   const iso = (time: number) => new Date(time).toISOString();
 
-  // Interleave statuses a little so the default sort does not show one solid block.
-  const statuses = [...STATUS_MIX];
-  for (let i = 2; i < statuses.length; i += 3) {
-    const j = Math.floor(random() * statuses.length);
-    [statuses[i], statuses[j]] = [statuses[j], statuses[i]];
-  }
+  const statuses = [...STATUS_SEQUENCE].map((code) => STATUS_CODES[code]);
+
+  // Uneven gaps between arrivals, scaled to fill the quiet stretch and then the rush.
+  const ages = [
+    ...spreadOver(random, QUIET_REQUESTS, OLDEST_MINUTES, RUSH_MINUTES + 5),
+    ...spreadOver(random, statuses.length - QUIET_REQUESTS, RUSH_MINUTES, 0),
+  ];
 
   let nextBusyProvider = 0;
   const requests = statuses.map<ServiceRequest>((status, index) => {
-    const createdAt = now - (statuses.length - index) * 11 * MINUTE - Math.floor(random() * 8 * MINUTE);
+    const createdAt = now - ages[index] * MINUTE;
+    const wait = (2 + random() * 9) * MINUTE;
+    const travel = (9 + random() * 15) * MINUTE;
+    const acceptedAt =
+      status === "accepted" || status === "completed" ? createdAt + wait : null;
+    const closedAt =
+      status === "completed"
+        ? createdAt + wait + travel
+        : status === "cancelled"
+          ? createdAt + wait
+          : null;
     const provider =
       status === "accepted"
         ? PROVIDERS[nextBusyProvider++]
         : status === "completed"
           ? PROVIDERS[Math.floor(random() * PROVIDERS.length)]
           : null;
-    const updatedAt =
-      status === "pending" ? createdAt : createdAt + 2 * MINUTE + Math.floor(random() * 7 * MINUTE);
     return {
       id: requestId(index),
       customer: CUSTOMERS[index % CUSTOMERS.length],
@@ -99,7 +115,9 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
       provider: provider ? { id: provider.id, name: provider.name } : null,
       ...pickRoute(random),
       createdAt: iso(createdAt),
-      updatedAt: iso(updatedAt),
+      acceptedAt: acceptedAt ? iso(acceptedAt) : null,
+      closedAt: closedAt ? iso(closedAt) : null,
+      updatedAt: iso(closedAt ?? acceptedAt ?? createdAt),
       version: 0,
     };
   });
@@ -124,6 +142,18 @@ export function createSeed(now: number): { requests: ServiceRequest[]; providers
   });
 
   return { requests, providers };
+}
+
+/** Ages in minutes for `count` arrivals between two moments, the first at `from`. */
+function spreadOver(random: () => number, count: number, from: number, to: number): number[] {
+  const gaps = Array.from({ length: count }, () => 1 + random() * 3);
+  const total = gaps.reduce((sum, gap) => sum + gap, 0);
+  let age = from;
+  return gaps.map((gap) => {
+    const current = age;
+    age -= (gap / total) * (from - to);
+    return current;
+  });
 }
 
 export function round(value: number): number {

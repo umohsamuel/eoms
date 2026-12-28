@@ -148,7 +148,13 @@ describe("request list", () => {
       occurredAt: request.updatedAt,
       entityId: request.id,
       type: "request.updated",
-      changes: { status, provider: null, updatedAt: request.updatedAt },
+      changes: {
+        status,
+        provider: null,
+        updatedAt: request.updatedAt,
+        acceptedAt: null,
+        closedAt: null,
+      },
     });
     act(() => FakeEventSource.latest.emit("update", event(request.version + 2, "accepted")));
     await waitFor(() => expect(row()).toHaveTextContent("Accepted"));

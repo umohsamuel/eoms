@@ -45,6 +45,10 @@ export type ServiceRequest = {
   pickup: Place;
   destination: Place;
   createdAt: string;
+  /** When a provider took the request. */
+  acceptedAt: string | null;
+  /** When it was completed or cancelled. */
+  closedAt: string | null;
   updatedAt: string;
   version: number;
 };
@@ -105,6 +109,8 @@ export const requestEventSchema = z.object({
   changes: z.object({
     status: z.enum(REQUEST_STATUSES),
     provider: providerRefSchema.nullable(),
+    acceptedAt: z.iso.datetime().nullable(),
+    closedAt: z.iso.datetime().nullable(),
     updatedAt: z.iso.datetime(),
   }),
 });
