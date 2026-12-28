@@ -1,14 +1,184 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * Colour system: three hues, each with a light and a dark step.
+ *
+ *   Tangerine  someone is waiting, or something needs attention
+ *   Lilac      moving, live or selected
+ *   Pine       the ground: surfaces, text, and work that is settled
+ *
+ * light-dark() picks the step from the element's own color-scheme, so a dark
+ * block inside a light page (see `board`) gets the dark steps by itself.
+ */
+:root {
+  color-scheme: light dark;
 
+  --ground: light-dark(#e6ece4, #0a1411);
+  --panel: light-dark(#fbfdf9, #13211c);
+  --well: light-dark(#edf2ea, #1b2d26);
+  --line: light-dark(#d2dcd0, #263b32);
+  --edge: light-dark(#73887c, #64806f);
+  --ink: light-dark(#10261f, #e4efe7);
+  --ink-soft: light-dark(#4a6056, #9db4a8);
+
+  --board: #143329;
+  --unlit: light-dark(#d5dfd2, #1f4437);
+
+  /* Marks: these three pass the colour-blindness and contrast checks as a set. */
+  --tangerine: light-dark(#dc5a0a, #f96a14);
+  --lilac: light-dark(#7e6ade, #a78ce5);
+  --green: light-dark(#01603a, #56ac88);
+
+  /* Blocks: large fills that carry text. */
+  --tangerine-block: #ff7a3d;
+  --on-tangerine: #231007;
+  --lilac-block: light-dark(#cdbfff, #b9a6ff);
+  --on-lilac: #1c1440;
+
+  --focus: light-dark(#5b3fd1, #cdbfff);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-board: var(--board);
+  --color-unlit: var(--unlit);
+  --color-tangerine: var(--tangerine);
+  --color-lilac: var(--lilac);
+  --color-green: var(--green);
+  --color-tangerine-block: var(--tangerine-block);
+  --color-on-tangerine: var(--on-tangerine);
+  --color-lilac-block: var(--lilac-block);
+  --color-on-lilac: var(--on-lilac);
+
+  --radius-panel: 1.75rem;
+  --radius-inner: 1rem;
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    scrollbar-color: var(--edge) transparent;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    /* Panels slide in from the side while the rail resizes; never scroll sideways for it. */
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--lilac-block);
+    color: var(--on-lilac);
+  }
+}
+
+/* Mona Sans has a width axis: wide cuts speak, normal cuts work. */
+@utility wide {
+  font-stretch: 114%;
+}
+
+@utility display {
+  font-stretch: 114%;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+@utility panel {
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+/** A block that is dark in both themes and therefore uses the dark steps. */
+@utility board {
+  --well: #0e2820;
+  --line: #28503f;
+  --panel: #1b3f33;
+  color-scheme: dark;
+  background: var(--board);
+  color: var(--ink);
+}
+
+@utility block-tangerine {
+  color-scheme: light;
+  background: var(--tangerine-block);
+  color: var(--on-tangerine);
+  --focus: currentColor;
+}
+
+@utility block-lilac {
+  background: var(--lilac-block);
+  color: var(--on-lilac);
+  --focus: currentColor;
+}
+
+@property --grow {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    /* Not a very short one: that would animate every property of every element. */
+    transition: none !important;
+  }
+}
+
+/* First version. Goes away with its last page. */
+@theme inline {
   --color-canvas: #f3f5f5;
   --color-surface: #ffffff;
-  --color-ink: #14201f;
   --color-muted: #55625f;
-  --color-line: #d8dedc;
   --color-control: #83908d;
   --color-brand: #0d5c56;
   --color-brand-strong: #08433f;
@@ -25,30 +195,6 @@
   --color-completed-soft: #e1f4e4;
   --color-cancelled: #4b5563;
   --color-cancelled-soft: #e9ebee;
-}
-
-:root {
-  color-scheme: light;
-}
-
-body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 /* Map markers are plain HTML strings handed to Leaflet, so they are styled here. */
