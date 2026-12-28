@@ -1427,6 +1427,98 @@
     outline-offset: -3px;
   }
 
+  /* ---------- Providers ---------- */
+
+  /* Names start their slide beyond the right edge on narrow screens. The page must not scroll there. */
+  .roster {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    overflow-x: clip;
+  }
+  .roster-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0.75rem 1.5rem;
+    align-items: start;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .roster-name {
+    grid-column: 1 / -1;
+    transition: transform 320ms var(--ease-out);
+  }
+  @media (min-width: 70rem) {
+    .roster-row {
+      grid-template-columns: minmax(0, 5fr) 2.5fr 3fr 2.5fr;
+      align-items: center;
+      padding-block: 0;
+    }
+  }
+  @media (min-width: 70rem) {
+    /* As tall as the row: pointing anywhere at this end opens the porthole. */
+    .roster-name {
+      grid-column: auto;
+      padding-block: 1.5rem;
+    }
+  }
+  /* Names slide into line as they scroll into view. Browsers without scroll timelines show them in place. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .roster-name {
+        animation: line-up linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 28%;
+      }
+    }
+  }
+  @keyframes line-up {
+    from {
+      transform: translateX(min(9rem, 18vw));
+    }
+  }
+  @media (hover: hover) {
+    .roster:hover .roster-row:not(:hover) .roster-name {
+      color: var(--ink-soft);
+    }
+    .roster-row:hover .roster-name {
+      transform: translateX(0.75rem);
+    }
+  }
+  .job-dots {
+    width: calc(var(--jobs) * 0.625rem);
+    height: 0.5rem;
+    color: var(--green);
+    background: radial-gradient(circle, currentColor 0.21rem, transparent 0.24rem) left center / 0.625rem
+      0.5rem repeat-x;
+  }
+
+  .porthole {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .porthole-glass {
+    position: absolute;
+    width: 15rem;
+    height: 15rem;
+    overflow: hidden;
+    border-radius: 999px;
+    translate: 1.75rem -50%;
+    scale: 0;
+    transition: scale 320ms var(--ease-out);
+  }
+  .porthole[data-open] .porthole-glass {
+    scale: 1;
+  }
+  @media (hover: none), (max-width: 64rem) {
+    .porthole {
+      display: none;
+    }
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
