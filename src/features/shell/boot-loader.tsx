@@ -6,12 +6,13 @@ import { dotColumns } from "@/components/brand/dot-text";
 import { Wordmark, WORDMARK } from "@/components/brand/wordmark";
 import { finishBoot, reveal } from "@/lib/boot";
 import { dotReveal } from "@/lib/dot-reveal";
-import { gsap, motionAllowed } from "@/lib/motion";
+import { eachFrame, easeInOut, motionAllowed } from "@/lib/motion";
 
 const COLUMNS = dotColumns(WORDMARK);
 const MIN_MS = 750;
 const MAX_MS = 2_800;
 const POLL_MS = 60;
+const OPEN_MS = 850;
 
 export function BootLoader() {
   const queryClient = useQueryClient();
@@ -26,7 +27,6 @@ export function BootLoader() {
     const started = performance.now();
     let fontsReady = false;
     let timer: ReturnType<typeof setTimeout>;
-    let exit: gsap.core.Timeline | undefined;
     void document.fonts.ready.then(() => (fontsReady = true));
 
     const check = () => {
@@ -37,7 +37,7 @@ export function BootLoader() {
       const minimum = animate ? MIN_MS : 0;
       light(Math.min(loaded, minimum ? elapsed / minimum : 1));
       const ready = loaded === 1 && fontsReady && elapsed >= minimum;
-      if (ready || elapsed >= MAX_MS) leave();
+      if (ready || elapsed >= MAX_MS) void leave();
       else timer = setTimeout(check, POLL_MS);
     };
 
@@ -47,43 +47,23 @@ export function BootLoader() {
       });
     };
 
-    const leave = () => {
+    const leave = async () => {
       light(1);
-      const paint = animate && cover.current && canvas.current && openCover(cover.current, canvas.current);
-      if (!paint) {
-        reveal();
-        finishBoot();
-        return;
+      if (animate && cover.current && wordmark.current && canvas.current) {
+        await openCover(cover.current, wordmark.current, canvas.current);
       }
-      const opening = { value: 0 };
-      exit = gsap
-        .timeline({ delay: 0.18, onComplete: finishBoot })
-        .to(wordmark.current, { opacity: 0, scale: 0.96, duration: 0.22, ease: "power2.in" })
-        .add(() => {
-          paint(0);
-          cover.current!.dataset.leaving = "";
-          reveal();
-        })
-        .to(opening, {
-          value: 1,
-          duration: 0.85,
-          ease: "power1.inOut",
-          onUpdate: () => paint(opening.value),
-        });
+      finishBoot();
     };
 
     check();
-    return () => {
-      clearTimeout(timer);
-      exit?.kill();
-    };
+    return () => clearTimeout(timer);
   }, [queryClient]);
 
   return (
     <div ref={cover} className="boot" role="status">
       <span className="sr-only">Starting EOMS…</span>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full text-unlit" />
-      <div ref={wordmark} className="relative w-[min(26rem,62vw)] bg-board p-6">
+      <div ref={wordmark} className="boot-mark relative w-[min(26rem,62vw)] bg-board p-6">
         <Wordmark className="w-full" />
         <svg
           ref={progress}
@@ -108,9 +88,14 @@ export function BootLoader() {
   );
 }
 
-function openCover(cover: HTMLElement, canvas: HTMLCanvasElement) {
+/** Fades the wordmark, then opens the cover dot by dot, from the middle. */
+async function openCover(
+  cover: HTMLElement,
+  wordmark: HTMLElement,
+  canvas: HTMLCanvasElement,
+): Promise<void> {
   const { backgroundColor, backgroundSize } = getComputedStyle(cover);
-  return dotReveal(canvas, {
+  const paint = dotReveal(canvas, {
     width: window.innerWidth,
     height: window.innerHeight,
     pitch: parseFloat(backgroundSize),
@@ -118,4 +103,13 @@ function openCover(cover: HTMLElement, canvas: HTMLCanvasElement) {
     dotColor: getComputedStyle(canvas).color,
     origin: { x: 0.5, y: 0.5 },
   });
+  if (!paint) return;
+  await wordmark.animate(
+    { opacity: 0, scale: 0.96 },
+    { delay: 180, duration: 220, easing: "ease-in" },
+  ).finished;
+  paint(0);
+  cover.dataset.leaving = "";
+  reveal();
+  await eachFrame(OPEN_MS, (progress) => paint(easeInOut(progress)));
 }

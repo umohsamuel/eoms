@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/text-field";
+import { EASE } from "@/constants/motion";
 import { STORAGE_KEYS } from "@/constants/storage";
-import { gsap, motionAllowed } from "@/lib/motion";
+import { motionAllowed } from "@/lib/motion";
 import { save } from "@/lib/storage";
 import { ApiError } from "@/services/api-error";
 import { authService } from "@/services/auth-service";
@@ -79,9 +80,8 @@ async function closeCurtain(curtain: HTMLElement | null): Promise<void> {
   save("sessionStorage", STORAGE_KEYS.booted, null);
   if (!curtain || !motionAllowed()) return;
   curtain.style.visibility = "visible";
-  await gsap.fromTo(
-    curtain,
-    { clipPath: "inset(0% 0% 0% 100%)" },
-    { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power3.inOut" },
-  );
+  await curtain.animate(
+    { clipPath: ["inset(0% 0% 0% 100%)", "inset(0% 0% 0% 0%)"] },
+    { duration: 550, easing: EASE.flip },
+  ).finished;
 }

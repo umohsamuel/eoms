@@ -1,9 +1,4 @@
-/*
- * Scroll effects that cost nothing while nobody scrolls. GSAP's ScrollTrigger would do
- * the same, but for as long as it is loaded it runs an animation frame loop, which
- * wakes the page on every frame.
- */
-
+/** Calls back when the element scrolls into view for the first time. */
 export function onceInView(
   element: Element,
   callback: () => void,

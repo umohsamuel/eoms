@@ -1,3 +1,4 @@
+import { EASE } from "@/constants/motion";
 import { STORAGE_KEYS } from "@/constants/storage";
 import { motionAllowed } from "@/lib/motion";
 import { save } from "@/lib/storage";
@@ -16,6 +17,6 @@ export function toggleRail(content: HTMLElement): void {
   save("localStorage", STORAGE_KEYS.rail, root.dataset.rail);
   content.animate([{ transform: `translateX(${before - left()}px)` }, { transform: "none" }], {
     duration: motionAllowed() ? 420 : 0,
-    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    easing: EASE.out,
   });
 }

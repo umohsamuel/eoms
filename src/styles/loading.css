@@ -75,6 +75,9 @@
     background: none;
     pointer-events: none;
   }
+  .boot[data-leaving] .boot-mark {
+    visibility: hidden;
+  }
 
   /*
    * The page waits for its cue, so its entrance is not spent behind the loader. Only

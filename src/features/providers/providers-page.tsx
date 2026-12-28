@@ -4,9 +4,10 @@ import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QueryError } from "@/components/ui/error-state";
 import { PageHeading } from "@/components/ui/page-heading";
+import { EASE } from "@/constants/motion";
 import { useProviders } from "@/hooks/use-providers";
 import { useBoard } from "@/hooks/use-requests";
-import { gsap, motionAllowed } from "@/lib/motion";
+import { motionAllowed } from "@/lib/motion";
 import { toLife } from "@/lib/request-life";
 import { Porthole } from "./porthole";
 import { providerRecords, type ProviderRecord } from "./provider-records";
@@ -14,6 +15,8 @@ import { RosterSkeleton } from "./providers-skeleton";
 import { RosterRow } from "./roster-row";
 
 const NO_RECORD: ProviderRecord = { completed: 0, medianMinutes: 0 };
+/** The round map trails a little behind the mouse. */
+const TRAIL = `transform 500ms ${EASE.out}`;
 
 export function ProvidersPage() {
   const query = useProviders();
@@ -25,14 +28,13 @@ export function ProvidersPage() {
   const [lastPointedId, setLastPointedId] = useState<string | null>(null);
   const pointed = providers?.find(({ id }) => id === lastPointedId);
 
-  const follow = (cell: HTMLElement, y: number) =>
-    gsap.to(porthole.current, {
-      x: cell.querySelector("h2 > span")!.getBoundingClientRect().right,
-      y,
-      duration: pointedId === null || !motionAllowed() ? 0 : 0.5,
-      ease: "power3.out",
-      overwrite: true,
+  const follow = (cell: HTMLElement, y: number) => {
+    const { right } = cell.querySelector("h2 > span")!.getBoundingClientRect();
+    Object.assign(porthole.current!.style, {
+      transition: pointedId === null || !motionAllowed() ? "none" : TRAIL,
+      transform: `translate(${right}px, ${y}px)`,
     });
+  };
 
   const point = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/motion";
+import { SECOND } from "@/constants/time";
 import type { OpenCount } from "./insights";
 
-const REPLAY_SECONDS = 10;
+/** For the whole history. From a later moment it takes less. */
+const REPLAY_MS = 10 * SECOND;
 
 export type Rewind = {
   /** The earlier moment that is shown, or `null` for now. */
@@ -20,14 +21,14 @@ export type Rewind = {
 export function useRewind(history: OpenCount[]): Rewind {
   const [moment, setMoment] = useState<number | null>(null);
   const [replaying, setReplaying] = useState(false);
-  const replay = useRef<gsap.core.Tween | null>(null);
+  const replay = useRef<ReturnType<typeof setInterval>>(undefined);
   const last = history.length - 1;
   const cursor = moment === null ? last : indexOf(history, moment);
 
-  useEffect(() => () => void replay.current?.kill(), []);
+  useEffect(() => () => clearInterval(replay.current), []);
 
   const stop = () => {
-    replay.current?.kill();
+    clearInterval(replay.current);
     setReplaying(false);
   };
   const goTo = (index: number) => {
@@ -35,16 +36,14 @@ export function useRewind(history: OpenCount[]): Rewind {
     setMoment(index >= last ? null : history[index].time);
   };
   const play = () => {
-    const start = moment === null ? 0 : cursor;
-    const position = { index: start };
+    let index = moment === null ? 0 : cursor;
     setReplaying(true);
-    replay.current = gsap.to(position, {
-      index: last,
-      duration: (REPLAY_SECONDS * (last - start)) / last,
-      ease: "none",
-      onUpdate: () => setMoment(history[Math.floor(position.index)].time),
-      onComplete: () => goTo(last),
-    });
+    setMoment(history[index].time);
+    replay.current = setInterval(() => {
+      index += 1;
+      if (index < last) setMoment(history[index].time);
+      else goTo(last);
+    }, REPLAY_MS / last);
   };
 
   return { moment, cursor, replaying, goTo, backToNow: () => goTo(last), play, stop };

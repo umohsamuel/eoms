@@ -1,5 +1,5 @@
 import { SECOND } from "@/constants/time";
-import { motionAllowed } from "@/lib/motion";
+import { easeInOut, motionAllowed } from "@/lib/motion";
 import { loadGeography, type Geography } from "./geography";
 import { DRIFT, Halftone } from "./halftone";
 
@@ -113,5 +113,3 @@ export class DotMap {
     return true;
   }
 }
-
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
