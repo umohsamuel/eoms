@@ -1,17 +1,18 @@
-import Image from "next/image";
-import london from "./london.webp";
+"use client";
 
-/** A picture of the live map, made by `scripts/build-images.mjs`. */
+import { useEffect, useRef } from "react";
+import { DotMap } from "./dot-map/dot-map";
+
+/** London as dots. The map drifts slowly, and the dots swell under the pointer. */
 export function LoginWall() {
-  return (
-    <Image
-      src={london}
-      alt=""
-      fill
-      loading="eager"
-      placeholder="blur"
-      sizes="(min-width: 64rem) 58vw, 100vw"
-      className="object-cover"
-    />
-  );
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const context = canvas.current?.getContext("2d");
+    if (!context) return;
+    const map = new DotMap(context);
+    return () => map.destroy();
+  }, []);
+
+  return <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />;
 }

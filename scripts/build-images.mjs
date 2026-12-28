@@ -3,7 +3,7 @@
  *
  *   npm run dev                           in one terminal
  *   node scripts/build-images.mjs         in another, for all of them
- *   node scripts/build-images.mjs share   for one: login, share or icons
+ *   node scripts/build-images.mjs share   for one: share or icons
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
@@ -14,48 +14,16 @@ const HEADLINE = ["Who is waiting.", "Who is on the way."];
 
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 
-/** The live map in dark mode, without its controls. `place` is where it goes on the page. */
-async function openMap({ width, height, scale, place }) {
+/** The picture that chats and social networks show next to a link: a few words and the live map. */
+async function share() {
   const page = await browser.newPage({
     baseURL: APP,
     colorScheme: "dark",
-    viewport: { width, height },
-    deviceScaleFactor: scale,
+    viewport: { width: 1200, height: 630 },
   });
   await page.request.post("/api/auth/login", { data: ACCOUNT });
   await page.addInitScript(() => sessionStorage.setItem("booted", "1"));
   await page.goto("/live");
-  await page.addStyleTag({
-    content: `
-      .live-map { position: fixed !important; z-index: 9999; height: auto !important; ${place} }
-      .live-map .street-map > :not(:first-child), nextjs-portal { display: none !important; }
-    `,
-  });
-  await page.waitForSelector('[data-streets="shown"]');
-  return page;
-}
-
-async function login() {
-  const page = await openMap({
-    width: 850,
-    height: 900,
-    scale: 2,
-    place: "inset: 0; border-radius: 0 !important;",
-  });
-  await page.waitForTimeout(3_000);
-  const devtools = await page.context().newCDPSession(page);
-  const { data } = await devtools.send("Page.captureScreenshot", { format: "webp", quality: 72 });
-  writeFileSync("src/features/auth/london.webp", Buffer.from(data, "base64"));
-}
-
-/** The picture that chats and social networks show next to a link. */
-async function share() {
-  const page = await openMap({
-    width: 1200,
-    height: 630,
-    scale: 1,
-    place: "inset: 24px 24px 24px 540px; border-radius: 40px !important;",
-  });
   await page.evaluate((lines) => {
     document.body.insertAdjacentHTML(
       "beforeend",
@@ -70,6 +38,11 @@ async function share() {
   }, HEADLINE);
   await page.addStyleTag({
     content: `
+      .live-map {
+        position: fixed !important; inset: 24px 24px 24px 540px; z-index: 9999;
+        height: auto !important; border-radius: 40px !important;
+      }
+      .live-map .street-map > :not(:first-child), nextjs-portal { display: none !important; }
       .share-card { position: fixed; inset: 0; z-index: 9998; background: var(--ground); }
       .share-card .board {
         position: absolute; inset: 24px auto 24px 24px; width: 496px; padding: 48px;
@@ -83,6 +56,7 @@ async function share() {
       }
     `,
   });
+  await page.waitForSelector('[data-streets="shown"]');
   await page.waitForTimeout(3_000);
   await page.screenshot({ path: "src/app/opengraph-image.jpg", type: "jpeg", quality: 86 });
 }
@@ -135,7 +109,7 @@ function toIco(images) {
   return Buffer.concat([header, ...images.map(({ png }) => png)]);
 }
 
-const pictures = { login, share, icons };
+const pictures = { share, icons };
 const chosen = process.argv.slice(2);
 for (const name of chosen.length > 0 ? chosen : Object.keys(pictures)) await pictures[name]();
 await browser.close();

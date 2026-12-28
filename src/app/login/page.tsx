@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <Words text="Sign in" />
           </h1>
           <div className="rise" style={{ "--i": 3 } as CSSProperties}>
-            <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
+            <p className="mt-3 text-pretty text-soft sm:mt-4 sm:text-lg">{SITE.description}</p>
             <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
           </div>
         </div>
