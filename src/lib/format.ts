@@ -3,16 +3,18 @@ import type { Coordinates } from "@/types/geo";
 
 type Moment = string | number;
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
-const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
-const fullDateTime = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "medium",
-});
+/** A formatter takes a few milliseconds to make, so each one waits until something needs it. */
+function dateFormat(options: Intl.DateTimeFormatOptions) {
+  let formatter: Intl.DateTimeFormat | undefined;
+  return (at: Moment) => {
+    formatter ??= new Intl.DateTimeFormat("en-GB", options);
+    return formatter.format(new Date(at));
+  };
+}
 
-export const formatDay = (at: Moment) => day.format(new Date(at));
-export const formatClock = (at: Moment) => clock.format(new Date(at));
-export const formatFullDateTime = (at: Moment) => fullDateTime.format(new Date(at));
+export const formatDay = dateFormat({ day: "numeric", month: "short" });
+export const formatClock = dateFormat({ hour: "2-digit", minute: "2-digit" });
+export const formatFullDateTime = dateFormat({ dateStyle: "medium", timeStyle: "medium" });
 
 export const formatCoordinates = ({ lat, lng }: Coordinates) =>
   `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
