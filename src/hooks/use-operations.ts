@@ -3,15 +3,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLedger } from "@/components/realtime-provider";
 import { api, ApiError } from "@/lib/api-client";
-import type { MeResponse, RequestListQuery, User } from "@/lib/contracts";
 import { queryKeys } from "@/lib/query-keys";
 import { refreshBoard, refreshRequestCollections } from "@/lib/realtime/apply-event";
+import type { SessionInfo, User } from "@/types/auth";
+import type { RequestListQuery } from "@/types/requests";
 
 export function useCurrentUser(initialUser?: User) {
   return useQuery({
     queryKey: queryKeys.me,
     queryFn: ({ signal }) => api.me(signal),
-    initialData: initialUser && ({ user: initialUser, expiresAt: "" } satisfies MeResponse),
+    initialData: initialUser && ({ user: initialUser, expiresAt: "" } satisfies SessionInfo),
     staleTime: 60_000,
     refetchInterval: 60_000,
     select: (response) => response.user,

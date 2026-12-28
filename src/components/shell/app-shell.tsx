@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-operations";
-import type { User } from "@/lib/contracts";
+import type { User } from "@/types/auth";
 import { BootLoader } from "./boot-loader";
 import { ConnectionBanner } from "./connection-banner";
 import { Navigation } from "./navigation";

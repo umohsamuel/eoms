@@ -1,13 +1,15 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { BoardItem, LiveEvent, Provider, ServiceRequest } from "@/lib/contracts";
 import { safeReturnPath } from "@/lib/navigation";
 import { queryKeys } from "@/lib/query-keys";
 import { applyEventToCache, resynchronise } from "@/lib/realtime/apply-event";
 import { EventLedger } from "@/lib/realtime/event-ledger";
 import { LiveConnection, SILENCE_LIMIT_MS } from "@/lib/realtime/live-connection";
 import { isStale, STALE_AFTER_MS } from "@/lib/realtime/staleness";
+import type { LiveEvent } from "@/schemas/live-event";
 import { OperationsStore } from "@/server/store";
+import type { Provider } from "@/types/providers";
+import type { BoardItem, ServiceRequest } from "@/types/requests";
 import { FakeEventSource } from "./fake-event-source";
 
 const TIME = "2026-01-01T10:00:00.000Z";

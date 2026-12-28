@@ -1,4 +1,4 @@
-import type { BoardItem, RequestStatus, RequestSummary } from "./contracts";
+import type { BoardItem, RequestStatus, RequestSummary } from "@/types/requests";
 
 const MINUTE = 60_000;
 const MAX_TIME_GROUPS = 12;

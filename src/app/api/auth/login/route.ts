@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import type { MeResponse } from "@/lib/contracts";
 import { apiError, json, rejectCrossOrigin, simulateLatency } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
 import { SESSION_COOKIE } from "@/server/sessions";
 import { verifyCredentials } from "@/server/users";
+import type { SessionInfo } from "@/types/auth";
 
 const credentialsSchema = z.object({
   email: z.string().min(1).max(200),
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   sessions.destroy(request.cookies.get(SESSION_COOKIE)?.value);
   const session = sessions.create(user);
 
-  const response = json<MeResponse>({
+  const response = json<SessionInfo>({
     user,
     expiresAt: new Date(session.expiresAt).toISOString(),
   });

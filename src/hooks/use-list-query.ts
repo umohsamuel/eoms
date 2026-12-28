@@ -2,8 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import type { RequestListQuery } from "@/lib/contracts";
-import { DEFAULT_LIST_QUERY, parseListQuery } from "@/lib/list-query";
+import { DEFAULT_LIST_QUERY, parseListQuery } from "@/schemas/request-list-query";
+import type { RequestListQuery } from "@/types/requests";
 
 export function useListQuery() {
   const searchParams = useSearchParams();

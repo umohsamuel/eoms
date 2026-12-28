@@ -1,4 +1,4 @@
-import type { Coordinates } from "@/lib/contracts";
+import type { Coordinates } from "@/types/geo";
 
 export const SERVICE_AREA: Coordinates[] = [
   { lat: 51.549, lng: -0.199 },

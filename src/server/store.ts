@@ -1,15 +1,15 @@
-import {
-  REQUEST_STATUSES,
-  type BoardItem,
-  type LiveEvent,
-  type PageMeta,
-  type Provider,
-  type RequestListQuery,
-  type RequestSortField,
-  type RequestStatus,
-  type RequestSummary,
-  type ServiceRequest,
-} from "@/lib/contracts";
+import { REQUEST_STATUSES } from "@/constants/requests";
+import type { LiveEvent } from "@/schemas/live-event";
+import type { PageMeta } from "@/types/api";
+import type { Provider } from "@/types/providers";
+import type {
+  BoardItem,
+  RequestListQuery,
+  RequestSortField,
+  RequestStatus,
+  RequestSummary,
+  ServiceRequest,
+} from "@/types/requests";
 import { createSeed } from "./seed";
 
 type Listener = (event: LiveEvent) => void;

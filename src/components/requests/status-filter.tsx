@@ -3,8 +3,9 @@
 import clsx from "clsx";
 import { ErrorState } from "@/components/ui/feedback";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
+import { REQUEST_STATUSES } from "@/constants/requests";
 import { useRequestSummary } from "@/hooks/use-operations";
-import { REQUEST_STATUSES, type RequestListQuery } from "@/lib/contracts";
+import type { RequestListQuery } from "@/types/requests";
 
 type Status = RequestListQuery["status"];
 type Props = { value: Status; onChange: (status: Status) => void };

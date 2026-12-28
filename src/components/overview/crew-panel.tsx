@@ -12,7 +12,7 @@ import { SERVICE_AREA } from "@/lib/map/labels";
 import type { MapScene } from "@/lib/map/scene";
 import { motionAllowed } from "@/lib/motion";
 import { onCrossing } from "@/lib/scroll";
-import type { ProviderStatus } from "@/lib/contracts";
+import type { ProviderStatus } from "@/types/providers";
 
 const GROUPS: { status: ProviderStatus; label: string }[] = [
   { status: "busy", label: "on a job" },

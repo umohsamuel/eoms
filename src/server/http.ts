@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
-import type { ApiErrorBody, Role } from "@/lib/contracts";
+import type { ApiErrorBody } from "@/types/api";
+import type { Role } from "@/types/auth";
 import { getRuntime } from "./runtime";
 import { SESSION_COOKIE, type Session } from "./sessions";
 

@@ -14,12 +14,12 @@ import {
 import { DotNumber } from "@/components/dots/dot-text";
 import { Segmented } from "@/components/ui/segmented";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
+import { REQUEST_STATUSES } from "@/constants/requests";
 import { requestRoute, requestsRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useSize } from "@/hooks/use-size";
 import { discPosition, groupEdges, layoutBoard } from "@/lib/board-layout";
 import { whenRevealed } from "@/lib/boot";
-import { REQUEST_STATUSES, type RequestStatus } from "@/lib/contracts";
 import { formatClock, formatDuration } from "@/lib/format";
 import {
   countsAt,
@@ -31,6 +31,7 @@ import {
   type Grouping,
   type Life,
 } from "@/lib/insights";
+import type { RequestStatus } from "@/types/requests";
 import { BoardScene, type Placement } from "./board-scene";
 import { Timeline, TIMELINE_MS } from "./timeline";
 

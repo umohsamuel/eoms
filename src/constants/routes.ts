@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import type { RequestListQuery } from "@/lib/contracts";
+import type { RequestListQuery } from "@/types/requests";
 
 /** Every page of the app. `typedRoutes` checks each one against the files in `src/app`. */
 export const ROUTES = {

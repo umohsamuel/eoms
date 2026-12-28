@@ -1,13 +1,7 @@
-import type {
-  ApiErrorBody,
-  BoardResponse,
-  MeResponse,
-  ProvidersResponse,
-  RequestListQuery,
-  RequestListResponse,
-  RequestResponse,
-  RequestSummaryResponse,
-} from "./contracts";
+import type { ApiData, ApiErrorBody, Page } from "@/types/api";
+import type { SessionInfo } from "@/types/auth";
+import type { Provider } from "@/types/providers";
+import type { BoardItem, RequestListQuery, RequestSummary, ServiceRequest } from "@/types/requests";
 
 export class ApiError extends Error {
   constructor(
@@ -62,17 +56,17 @@ const post = (body?: unknown): RequestInit => ({
 
 export const api = {
   login: (email: string, password: string) =>
-    request<MeResponse>("/api/auth/login", post({ email, password })),
+    request<SessionInfo>("/api/auth/login", post({ email, password })),
   logout: () => request<void>("/api/auth/logout", post()),
-  me: (signal?: AbortSignal) => request<MeResponse>("/api/auth/me", { signal }),
+  me: (signal?: AbortSignal) => request<SessionInfo>("/api/auth/me", { signal }),
   listRequests: (query: RequestListQuery, signal?: AbortSignal) =>
-    request<RequestListResponse>(apiPaths.requests(query), { signal }),
+    request<Page<ServiceRequest>>(apiPaths.requests(query), { signal }),
   requestSummary: (signal?: AbortSignal) =>
-    request<RequestSummaryResponse>(apiPaths.summary, { signal }),
-  requestBoard: (signal?: AbortSignal) => request<BoardResponse>(apiPaths.board, { signal }),
+    request<ApiData<RequestSummary>>(apiPaths.summary, { signal }),
+  requestBoard: (signal?: AbortSignal) => request<ApiData<BoardItem[]>>(apiPaths.board, { signal }),
   getRequest: (id: string, signal?: AbortSignal) =>
-    request<RequestResponse>(apiPaths.request(id), { signal }),
-  cancelRequest: (id: string) => request<RequestResponse>(`${apiPaths.request(id)}/cancel`, post()),
+    request<ApiData<ServiceRequest>>(apiPaths.request(id), { signal }),
+  cancelRequest: (id: string) => request<ApiData<ServiceRequest>>(`${apiPaths.request(id)}/cancel`, post()),
   listProviders: (signal?: AbortSignal) =>
-    request<ProvidersResponse>(apiPaths.providers, { signal }),
+    request<ApiData<Provider[]>>(apiPaths.providers, { signal }),
 };

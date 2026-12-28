@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { liveEventSchema, type LiveEvent } from "@/lib/contracts";
 import { EventLedger } from "@/lib/realtime/event-ledger";
+import { type LiveEvent, liveEventSchema } from "@/schemas/live-event";
 import { Simulator } from "@/server/simulator";
 import { OperationsStore } from "@/server/store";
 

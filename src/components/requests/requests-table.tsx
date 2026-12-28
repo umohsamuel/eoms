@@ -18,8 +18,8 @@ import { RequestStatusBadge } from "@/components/ui/status";
 import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useRequestList } from "@/hooks/use-operations";
-import type { RequestListQuery, RequestSortField, ServiceRequest } from "@/lib/contracts";
 import { formatAge, formatClock, formatDay } from "@/lib/format";
+import type { RequestListQuery, RequestSortField, ServiceRequest } from "@/types/requests";
 import { Pagination } from "./pagination";
 import { SkeletonRows } from "./requests-skeleton";
 

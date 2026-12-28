@@ -1,13 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type {
-  BoardResponse,
-  LiveEvent,
-  ProviderEvent,
-  ProvidersResponse,
-  RequestEvent,
-  RequestListResponse,
-  RequestResponse,
-} from "../contracts";
+import type { LiveEvent, ProviderEvent, RequestEvent } from "@/schemas/live-event";
+import type { ApiData, Page } from "@/types/api";
+import type { Provider } from "@/types/providers";
+import type { BoardItem, ServiceRequest } from "@/types/requests";
 import { queryKeys } from "../query-keys";
 
 export function applyEventToCache(queryClient: QueryClient, event: LiveEvent): void {
@@ -16,19 +11,19 @@ export function applyEventToCache(queryClient: QueryClient, event: LiveEvent): v
 }
 
 function applyProviderEvent(queryClient: QueryClient, event: ProviderEvent): void {
-  queryClient.setQueryData<ProvidersResponse>(queryKeys.providers, (current) =>
+  queryClient.setQueryData<ApiData<Provider[]>>(queryKeys.providers, (current) =>
     current && { ...current, data: current.data.map((provider) => merge(provider, event)) },
   );
 }
 
 function applyRequestEvent(queryClient: QueryClient, event: RequestEvent): void {
-  queryClient.setQueryData<RequestResponse>(queryKeys.requestDetail(event.entityId), (current) =>
+  queryClient.setQueryData<ApiData<ServiceRequest>>(queryKeys.requestDetail(event.entityId), (current) =>
     current && { data: merge(current.data, event) },
   );
-  queryClient.setQueryData<BoardResponse>(queryKeys.requestBoard, (current) =>
+  queryClient.setQueryData<ApiData<BoardItem[]>>(queryKeys.requestBoard, (current) =>
     current && { data: current.data.map((item) => merge(item, event)) },
   );
-  queryClient.setQueriesData<RequestListResponse>({ queryKey: queryKeys.requestLists }, (current) =>
+  queryClient.setQueriesData<Page<ServiceRequest>>({ queryKey: queryKeys.requestLists }, (current) =>
     current && { ...current, data: current.data.map((request) => merge(request, event)) },
   );
 }

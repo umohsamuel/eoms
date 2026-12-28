@@ -9,10 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Coordinates } from "@/lib/contracts";
 import { loadGeography } from "@/lib/map/geography";
 import { attachGestures } from "@/lib/map/gestures";
 import { MapScene, type Insets, type MapOptions } from "@/lib/map/scene";
+import type { Coordinates } from "@/types/geo";
 
 const SceneContext = createContext<MapScene | null>(null);
 

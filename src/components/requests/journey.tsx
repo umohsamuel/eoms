@@ -4,8 +4,8 @@ import clsx from "clsx";
 import type { CSSProperties } from "react";
 import { RequestGlyph } from "@/components/ui/status";
 import { useNow } from "@/hooks/use-now";
-import type { RequestStatus, ServiceRequest } from "@/lib/contracts";
 import { formatDuration, formatFullDateTime } from "@/lib/format";
+import type { RequestStatus, ServiceRequest } from "@/types/requests";
 
 const MINUTE = 60_000;
 const MAX_DOTS = 26;

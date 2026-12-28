@@ -1,4 +1,4 @@
-import type { Coordinates } from "./contracts";
+import type { Coordinates } from "@/types/geo";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 

@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PAGE_SIZES, type PageMeta } from "@/lib/contracts";
+import { PAGE_SIZES } from "@/constants/requests";
 import { plural } from "@/lib/format";
+import type { PageMeta } from "@/types/api";
 
 const MAX_DOTS = 12;
 

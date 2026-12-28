@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { listQuerySchema, REQUEST_STATUSES } from "@/lib/contracts";
+import { REQUEST_STATUSES } from "@/constants/requests";
+import { requestListQuerySchema } from "@/schemas/request-list-query";
 import { OperationsStore } from "@/server/store";
 
-const query = (input: Record<string, unknown> = {}) => listQuerySchema.parse(input);
+const query = (input: Record<string, unknown> = {}) => requestListQuerySchema.parse(input);
 
 describe("seed data", () => {
   it("has at least 30 requests covering every status, and at least 5 providers", () => {

@@ -1,4 +1,6 @@
-import type { Coordinates, LiveEvent, Provider } from "@/lib/contracts";
+import type { LiveEvent } from "@/schemas/live-event";
+import type { Coordinates } from "@/types/geo";
+import type { Provider } from "@/types/providers";
 import { createRandom } from "./random";
 import { pickCustomer, pickRoute, requestId, round } from "./seed";
 import type { OperationsStore } from "./store";

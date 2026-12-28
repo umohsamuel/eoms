@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { ProviderStatus } from "@/lib/contracts";
+import type { ProviderStatus } from "@/types/providers";
 
 function initials(name: string): string {
   return name

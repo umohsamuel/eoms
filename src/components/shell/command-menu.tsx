@@ -10,8 +10,8 @@ import { useConnection } from "@/components/realtime-provider";
 import { REQUEST_STATUS_LABELS, RequestGlyph } from "@/components/ui/status";
 import { requestRoute } from "@/constants/routes";
 import { useBoard } from "@/hooks/use-operations";
-import type { BoardItem } from "@/lib/contracts";
 import { toggleTheme } from "@/lib/theme";
+import type { BoardItem } from "@/types/requests";
 import { PAGES } from "./navigation";
 
 const MAX_RESULTS = 7;

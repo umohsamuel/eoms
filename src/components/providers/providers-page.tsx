@@ -10,11 +10,11 @@ import { Words } from "@/components/ui/words";
 import { requestRoute } from "@/constants/routes";
 import { useNow } from "@/hooks/use-now";
 import { useBoard, useProviders } from "@/hooks/use-operations";
-import type { Provider } from "@/lib/contracts";
 import { formatAge, plural } from "@/lib/format";
 import { providerRecords, toLife, type ProviderRecord } from "@/lib/insights";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { isStale, locationAge } from "@/lib/realtime/staleness";
+import type { Provider } from "@/types/providers";
 import { RosterSkeleton } from "./providers-skeleton";
 
 const NO_RECORD: ProviderRecord = { completed: 0, medianMinutes: 0 };

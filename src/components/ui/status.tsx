@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import type { ProviderStatus, RequestStatus } from "@/lib/contracts";
+import type { ProviderStatus } from "@/types/providers";
+import type { RequestStatus } from "@/types/requests";
 
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   pending: "Pending",

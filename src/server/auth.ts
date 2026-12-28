@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { loginRoute } from "@/constants/routes";
-import type { User } from "@/lib/contracts";
+import type { User } from "@/types/auth";
 import { getRuntime } from "./runtime";
 import { SESSION_COOKIE } from "./sessions";
 

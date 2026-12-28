@@ -1,7 +1,7 @@
-import type { Coordinates } from "@/lib/contracts";
 import { gsap, motionAllowed } from "@/lib/motion";
 import { disc, readColors, Stage } from "@/lib/stage";
 import { onThemeChange } from "@/lib/theme";
+import type { Coordinates } from "@/types/geo";
 import { toGrid, type Geography, type GridPoint } from "./geography";
 import { Halftone, type MapView } from "./halftone";
 import { LABELS } from "./labels";

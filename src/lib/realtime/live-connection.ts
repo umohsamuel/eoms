@@ -1,4 +1,4 @@
-import { liveEventSchema, type LiveEvent } from "../contracts";
+import { liveEventSchema, type LiveEvent } from "@/schemas/live-event";
 import type { EventVerdict } from "./event-ledger";
 
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "paused";

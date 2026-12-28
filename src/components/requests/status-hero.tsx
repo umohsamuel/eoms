@@ -2,9 +2,9 @@
 
 import clsx from "clsx";
 import { useEffect, useRef, type ReactNode } from "react";
-import type { RequestStatus } from "@/lib/contracts";
 import { dotReveal } from "@/lib/dot-reveal";
 import { gsap, motionAllowed } from "@/lib/motion";
+import type { RequestStatus } from "@/types/requests";
 
 const PITCH = 22;
 

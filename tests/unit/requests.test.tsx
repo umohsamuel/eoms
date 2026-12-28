@@ -6,9 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { CancelRequest } from "@/components/requests/cancel-request";
 import { RequestsPage } from "@/components/requests/requests-page";
-import { listQuerySchema, type Role, type ServiceRequest } from "@/lib/contracts";
 import { createQueryClient } from "@/lib/query-client";
+import { requestListQuerySchema } from "@/schemas/request-list-query";
 import { OperationsStore } from "@/server/store";
+import type { Role } from "@/types/auth";
+import type { ServiceRequest } from "@/types/requests";
 import { FakeEventSource } from "./fake-event-source";
 
 // Next.js re-renders useSearchParams readers on history.replaceState; do the same here.
@@ -47,7 +49,7 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   if (overridden) return overridden;
   if (url.pathname === "/api/requests/summary") return Response.json({ data: store.summary() });
   if (url.pathname === "/api/requests") {
-    const query = listQuerySchema.parse(Object.fromEntries(url.searchParams));
+    const query = requestListQuerySchema.parse(Object.fromEntries(url.searchParams));
     return Response.json(store.queryRequests(query));
   }
   const cancel = url.pathname.match(/^\/api\/requests\/(.+)\/cancel$/);
@@ -112,7 +114,7 @@ describe("request list", () => {
 
     const header = screen.getByRole("columnheader", { name: "Customer" });
     expect(header).toHaveAttribute("aria-sort", "ascending");
-    const [first] = store.queryRequests(listQuerySchema.parse({ sort: "customer", order: "asc" })).data;
+    const [first] = store.queryRequests(requestListQuerySchema.parse({ sort: "customer", order: "asc" })).data;
     await waitFor(() => expect(bodyRows()[0]).toHaveTextContent(first.id));
   });
 
@@ -138,7 +140,7 @@ describe("request list", () => {
     renderApp(<RequestsPage />);
     await screen.findByText("36 requests, page 1 of 4");
     const request = store
-      .queryRequests(listQuerySchema.parse({}))
+      .queryRequests(requestListQuerySchema.parse({}))
       .data.find(({ status }) => status === "pending") as ServiceRequest;
     const row = () => screen.getByRole("link", { name: request.id }).closest("tr");
 

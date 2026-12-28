@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { BoardItem, RequestStatus } from "@/lib/contracts";
 import {
   countsAt,
   groupBy,
@@ -13,6 +12,7 @@ import {
   toLife,
   waitingLongest,
 } from "@/lib/insights";
+import type { BoardItem, RequestStatus } from "@/types/requests";
 
 const START = Date.parse("2026-01-01T10:00:00.000Z");
 const at = (minutes: number) => START + minutes * 60_000;

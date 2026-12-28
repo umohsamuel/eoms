@@ -1,4 +1,4 @@
-import type { RequestListQuery } from "./contracts";
+import type { RequestListQuery } from "@/types/requests";
 
 export const queryKeys = {
   me: ["me"] as const,

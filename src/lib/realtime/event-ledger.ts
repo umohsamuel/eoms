@@ -1,4 +1,4 @@
-import type { LiveEvent } from "../contracts";
+import type { LiveEvent } from "@/schemas/live-event";
 
 type Versioned = { id: string; version: number };
 export type EventVerdict = "applied" | "duplicate" | "outdated";

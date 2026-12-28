@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { DotText } from "@/components/dots/dot-text";
 import { HOME_ROUTE } from "@/constants/routes";
-import type { User } from "@/lib/contracts";
+import type { User } from "@/types/auth";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
 import { ConnectionLabel, Signal } from "./signal";

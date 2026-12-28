@@ -4,7 +4,8 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCancelRequest } from "@/hooks/use-operations";
-import type { Role, ServiceRequest } from "@/lib/contracts";
+import type { Role } from "@/types/auth";
+import type { ServiceRequest } from "@/types/requests";
 
 /** Hiding this from viewers is a convenience; the API is what enforces the permission. */
 export function CancelRequest({ request, role }: { request: ServiceRequest; role: Role }) {

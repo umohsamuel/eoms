@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { liveEventSchema, REQUEST_STATUSES } from "@/lib/contracts";
+import { REQUEST_STATUSES } from "@/constants/requests";
+import { liveEventSchema } from "@/schemas/live-event";
 import { apiError, json } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
 

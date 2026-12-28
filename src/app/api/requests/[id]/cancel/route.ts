@@ -1,5 +1,4 @@
 import type { NextRequest } from "next/server";
-import type { RequestResponse } from "@/lib/contracts";
 import {
   apiError,
   json,
@@ -8,6 +7,8 @@ import {
   simulateLatency,
 } from "@/server/http";
 import { getRuntime } from "@/server/runtime";
+import type { ApiData } from "@/types/api";
+import type { ServiceRequest } from "@/types/requests";
 
 export async function POST(
   request: NextRequest,
@@ -33,6 +34,6 @@ export async function POST(
         { currentStatus: result.request.status },
       );
     case "cancelled":
-      return json<RequestResponse>({ data: result.request });
+      return json<ApiData<ServiceRequest>>({ data: result.request });
   }
 }

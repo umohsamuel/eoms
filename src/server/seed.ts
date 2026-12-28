@@ -1,4 +1,6 @@
-import type { Place, Provider, RequestStatus, ServiceRequest } from "@/lib/contracts";
+import type { Place } from "@/types/geo";
+import type { Provider } from "@/types/providers";
+import type { RequestStatus, ServiceRequest } from "@/types/requests";
 import { createRandom } from "./random";
 
 const SEED = 20260;

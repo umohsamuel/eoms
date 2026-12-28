@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { User } from "@/lib/contracts";
+import type { User } from "@/types/auth";
 
 export const SESSION_COOKIE = "ops_session";
 const DEFAULT_TTL_SECONDS = 30 * 60;

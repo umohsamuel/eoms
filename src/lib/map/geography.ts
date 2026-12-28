@@ -1,4 +1,4 @@
-import type { Coordinates } from "@/lib/contracts";
+import type { Coordinates } from "@/types/geo";
 
 const ORIGIN_X = 0.49894444444444447;
 const ORIGIN_Y = 0.33200000515036654;

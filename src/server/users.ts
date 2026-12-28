@@ -1,6 +1,6 @@
 import "server-only";
 import { scryptSync, timingSafeEqual } from "node:crypto";
-import type { User } from "@/lib/contracts";
+import type { User } from "@/types/auth";
 
 type SeededUser = User & { passwordHash: string };
 

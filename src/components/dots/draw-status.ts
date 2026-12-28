@@ -1,4 +1,4 @@
-import type { RequestStatus } from "@/lib/contracts";
+import type { RequestStatus } from "@/types/requests";
 
 export const STATUS_COLORS = ["tangerine", "lilac", "green", "edge"] as const;
 export type StatusColors = Record<(typeof STATUS_COLORS)[number], string>;

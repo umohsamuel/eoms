@@ -5,9 +5,10 @@ import { DotMap, MapCredit, MapMarker } from "@/components/dots/dot-map";
 import { CourierPin } from "@/components/live/courier-pin";
 import { MapControls } from "@/components/live/map-controls";
 import { useProviders } from "@/hooks/use-operations";
-import type { Place, ServiceRequest } from "@/lib/contracts";
 import { formatCoordinates } from "@/lib/format";
 import type { MapScene } from "@/lib/map/scene";
+import type { Place } from "@/types/geo";
+import type { ServiceRequest } from "@/types/requests";
 
 const insets = (width: number) => ({ top: 84, right: 48, bottom: width < 560 ? 216 : 128, left: 48 });
 
