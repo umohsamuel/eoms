@@ -14,6 +14,9 @@ export const ROUTES = {
 /** Where people land after signing in. */
 export const HOME_ROUTE = ROUTES.overview;
 
+/** The pages that anyone can open, search engines included. */
+export const PUBLIC_ROUTES = [ROUTES.login];
+
 export const requestRoute = (id: string) =>
   `${ROUTES.requests}/${encodeURIComponent(id)}` as Route;
 

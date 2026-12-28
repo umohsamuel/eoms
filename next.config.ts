@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // The convention is /llms.txt, but the singular is an easy guess.
+    return [{ source: "/llm.txt", destination: "/llms.txt", permanent: true }];
+  },
   async headers() {
     return [
       {
