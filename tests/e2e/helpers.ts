@@ -48,7 +48,8 @@ export async function signIn(page: Page, role: keyof typeof ACCOUNTS, path = "/d
   expect(response.ok()).toBe(true);
   await page.addInitScript(() => sessionStorage.setItem("booted", "1"));
   await page.goto(path);
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // Phones have it in the menu.
+  await expect(page.getByRole("button", { name: /^(Sign out|Menu)$/ })).toBeVisible();
   await expectLive(page);
 }
 

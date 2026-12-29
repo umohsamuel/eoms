@@ -261,3 +261,25 @@ test("a status change elsewhere reaches an open request and the overview", async
   await expect(page.getByRole("status").getByText("Accepted")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel request" })).toBeHidden();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+
+  test("the list slides under the map, links included", async ({ page }) => {
+    await signIn(page, "viewer", "/live");
+    const links = page.getByRole("list", { name: "Providers" }).getByRole("link");
+    await expect(links.first()).toBeVisible();
+    const map = (await page.locator(".live-map").boundingBox())!;
+    const link = (await links.first().boundingBox())!;
+    await page.evaluate((by) => window.scrollTo(0, by), link.y - (map.y + map.height / 2));
+
+    const under = (await links.first().boundingBox())!;
+    const middle = { x: under.x + under.width / 2, y: under.y + under.height / 2 };
+    expect(middle.y).toBeLessThan(map.y + map.height);
+    const onTop = await page.evaluate(
+      ({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".live-map")),
+      middle,
+    );
+    expect(onTop).toBe(true);
+  });
+});

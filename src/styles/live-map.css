@@ -10,7 +10,8 @@
     z-index: 10;
     height: 54dvh;
     overflow: hidden;
-    border-radius: var(--radius-panel);
+    /* The title fills the first corner. */
+    border-radius: 0 var(--radius-panel) var(--radius-panel);
   }
 
   .live-list {
@@ -58,6 +59,8 @@
 
   .provider-row {
     position: relative;
+    /* Keeps the link inside the row from rising above the map, which the list slides under. */
+    isolation: isolate;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.75rem;

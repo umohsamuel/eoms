@@ -1,6 +1,7 @@
 @layer components {
   .roster-row {
     position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
