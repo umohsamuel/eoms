@@ -131,7 +131,7 @@ tests/          unit/ (Vitest) and e2e/ (Playwright)
 - **One store.** The API and the simulator write to the same in-memory store. Each change gets a sequence number, is saved as the record's `version`, and is sent as an event, so the API and the live updates always match.
 - **Duplicate and old events.** The client remembers the latest version of each record. It ignores an event with an ID it has seen or a lower sequence number. API responses are checked the same way, so a slow response cannot overwrite a newer event.
 - **Reconnecting.** The client retries with increasing delays, treats 15 seconds of silence as a lost connection, and refetches everything once it is connected again.
-- **Why Server-Sent Events and not WebSocket.** Updates only go from the server to the browser, and SSE works in a normal Next.js route with the session cookie.
+- **Server-Sent Events, not WebSocket.** Live data only flows one way, from the server to the browser, which is what SSE is made for. Actions such as cancelling are normal API requests, so they get status codes, permission checks and error handling. SSE also runs over plain HTTP in a normal Next.js route, with the same session cookie. WebSocket would only be worth adding if the browser had to stream data back, such as a provider sending their own location.
 
 ## Security
 
@@ -153,7 +153,6 @@ In production:
 ## Limitations
 
 - It uses mock data. There is no dedicated backend or database.
-- Live updates use Server-Sent Events. The optional WebSocket transport is not implemented.
 - Tested in Chrome only.
 
 ## Assumptions
