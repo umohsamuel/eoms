@@ -1,4 +1,3 @@
-import { LOCATION_INTERVAL_MS } from "@/constants/live";
 import { MINUTE } from "@/constants/time";
 import { metersBetween } from "@/lib/geo";
 import type { LiveEvent } from "@/schemas/live-event";
@@ -40,24 +39,12 @@ export class Simulator {
   private standsUntil = new Map<string, number>();
   private recent: LiveEvent[] = [];
   private ticks = 0;
-  private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly store: OperationsStore) {
     store.subscribe((event) => {
       if (event.type !== "provider.updated") return;
       this.recent = [...this.recent.slice(-39), event];
     });
-  }
-
-  start(): void {
-    if (this.timer) return;
-    this.timer = setInterval(() => this.tick(), LOCATION_INTERVAL_MS);
-    this.timer.unref?.();
-  }
-
-  stop(): void {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
   }
 
   reset(): void {

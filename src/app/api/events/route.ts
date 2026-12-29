@@ -6,7 +6,7 @@ import type { Session } from "@/server/sessions";
 /**
  * Live event stream (Server-Sent Events).
  *
- * `hello` opens every connection and tells the client to resynchronise,
+ * `hello` opens every connection, returns when the mock data jumped, and tells the client to resynchronise,
  * `update` carries a LiveEvent, `heartbeat` proves the connection is alive, and
  * `session_expired` is sent just before the server closes an expired session's stream.
  */
@@ -23,8 +23,9 @@ export const GET = withSession(
 );
 
 function eventStream(session: Session, signal: AbortSignal): ReadableStream<Uint8Array> {
-  const { store, sessions } = getRuntime();
+  const { store, sessions, world } = getRuntime();
   const encoder = new TextEncoder();
+  let generation = world?.generation;
   let stop = () => {};
 
   return new ReadableStream({
@@ -35,7 +36,11 @@ function eventStream(session: Session, signal: AbortSignal): ReadableStream<Uint
 
       const unsubscribe = store.subscribe((event) => send("update", event));
       const heartbeat = setInterval(() => {
-        if (sessions.isActive(session)) return send("heartbeat", time());
+        if (sessions.isActive(session)) {
+          if (world?.generation === generation) return send("heartbeat", time());
+          generation = world?.generation;
+          return send("hello", { ...time(), sequence: store.currentSequence });
+        }
         send("session_expired", time());
         stop();
         controller.close();

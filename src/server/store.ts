@@ -32,6 +32,7 @@ export class OperationsStore {
   private listeners = new Set<Listener>();
   private sequence = 0;
   private created = 0;
+  private quiet = false;
 
   constructor(private readonly now: () => number = Date.now) {
     this.reset();
@@ -62,7 +63,18 @@ export class OperationsStore {
   }
 
   broadcast(event: LiveEvent): void {
+    if (this.quiet) return;
     for (const listener of [...this.listeners]) listener(event);
+  }
+
+  /** For changes that clients hear about in another way. */
+  withoutEvents(change: () => void): void {
+    this.quiet = true;
+    try {
+      change();
+    } finally {
+      this.quiet = false;
+    }
   }
 
   getRequest(id: string): ServiceRequest | undefined {
