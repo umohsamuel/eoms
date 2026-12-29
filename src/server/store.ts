@@ -111,7 +111,8 @@ export class OperationsStore {
     return counts;
   }
 
-  queryRequests(query: RequestListQuery): { data: ServiceRequest[]; meta: PageMeta } {
+  /** Every request that matches the search and the status, in order. */
+  findRequests(query: Omit<RequestListQuery, "page" | "pageSize">): ServiceRequest[] {
     const needle = query.search.toLowerCase();
     const matches = this.listAllRequests().filter(
       (request) =>
@@ -121,8 +122,11 @@ export class OperationsStore {
             text.toLowerCase().includes(needle),
           )),
     );
-    matches.sort((a, b) => compareRequests(a, b, query.sort, query.order));
+    return matches.sort((a, b) => compareRequests(a, b, query.sort, query.order));
+  }
 
+  queryRequests(query: RequestListQuery): { data: ServiceRequest[]; meta: PageMeta } {
+    const matches = this.findRequests(query);
     const totalPages = Math.max(1, Math.ceil(matches.length / query.pageSize));
     // Live changes can shrink a filtered list under the user, so clamp to the last page.
     const page = Math.min(query.page, totalPages);

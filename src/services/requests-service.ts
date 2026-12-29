@@ -19,6 +19,12 @@ export const requestsService = {
     return data.data;
   },
 
+  /** Every request that matches the filters, as the text of a CSV file. */
+  async exportCsv(query: RequestListQuery): Promise<string> {
+    const { data } = await http.get<string>(API_ROUTES.requestExport(query));
+    return data;
+  },
+
   /** Every request in brief, for the charts. */
   async board(signal?: AbortSignal): Promise<BoardItem[]> {
     const { data } = await http.get<ApiData<BoardItem[]>>(API_ROUTES.requestBoard, { signal });

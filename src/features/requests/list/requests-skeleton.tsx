@@ -45,7 +45,10 @@ export function RequestsSkeleton() {
               />
             ))}
           </div>
-          <Skeleton index={6} className="h-11 min-w-64 flex-1 rounded-full lg:max-w-88" />
+          <div className="flex flex-1 justify-end gap-2">
+            <Skeleton index={6} className="h-11 min-w-64 flex-1 rounded-full lg:max-w-88" />
+            <Skeleton index={7} className="h-11 w-11 rounded-full sm:w-34" />
+          </div>
         </div>
       </div>
       <div className="panel mt-4 p-1 sm:p-3">

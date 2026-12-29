@@ -9,6 +9,7 @@ import { GET as providers } from "@/app/api/providers/route";
 import { POST as cancel } from "@/app/api/requests/[id]/cancel/route";
 import { GET as detail } from "@/app/api/requests/[id]/route";
 import { GET as board } from "@/app/api/requests/board/route";
+import { GET as exportCsv } from "@/app/api/requests/export/route";
 import { GET as list } from "@/app/api/requests/route";
 import { GET as summary } from "@/app/api/requests/summary/route";
 import { POST as testControls } from "@/app/api/test-controls/route";
@@ -165,6 +166,26 @@ describe("reading requests", () => {
       expect(item.acceptedAt === null).toBe(["pending", "cancelled"].includes(item.status));
       expect(item.closedAt === null).toBe(["pending", "accepted"].includes(item.status));
     }
+  });
+
+  it("exports every request that matches the filters, on all pages, as CSV", async () => {
+    const cookie = await signIn(VIEWER);
+    const response = await exportCsv(
+      request("/api/requests/export?status=completed&sort=id&order=asc", { cookie }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/csv");
+    expect(response.headers.get("content-disposition")).toContain("requests.csv");
+
+    const [header, ...rows] = (await response.text()).trimEnd().split("\r\n");
+    expect(header).toMatch(/^Request ID,Customer,Service,Status,Provider,/);
+    expect(rows).toHaveLength(getRuntime().store.summary().completed);
+    expect(rows.every((row) => row.includes(",Completed,"))).toBe(true);
+    expect(rows).toEqual([...rows].sort());
+
+    expect((await exportCsv(request("/api/requests/export"))).status).toBe(401);
+    const invalid = request("/api/requests/export?status=lost", { cookie });
+    expect((await exportCsv(invalid)).status).toBe(400);
   });
 
   it("answers 400 to invalid parameters and 404 to an unknown request", async () => {

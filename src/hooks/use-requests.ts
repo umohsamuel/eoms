@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/constants/query-keys";
+import { saveFile } from "@/lib/download";
 import { refreshBoard, refreshRequestCollections } from "@/realtime/apply-event";
 import { useLedger } from "@/realtime/use-connection";
 import { ApiError } from "@/services/api-error";
@@ -50,6 +51,17 @@ export function useRequestDetail(id: string | null) {
       id === null
         ? skipToken
         : async ({ signal }) => ledger.reconcile(await requestsService.get(id, signal)),
+  });
+}
+
+export function useExportRequests() {
+  return useMutation({
+    mutationFn: (query: RequestListQuery) => requestsService.exportCsv(query),
+    onSuccess: (csv) => {
+      const day = new Date().toISOString().slice(0, 10);
+      // Excel only reads accents correctly when the file starts with this mark.
+      saveFile(`requests-${day}.csv`, `\uFEFF${csv}`, "text/csv;charset=utf-8");
+    },
   });
 }
 

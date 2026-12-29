@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { control, expect, expectLive, firstPendingId, signIn, submitLogin, test } from "./helpers";
 
 test("admin signs in, finds a pending request and cancels it", async ({ page }) => {
@@ -71,6 +72,24 @@ test("the list recovers from a server error", async ({ page }) => {
   await page.unroute("**/api/requests?*");
   await alert.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("36 requests, page 1 of 4")).toBeVisible();
+});
+
+test("the filtered list downloads as a CSV file, and a failure can be retried", async ({ page }) => {
+  await signIn(page, "viewer", "/requests?status=cancelled");
+  const { data } = await (await page.request.get("/api/requests/summary")).json();
+  await page.route("**/api/requests/export?*", (route) => route.fulfill({ status: 500, json: {} }), {
+    times: 1,
+  });
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  await expect(page.getByText("The export did not download")).toBeVisible();
+
+  const started = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Try again" }).click();
+  const download = await started;
+  expect(download.suggestedFilename()).toMatch(/^requests-\d{4}-\d{2}-\d{2}\.csv$/);
+  const lines = readFileSync(await download.path(), "utf8").trimEnd().split("\r\n");
+  expect(lines).toHaveLength(data.cancelled + 1);
+  await expect(page.getByText("The export did not download")).toBeHidden();
 });
 
 test("a filtered view survives a reload", async ({ page }) => {
