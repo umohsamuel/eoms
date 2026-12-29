@@ -60,6 +60,7 @@ export function RequestMix({ lives, time, now }: Props) {
           values: STACK.map((status) => counts[status]),
         }))}
         highest={highest}
+        skipNames={grouping === "arrival"}
       />
       <ChartTable
         caption={title}

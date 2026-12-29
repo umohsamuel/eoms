@@ -1,4 +1,7 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { memo } from "react";
+import { Bar, BarChart, BarStack, ReferenceLine, XAxis, YAxis } from "recharts";
 
 type Props = {
   color: string;
@@ -13,20 +16,29 @@ type Props = {
 };
 
 /** A stretch of time on a scale, with a mark for what is usual. The text beside it says the same. */
-export function TimeTrack({ color, from, to, mark, split = false, top }: Props) {
-  const across = (value: number) => `${(Math.min(value, top) / top) * 100}%`;
-  const beyond = split && mark !== undefined && to > mark ? mark : null;
+export const TimeTrack = memo(function TimeTrack({ color, from, to, mark, split = false, top }: Props) {
+  const faintUntil = split && mark !== undefined ? Math.max(from, Math.min(mark, to)) : from;
+  const row = { before: from, faint: faintUntil - from, strong: to - faintUntil };
   return (
-    <span aria-hidden className="track" style={{ "--series": color } as CSSProperties}>
-      <span
-        className="track-stretch"
-        data-faint={(split && mark !== undefined) || undefined}
-        style={{ left: across(from), width: across(to - from) }}
-      />
-      {beyond !== null && (
-        <span className="track-stretch" style={{ left: across(beyond), width: across(to - beyond) }} />
-      )}
-      {mark !== undefined && <span className="track-mark" style={{ left: across(mark) }} />}
+    <span aria-hidden className="track">
+      <BarChart
+        responsive
+        accessibilityLayer={false}
+        layout="vertical"
+        data={[row]}
+        barSize={8}
+        margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+        className="size-full"
+      >
+        <XAxis type="number" domain={[0, top]} allowDataOverflow hide />
+        <YAxis type="category" hide />
+        <BarStack radius={4}>
+          <Bar dataKey="before" fill="none" isAnimationActive={false} />
+          <Bar dataKey="faint" fill={color} fillOpacity={0.45} isAnimationActive={false} />
+          <Bar dataKey="strong" fill={color} isAnimationActive={false} />
+        </BarStack>
+        {mark !== undefined && <ReferenceLine x={mark} stroke="var(--ink)" strokeWidth={3} />}
+      </BarChart>
     </span>
   );
-}
+});

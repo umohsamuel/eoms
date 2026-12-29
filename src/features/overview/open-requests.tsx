@@ -47,7 +47,7 @@ export function OpenRequests({ history, rewind }: { history: OpenCount[]; rewind
       >
         <input
           type="range"
-          className="plot-slider"
+          className="chart-slider"
           aria-label="Time shown"
           aria-valuetext={`${nameOf(cursor)}, ${describe(history[cursor])}`}
           min={0}

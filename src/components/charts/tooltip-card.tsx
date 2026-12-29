@@ -1,16 +1,11 @@
-import type { CSSProperties } from "react";
 import { Swatch, type Series } from "./swatch";
 
-type Props = {
-  title: string;
-  rows: { series: Series; value: number }[];
-  /** Where the tooltip points, from 0 to 1 across the chart. */
-  position: number;
-};
+type Props = { title: string; rows: { series: Series; value: number }[] };
 
-export function ChartTooltip({ title, rows, position }: Props) {
+/** What a chart's tooltip shows. */
+export function TooltipCard({ title, rows }: Props) {
   return (
-    <div className="chart-tooltip" style={{ "--at": position } as CSSProperties}>
+    <div className="chart-tooltip">
       <p className="mb-0.5 text-soft tabular-nums">{title}</p>
       {rows.map(({ series, value }) => (
         <p key={series.label} className="flex items-center gap-2">

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ticksUpTo } from "@/components/charts/ticks";
 import {
   auditTrail,
   closedInLastHour,
@@ -101,16 +100,6 @@ describe("the charts", () => {
       { service: "Medical delivery", counts: counts({}) },
       { service: "Parcel courier", counts: counts({ pending: 2 }) },
     ]);
-  });
-
-  it.each([
-    [0, [0, 1]],
-    [3, [0, 1, 2, 3]],
-    [12, [0, 5, 10, 15]],
-    [40, [0, 10, 20, 30, 40]],
-    [130, [0, 50, 100, 150]],
-  ])("labels an axis up to %i with whole, round numbers", (highest, ticks) => {
-    expect(ticksUpTo(highest)).toEqual(ticks);
   });
 });
 

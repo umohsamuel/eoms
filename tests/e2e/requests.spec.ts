@@ -122,6 +122,29 @@ test("the overview goes back in time, by hand or as a replay, and returns to now
   await expect(pending).toHaveText("12");
 });
 
+test("the charts name what is under the pointer, and can be dragged back in time", async ({ page }) => {
+  await signIn(page, "viewer");
+  const slider = page.getByRole("slider", { name: "Time shown" });
+  await slider.scrollIntoViewIfNeeded();
+  const plot = (await slider.boundingBox())!;
+  const middle = { x: plot.x + plot.width / 2, y: plot.y + plot.height / 2 };
+  const tooltip = page.locator(".chart-tooltip");
+
+  await page.mouse.move(middle.x, middle.y);
+  await expect(tooltip).toContainText(/^\d\d:\d\d\d+Pending\d+Accepted$/);
+  await page.mouse.down();
+  await expect(page.getByText(/^Counts and charts at/)).toBeVisible();
+  const before = await slider.getAttribute("aria-valuetext");
+  await page.mouse.move(middle.x - 80, middle.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(slider).not.toHaveAttribute("aria-valuetext", before!);
+
+  const columns = page.getByRole("img", { name: /^When requests came in: / });
+  const box = (await columns.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(tooltip).toContainText(/^\d\d:\d\d to \d\d:\d\d/);
+});
+
 test("a status card opens the requests that it counts", async ({ page }) => {
   await signIn(page, "viewer");
   await page.getByRole("link", { name: /^Pending 12 Longest wait \d+ min$/ }).click();
