@@ -340,4 +340,19 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Leave full screen" }).click();
     await expect.poll(() => map.boundingBox()).toEqual(before);
   });
+
+  test("the request list shows every field and can be sorted", async ({ page }) => {
+    await signIn(page, "viewer", "/requests");
+    const rows = page.getByRole("table", { name: "Service requests" }).locator("[data-row]");
+    const first = rows.first();
+    await expect(first.getByRole("link", { name: /^REQ-/ })).toBeVisible();
+    for (const column of ["customer", "provider", "status", "createdAt", "updatedAt"]) {
+      const cell = (await first.locator(`[data-column="${column}"]`).boundingBox())!;
+      expect(cell.width, column).toBeGreaterThan(40);
+      expect(cell.x + cell.width, column).toBeLessThanOrEqual(360);
+    }
+    await page.getByRole("combobox", { name: "Sort" }).selectOption("Customer, A to Z");
+    await expect(page).toHaveURL(/sort=customer&order=asc/);
+    await expect(first).toContainText("Amelia Hart");
+  });
 });

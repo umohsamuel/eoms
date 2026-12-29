@@ -9,6 +9,7 @@ import { useRequestList } from "@/hooks/use-requests";
 import type { RequestListQuery } from "@/types/requests";
 import { Pagination } from "./pagination";
 import { SkeletonRows } from "./requests-skeleton";
+import { SortMenu } from "./sort-menu";
 import { SortableHeader } from "./sortable-header";
 import { useRequestsTable } from "./use-requests-table";
 import { useRowHighlight } from "./use-row-highlight";
@@ -29,6 +30,7 @@ export function RequestsTable({ query, onChange }: Props) {
   return (
     <section aria-label="Request list" className="panel mt-4 p-1 sm:p-3">
       <QueryError query={requests} subject="This list" className="mb-3" />
+      <SortMenu sort={query.sort} order={query.order} onChange={onChange} />
       <div className="relative">
         <div ref={highlight} aria-hidden className="row-highlight" />
         {/* Explicit roles: rows become stacked blocks on phones, which would drop the built-in ones. */}

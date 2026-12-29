@@ -4,6 +4,7 @@ import {
   rowSortingFeature,
   tableFeatures,
 } from "@tanstack/react-table";
+import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Age } from "@/components/domain/age";
 import { RequestLink } from "@/components/domain/request-link";
@@ -45,7 +46,7 @@ export const columns = column.columns([
   column.accessor("createdAt", {
     header: "Created",
     cell: ({ getValue }) => (
-      <Lines below={formatDay(getValue())}>
+      <Lines joined below={formatDay(getValue())}>
         <Timestamp at={getValue()} />
       </Lines>
     ),
@@ -53,18 +54,29 @@ export const columns = column.columns([
   column.accessor("updatedAt", {
     header: "Last update",
     cell: ({ getValue }) => (
-      <Lines below={<Age at={getValue()} />}>
+      <Lines joined below={<Age at={getValue()} />}>
         <Timestamp at={getValue()} />
       </Lines>
     ),
   }),
 ]);
 
-function Lines({ children, below }: { children: ReactNode; below: ReactNode }) {
+type LinesProps = {
+  children: ReactNode;
+  below: ReactNode;
+  /** Whether the two make one line where the rows are stacked. */
+  joined?: boolean;
+};
+
+function Lines({ children, below, joined = false }: LinesProps) {
   return (
     <>
-      <span className="block font-medium">{children}</span>
-      <span className="block truncate text-sm text-soft">{below}</span>
+      <span className={clsx("block font-medium", joined && "max-[55rem]:inline max-[55rem]:font-normal")}>
+        {children}
+      </span>
+      <span className={clsx("block truncate text-sm text-soft", joined && "max-[55rem]:inline")}>
+        {below}
+      </span>
     </>
   );
 }

@@ -49,6 +49,9 @@ export function RequestsSkeleton() {
         </div>
       </div>
       <div className="panel mt-4 p-1 sm:p-3">
+        <div className="sort-menu">
+          <Skeleton className="h-control w-56 rounded-full" />
+        </div>
         <table role="presentation" className="requests-table">
           <thead>
             <tr>

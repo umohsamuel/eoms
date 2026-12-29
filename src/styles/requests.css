@@ -181,50 +181,69 @@
       opacity 160ms linear;
   }
 
+  .sort-menu {
+    display: none;
+  }
+
+  /* Stacked rows. Without column headers, each value that needs it says what it is. */
   @media (max-width: 55rem) {
+    .sort-menu {
+      display: block;
+      padding: 0.5rem 0.75rem 0.75rem;
+    }
     .requests-table,
-    .requests-table :is(thead, tbody) {
+    .requests-table tbody {
       display: block;
     }
-    .requests-table thead tr {
-      display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .requests-table :is(th, td)[data-column] {
-      width: auto;
-    }
-    .requests-table th:has(.is-sorted) {
-      order: -1;
+    .requests-table thead {
+      display: none;
     }
     .requests-table tbody tr {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.125rem 1rem;
+      gap: 0.25rem 1rem;
       padding: 0.75rem;
     }
-    .requests-table td {
+    .requests-table td[data-column] {
+      width: auto;
       height: auto;
       padding: 0;
     }
     .requests-table td[data-column="status"] {
       grid-area: 1 / 2;
+      justify-self: end;
     }
     .requests-table td[data-column="customer"] {
       grid-area: 2 / 1 / auto / -1;
-      margin-top: 0.25rem;
     }
     .requests-table td[data-column="provider"] {
-      grid-area: 3 / 1;
-      margin-top: 0.25rem;
-      font-size: 0.875rem;
+      grid-area: 3 / 1 / auto / -1;
+    }
+    .requests-table td[data-column="createdAt"] {
+      grid-area: 4 / 1;
     }
     .requests-table td[data-column="updatedAt"] {
-      grid-area: 3 / 2;
-      align-self: end;
-      text-align: right;
+      grid-area: 4 / 2;
     }
-    .requests-table td[data-column="createdAt"],
+
+    .requests-table td:is([data-column="provider"], [data-column$="At"]) {
+      font-size: 0.875rem;
+      white-space: nowrap;
+      color: var(--ink-soft);
+    }
+    .requests-table td:is([data-column="provider"], [data-column$="At"])::before {
+      content: "Provider ";
+    }
+    .requests-table td[data-column="createdAt"]::before {
+      content: "Created ";
+    }
+    .requests-table td[data-column="updatedAt"]::before {
+      content: "Updated ";
+    }
+    .requests-table td[data-column="createdAt"] > :first-child:not(:last-child)::after {
+      content: ", ";
+    }
+    /* How long ago says enough here. The exact time is on the page of the request. */
     .requests-table td[data-column="updatedAt"] > :first-child:not(:last-child) {
       position: absolute;
       width: 1px;
@@ -235,15 +254,8 @@
   }
 
   @media (min-width: 40rem) and (max-width: 55rem) {
-    .requests-table thead tr {
-      padding-left: 0.25rem;
-    }
-    .sort-button {
-      gap: 0.25rem;
-      padding-inline: 0.5rem;
-    }
     .requests-table tbody tr {
-      grid-template-columns: 7.5rem minmax(0, 1fr) 8rem 6.5rem;
+      grid-template-columns: 7rem minmax(0, 1fr) 10rem 7.5rem;
       align-items: center;
     }
     .requests-table td[data-column="id"] {
@@ -251,19 +263,19 @@
     }
     .requests-table td[data-column="customer"] {
       grid-area: 1 / 2 / span 2;
-      margin: 0;
     }
     .requests-table td[data-column="provider"] {
-      grid-area: 1 / 3 / span 2;
-      margin: 0;
+      grid-area: 1 / 3;
     }
     .requests-table td[data-column="status"] {
       grid-area: 1 / 4;
+      justify-self: start;
+    }
+    .requests-table td[data-column="createdAt"] {
+      grid-area: 2 / 3;
     }
     .requests-table td[data-column="updatedAt"] {
       grid-area: 2 / 4;
-      padding-left: 1.5rem;
-      text-align: left;
     }
   }
 
