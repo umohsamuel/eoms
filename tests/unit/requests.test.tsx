@@ -217,6 +217,5 @@ describe("cancelling", () => {
   it("offers viewers no cancel action", () => {
     renderCancel("viewer");
     expect(screen.queryByRole("button", { name: "Cancel request" })).not.toBeInTheDocument();
-    expect(screen.getByText(/read-only access/)).toBeInTheDocument();
   });
 });

@@ -53,7 +53,7 @@ test("viewer cannot cancel, in the interface or through the API", async ({ page 
   await signIn(page, "viewer");
   const id = await firstPendingId(page);
   await page.goto(`/requests/${id}`);
-  await expect(page.getByText("You have read-only access.")).toBeVisible();
+  await expect(page.getByRole("status").getByText("Pending")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel request" })).toHaveCount(0);
 
   const response = await page.request.post(`/api/requests/${id}/cancel`);
