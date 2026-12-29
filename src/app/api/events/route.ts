@@ -35,7 +35,7 @@ function eventStream(session: Session, signal: AbortSignal): ReadableStream<Uint
 
       const unsubscribe = store.subscribe((event) => send("update", event));
       const heartbeat = setInterval(() => {
-        if (sessions.find(session.id).state === "active") return send("heartbeat", time());
+        if (sessions.isActive(session)) return send("heartbeat", time());
         send("session_expired", time());
         stop();
         controller.close();

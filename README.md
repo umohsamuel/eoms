@@ -38,7 +38,7 @@ Data is held in memory: restarting the server restores the seed. Optional settin
 - **See who did what:** cancel a request as the admin. Your name appears in the audit trail and in the journey of the request.
 - **Stale location:** Mei Lin Zhou's tracker (PRV-03) goes silent for about 40 seconds of every 90. After 15 seconds without an update the pin turns orange and the row reads "Out of date".
 - **Reconnection:** choose **Pause updates** on the live map, wait, then resume. The page catches up from the API.
-- **Lost connection:** stop the server while a page is open. A banner says that the data may be old, and the page recovers when the server returns. Sessions are in memory too, so you will be asked to sign in again.
+- **Lost connection:** stop the server while a page is open. A banner says that the data may be old, and the page recovers when the server returns. Without `SESSION_SECRET`, a restart also signs you out.
 - **Expired session:** start with `SESSION_TTL_SECONDS=20`. After signing in again you return to the page you were on.
 - **Ignored events:** the simulator deliberately re-sends some events twice or late. The counter under the list on the live map shows how many were ignored.
 - **Loading states:** start with `API_LATENCY_MS=3000` to see each page's skeleton. The page loader appears after every sign-in.
@@ -192,7 +192,7 @@ Measured on a production build in Chrome on one laptop. The phone is simulated, 
 
 ### Limits
 
-- State lives in one Node.js process. It will not work across several instances or on serverless hosting without a shared database and message broker.
+- Requests and provider positions live in the memory of one Node.js process. Hosts such as Vercel may run several copies and stop idle ones. Signing in works there, but each copy has its own mock data: a cancellation can disappear, and the data starts over after a quiet period. Sharing it needs a database and a message broker.
 - The mock data keeps the latest 400 requests. The audit trail is built from them, so it forgets older ones too.
 - Each open tab holds one live connection. Browsers allow six per site over HTTP/1.1, so a seventh tab stalls. HTTP/2 in production removes that limit.
 - The interface needs Chrome or Edge 125, Firefox 128, Safari 18, or newer. Only Chrome has been tested.
@@ -203,7 +203,7 @@ Measured on a production build in Chrome on one laptop. The phone is simulated, 
 What this project does:
 
 - **Permissions are enforced by the API.** `withSession(handler, { role: "admin" })` guards the cancel route. Hiding the button from viewers is only a convenience. Tests call the API directly as a viewer and expect 403.
-- **Sessions are server-side.** The cookie holds a random 256-bit ID and is `HttpOnly` and `SameSite=Lax`, plus `Secure` over HTTPS. Client code never sees it.
+- **Sessions are signed.** The cookie holds the user and the expiry, signed with `SESSION_SECRET` (HMAC-SHA-256), so a changed cookie is refused. It is `HttpOnly` and `SameSite=Lax`, plus `Secure` over HTTPS. Client code never sees it. Signing out deletes the cookie, but only the server that handled it refuses a copy of that cookie; other copies of the server accept it until it expires, after 30 minutes at most.
 - **Cross-origin writes are refused.** State-changing routes compare `Origin` with `Host`.
 - **No secrets reach the browser.** Credentials are checked against scrypt hashes in modules marked `server-only`, so importing one from client code breaks the build. The passwords above are for local testing only.
 - **Smaller protections:** redirects after sign-in stay on this site, API responses are not cached, input is validated with Zod, and security headers include a Content Security Policy.

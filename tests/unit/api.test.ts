@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
 import { GET as me } from "@/app/api/auth/me/route";
@@ -16,6 +16,8 @@ import { API_ROUTES } from "@/constants/api";
 import { SESSION_COOKIE } from "@/constants/session";
 import { metersBetween } from "@/lib/geo";
 import { getRuntime } from "@/server/runtime";
+import { Sessions } from "@/server/sessions";
+import { verifyCredentials } from "@/server/users";
 import type { RequestStatus } from "@/types/requests";
 
 const ORIGIN = "http://localhost:3000";
@@ -41,6 +43,7 @@ async function signIn(credentials: typeof ADMIN): Promise<string> {
   return `${SESSION_COOKIE}=${response.cookies.get(SESSION_COOKIE)?.value}`;
 }
 
+const getUser = ({ email, password }: typeof ADMIN) => verifyCredentials(email, password)!;
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 const cancelRequest = (id: string, options: Options = {}) =>
   cancel(request(`/api/requests/${id}/cancel`, { method: "POST", ...options }), params(id));
@@ -54,6 +57,7 @@ function firstWith(status: RequestStatus): string {
 const statusOf = (id: string) => getRuntime().store.getRequest(id)?.status;
 
 beforeEach(() => getRuntime().store.reset());
+afterEach(() => vi.unstubAllEnvs());
 
 describe("authentication", () => {
   it("rejects every protected endpoint without a session", async () => {
@@ -104,6 +108,40 @@ describe("authentication", () => {
     const expired = await me(request("/api/auth/me", { cookie: second }));
     expect(expired.status).toBe(401);
     expect((await expired.json()).error.code).toBe("session_expired");
+  });
+
+  it("accepts a session on every copy of the server that has the same secret", () => {
+    const secret = "a-secret-that-every-copy-shares-01";
+    const { token, session } = new Sessions(secret).create(getUser(ADMIN));
+    expect(new Sessions(secret).find(token)).toEqual({ state: "active", session });
+    expect(new Sessions("another-secret").find(token)).toEqual({ state: "missing" });
+    const later = () => session.expiresAt;
+    expect(new Sessions(secret, 60, later).find(token)).toEqual({ state: "expired" });
+  });
+
+  it("refuses a cookie that someone changed, such as a viewer who wants to be an admin", async () => {
+    const cookie = await signIn(VIEWER);
+    const [payload, signature] = cookie.slice(SESSION_COOKIE.length + 1).split(".");
+    const session = JSON.parse(Buffer.from(payload, "base64url").toString());
+    session.user.role = "admin";
+    const forged = Buffer.from(JSON.stringify(session)).toString("base64url");
+    for (const value of [`${forged}.${signature}`, forged, `${forged}.`, `${payload}.x`, "a.b.c"]) {
+      const response = await me(request("/api/auth/me", { cookie: `${SESSION_COOKIE}=${value}` }));
+      expect(response.status).toBe(401);
+    }
+  });
+
+  it("says what is missing when Vercel has no secret, instead of signing in for one page", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const signInOnVercel = () =>
+      login(request("/api/auth/login", { method: "POST", body: ADMIN }));
+    const refused = await signInOnVercel();
+    expect(refused.status).toBe(500);
+    expect((await refused.json()).error.message).toContain("SESSION_SECRET");
+    vi.stubEnv("SESSION_SECRET", "too short");
+    expect((await signInOnVercel()).status).toBe(500);
+    vi.stubEnv("SESSION_SECRET", "x".repeat(32));
+    expect((await signInOnVercel()).status).toBe(200);
   });
 });
 

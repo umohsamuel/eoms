@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   const crossOrigin = rejectCrossOrigin(request);
   if (crossOrigin) return crossOrigin;
 
-  getRuntime().sessions.destroy(request.cookies.get(SESSION_COOKIE)?.value);
+  getRuntime().sessions.end(request.cookies.get(SESSION_COOKIE)?.value);
   const response = new NextResponse(null, { status: 204 });
   response.cookies.delete(SESSION_COOKIE);
   return response;

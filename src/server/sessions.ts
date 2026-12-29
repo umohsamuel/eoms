@@ -1,55 +1,72 @@
-import { randomBytes } from "node:crypto";
-import { HOUR, SECOND } from "@/constants/time";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { SECOND } from "@/constants/time";
 import type { SessionInfo, User } from "@/types/auth";
 import { env } from "./env";
 
-const KEEP_EXPIRED_MS = HOUR;
-
-export type Session = { id: string; user: User; expiresAt: number };
+export type Session = { id: string; user: User; createdAt: number; expiresAt: number };
 export type SessionLookup =
   | { state: "active"; session: Session }
   | { state: "expired" }
   | { state: "missing" };
 
-export class SessionStore {
-  private sessions = new Map<string, Session>();
+/**
+ * The cookie carries the whole session, signed, so that every copy of the server accepts
+ * it. Hosts such as Vercel run several copies, and they share no memory.
+ */
+export class Sessions {
+  private ended = new Map<string, number>();
+  private expiredUntil = 0;
 
   constructor(
+    // A random secret is enough for a single server. Restarting it signs everyone out.
+    private readonly secret = env.sessionSecret ?? randomBytes(32).toString("base64url"),
     private readonly ttlSeconds = env.sessionTtlSeconds,
     private readonly now: () => number = Date.now,
   ) {}
 
-  create(user: User): Session {
-    this.purge();
-    const session = {
-      id: randomBytes(32).toString("base64url"),
-      user,
-      expiresAt: this.now() + this.ttlSeconds * SECOND,
-    };
-    this.sessions.set(session.id, session);
-    return session;
+  /** Returns the value for the cookie. */
+  create(user: User): { token: string; session: Session } {
+    const createdAt = this.now();
+    const expiresAt = createdAt + this.ttlSeconds * SECOND;
+    const session = { id: randomUUID(), user, createdAt, expiresAt };
+    const payload = Buffer.from(JSON.stringify(session)).toString("base64url");
+    return { token: `${payload}.${this.sign(payload).toString("base64url")}`, session };
   }
 
-  find(id: string | undefined): SessionLookup {
-    const session = id ? this.sessions.get(id) : undefined;
-    if (!session) return { state: "missing" };
-    if (session.expiresAt <= this.now()) return { state: "expired" };
-    return { state: "active", session };
+  find(token: string | undefined): SessionLookup {
+    const session = token ? this.read(token) : null;
+    if (!session || this.ended.has(session.id)) return { state: "missing" };
+    return this.isActive(session) ? { state: "active", session } : { state: "expired" };
   }
 
-  destroy(id: string | undefined): void {
-    if (id) this.sessions.delete(id);
+  isActive({ id, createdAt, expiresAt }: Session): boolean {
+    return expiresAt > this.now() && createdAt > this.expiredUntil && !this.ended.has(id);
+  }
+
+  /** Only this copy of the server knows. Everywhere else the session lasts until it expires. */
+  end(token: string | undefined): void {
+    for (const [id, expiresAt] of this.ended) {
+      if (expiresAt <= this.now()) this.ended.delete(id);
+    }
+    const session = token ? this.read(token) : null;
+    if (session) this.ended.set(session.id, session.expiresAt);
   }
 
   expireAll(): void {
-    for (const session of this.sessions.values()) session.expiresAt = this.now();
+    this.expiredUntil = this.now();
   }
 
-  /** Expired sessions are kept briefly so the API can say "expired" rather than "signed out". */
-  private purge(): void {
-    for (const [id, session] of this.sessions) {
-      if (session.expiresAt < this.now() - KEEP_EXPIRED_MS) this.sessions.delete(id);
-    }
+  private read(token: string): Session | null {
+    const [payload, signature, ...rest] = token.split(".");
+    if (!payload || !signature || rest.length > 0) return null;
+    const given = Buffer.from(signature, "base64url");
+    const expected = this.sign(payload);
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    return JSON.parse(Buffer.from(payload, "base64url").toString()) as Session;
+  }
+
+  private sign(payload: string): Buffer {
+    return createHmac("sha256", this.secret).update(payload).digest();
   }
 }
 
