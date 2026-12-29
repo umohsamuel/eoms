@@ -67,10 +67,10 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
     onStreets(outcome);
   };
 
-  const frame = (duration: number) => {
+  const frame = (duration: number, places = subject) => {
     // A zoom that is still gliding to its end would cancel this one.
     map.stop();
-    map.fitBounds(boundsOf(subject), {
+    map.fitBounds(boundsOf(places), {
       padding: padding(container.clientWidth),
       maxZoom: MAP_ZOOM.closest,
       linear: true,
@@ -104,6 +104,19 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
     setRoute: (route) => {
       line = routeData(route);
       map.getSource<GeoJSONSource>(ROUTE_SOURCE)?.setData(line);
+    },
+    zoom: () => map.getZoom(),
+    onZoom: (listener) => {
+      map.on("zoom", listener);
+      return () => void map.off("zoom", listener);
+    },
+    show: (places) => {
+      following = false;
+      frame(CAMERA_MS, places);
+      // The button that was pressed is about to go. Someone using the keyboard continues on the map.
+      if (document.activeElement?.matches(":focus-visible")) {
+        map.getCanvas().focus({ preventScroll: true });
+      }
     },
     zoomIn: () => {
       following = false;

@@ -18,6 +18,11 @@ export type MapEngine = {
   setRoute: (route: RouteParts | null) => void;
   setTheme: (theme: Theme) => void;
   reload: () => void;
+  zoom: () => number;
+  /** Returns a function that stops listening. */
+  onZoom: (listener: () => void) => () => void;
+  /** Moves to these places without making them the subject. */
+  show: (places: Coordinates[]) => void;
   zoomIn: () => void;
   zoomOut: () => void;
   recentre: () => void;

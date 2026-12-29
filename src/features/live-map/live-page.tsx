@@ -17,7 +17,7 @@ import type { Coordinates } from "@/types/geo";
 import type { Provider } from "@/types/providers";
 import { FeedCounters, PauseButton } from "./feed";
 import { ProviderRowsSkeleton } from "./live-skeleton";
-import { ProviderMarker } from "./provider-marker";
+import { ProviderMarkers } from "./provider-markers";
 import { ProviderRow } from "./provider-row";
 
 const LIST_BESIDE_MAP_FROM = 860;
@@ -42,15 +42,9 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
           subject={toSubject(selected, places)}
           route={route}
         >
-          {providers?.map((provider) => (
-            <ProviderMarker
-              key={provider.id}
-              provider={provider}
-              crew={providers}
-              selected={provider.id === selectedId}
-              onSelect={() => select(provider)}
-            />
-          ))}
+          {providers && (
+            <ProviderMarkers providers={providers} selectedId={selectedId} onSelect={select} />
+          )}
           {job && (
             <>
               <PlacePin end="pickup" place={job.pickup} />

@@ -150,6 +150,27 @@
     transform: scale(1.3);
   }
 
+  .cluster-pin {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 3px solid var(--map-ring);
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: var(--map-shadow);
+    color: var(--ground);
+    font-weight: 700;
+    transition: transform 160ms var(--ease-out);
+  }
+  .cluster-pin[data-stale] {
+    background: var(--attention-block);
+    color: var(--on-attention);
+  }
+  .cluster-pin:active {
+    transform: scale(0.94);
+  }
+
   .courier-spot {
     translate: calc(var(--beside) * 1.5rem);
     transition: translate 260ms var(--ease-out);

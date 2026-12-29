@@ -30,6 +30,18 @@ async function readScale(page: Page, requestId: string): Promise<(place: Coordin
   };
 }
 
+const clusterSizes = (page: Page) =>
+  page
+    .getByTestId("provider-cluster")
+    .evaluateAll((pins) => pins.map((pin) => Number((pin as HTMLElement).dataset.count)));
+
+/** Everyone on the map, in a group or alone. */
+async function countProviders(page: Page): Promise<number> {
+  const sizes = await clusterSizes(page);
+  const alone = await page.getByTestId("provider-marker").count();
+  return sizes.reduce((sum, size) => sum + size, alone);
+}
+
 async function dragMap(page: Page, x: number, y: number, midway?: () => Promise<void>) {
   const map = page.getByRole("region", { name: "Map of provider locations" });
   const box = (await map.boundingBox())!;
@@ -98,7 +110,7 @@ test("markers and locations move without a refresh, and old events are ignored",
   const row = page.getByTestId("provider-PRV-01");
   const position = row.getByTestId("coordinates");
   const marker = page.getByRole("button", { name: "Nadia Osei, " });
-  await expect(page.getByTestId("provider-marker")).toHaveCount(8);
+  await expect.poll(() => countProviders(page)).toBe(8);
 
   const before = await position.innerText();
   const placeBefore = await marker.boundingBox();
@@ -151,11 +163,32 @@ test("the map can be dragged and zoomed, and finds its way back", async ({ page 
   await expect.poll(() => distanceFrom(start.x, start.y)).toBeLessThan(2);
 });
 
+test("providers whose markers would overlap share one, which opens on a click", async ({ page }) => {
+  await signIn(page, "viewer", "/live");
+  const clusters = page.getByTestId("provider-cluster");
+  for (let step = 0; step < 3; step += 1) {
+    await page.getByRole("button", { name: "Zoom out" }).click();
+    await page.waitForTimeout(400);
+  }
+  await expect.poll(() => countProviders(page)).toBe(8);
+  const biggest = Math.max(...(await clusterSizes(page)));
+  expect(biggest).toBeGreaterThan(2);
+
+  await clusters.filter({ hasText: String(biggest) }).first().click();
+  await expect(page.locator("canvas:focus-visible")).toHaveCount(0);
+  await expect.poll(async () => Math.max(0, ...(await clusterSizes(page)))).toBeLessThan(biggest);
+  await expect.poll(() => countProviders(page)).toBe(8);
+
+  // Choosing someone in the list takes them out of their group.
+  await page.getByTestId("provider-PRV-01").getByRole("button").click();
+  await expect(page.getByRole("button", { name: /^Nadia Osei, / })).toBeVisible();
+});
+
 test("the markers stay when the streets cannot load", async ({ page, context }) => {
   await context.route("https://tiles.openfreemap.org/**", (route) => route.abort());
   await signIn(page, "viewer", "/live");
   await expect(page.getByText("The streets did not load.")).toBeVisible();
-  await expect(page.getByTestId("provider-marker")).toHaveCount(8);
+  await expect.poll(() => countProviders(page)).toBe(8);
 
   await context.unroute("https://tiles.openfreemap.org/**");
   await context.route("https://tiles.openfreemap.org/**", (route) =>
@@ -183,7 +216,7 @@ test("a courier under way stays on course while the map is dragged", async ({ pa
     const [courier, parked] = [await place("Nadia Osei"), await place("Tom Ashworth")];
     return { x: courier.x - parked.x, y: courier.y - parked.y };
   };
-  await expect(page.getByTestId("provider-marker")).toHaveCount(8);
+  await expect.poll(() => countProviders(page)).toBe(8);
   const start = await course();
 
   await control(page, { action: "tick", count: 1 });

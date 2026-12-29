@@ -11,7 +11,8 @@ export const MAP_STYLES = {
 /** Says where the tiles are. Both styles read it. */
 export const TILE_INDEX = `${TILE_HOST}/planet`;
 
-export const MAP_ZOOM = { min: 8, max: 18, closest: 15 };
+/** From `separate` on, every provider has a marker of their own. */
+export const MAP_ZOOM = { min: 8, max: 18, closest: 15, separate: 14 };
 
 /** Opposite corners of the part of London that the couriers drive in. */
 export const SERVICE_AREA: Coordinates[] = [

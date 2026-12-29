@@ -43,7 +43,7 @@ const PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
     name: "live map, with a provider selected",
     open: async (page) => {
       await page.goto("/live");
-      await expect(page.getByTestId("provider-marker")).toHaveCount(8);
+      await expect(page.getByTestId("provider-marker").first()).toBeVisible();
       await check(page);
       await page.getByTestId("provider-PRV-01").getByRole("button").click();
       await expect(page.getByText("Furniture move for Beatriz Sousa")).toBeVisible();

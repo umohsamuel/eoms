@@ -35,11 +35,13 @@ export function useNow(step = SECOND): number {
 }
 
 /** Whether a location is out of date. Re-renders only when that changes, not every second. */
-export function useIsStale(lastLocationAt: string): boolean {
+export const useIsStale = (lastLocationAt: string): boolean => useAnyStale([lastLocationAt]);
+
+export function useAnyStale(locationTimes: string[]): boolean {
   const offset = useClockOffset();
   return useSyncExternalStore(
     subscribe,
-    () => isStale(lastLocationAt, current + offset),
+    () => locationTimes.some((at) => isStale(at, current + offset)),
     () => false,
   );
 }
