@@ -43,24 +43,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="mt-4 text-lg text-pretty text-soft">{SITE.description}</p>
           <LoginForm returnTo={returnTo} sessionExpired={params.reason === "expired"} />
         </div>
-        <p className="text-sm text-soft">
-          Test accounts are in the README. Map data ©{" "}
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            rel="noreferrer"
-            className="link"
-          >
-            OpenStreetMap contributors
-          </a>
-          , OpenMapTiles and OpenFreeMap.
-        </p>
+        <p className="text-sm text-soft">Test accounts are in the README.</p>
       </main>
       <aside className="board relative flex min-h-56 flex-col justify-between overflow-hidden rounded-panel p-inset lg:min-h-0">
         <LoginWall />
         <Wordmark className="pointer-events-none relative h-6 w-fit lg:hidden" />
-        <p className="display corner-label pointer-events-none bottom-0 left-0 rounded-tr-panel text-page">
-          London, live.
-        </p>
       </aside>
     </div>
   );

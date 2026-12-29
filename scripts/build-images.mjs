@@ -10,7 +10,7 @@ import { chromium } from "@playwright/test";
 
 const APP = process.env.APP_URL ?? "http://localhost:3000";
 const ACCOUNT = { email: "viewer@example.test", password: "viewer-demo-2026" };
-const HEADLINE = ["Who is waiting.", "Who is on the way."];
+const HEADLINE = ["Manage requests.", "Track providers."];
 
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 

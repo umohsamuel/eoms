@@ -11,22 +11,22 @@ export const PAGES: Record<PageId, Page> = {
   overview: {
     href: ROUTES.overview,
     label: "Overview",
-    description: "Who is waiting, how long it takes to help them, and how the last two hours went.",
+    description: "Request counts, charts for the last two hours, and recent changes.",
   },
   requests: {
     href: ROUTES.requests,
     label: "Requests",
-    description: "Every request, to search, filter and sort. Each one opens with its route and journey.",
+    description: "All requests, with search, filters, sorting and CSV export.",
   },
   live: {
     href: ROUTES.live,
     label: "Live map",
-    description: "Where every provider is right now, and the job they are on.",
+    description: "Current position, status and job of each provider.",
   },
   providers: {
     href: ROUTES.providers,
     label: "Providers",
-    description: "Every provider, what they have completed, and how fast.",
+    description: "Each provider's status and completed jobs.",
   },
 };
 

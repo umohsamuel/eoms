@@ -2,8 +2,7 @@
 export const SITE = {
   name: "EOMS",
   title: "EOMS · Operations dashboard",
-  description:
-    "See who is waiting, which provider is on the way, and where everyone is on the map, as it happens.",
+  description: "Manage service requests and track providers on a live map.",
   locale: "en_GB",
 } as const;
 

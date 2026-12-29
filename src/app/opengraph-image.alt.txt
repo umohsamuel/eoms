@@ -1,1 +1,1 @@
-EOMS: who is waiting, and who is on the way. Beside the words, a map of London with couriers on it.
+EOMS: manage requests and track providers. Beside the words, a map of London with providers on it.

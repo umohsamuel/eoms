@@ -35,7 +35,7 @@ test("a shared link has a title, a description and a picture", async ({ page, re
 
   const tag = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute("content");
   expect(await tag("title")).toBe("EOMS · Operations dashboard");
-  expect(await tag("description")).toContain("See who is waiting");
+  expect(await tag("description")).toContain("Manage service requests");
   expect(await tag("image:alt")).toContain("map");
 
   const { pathname, search } = new URL((await tag("image"))!);

@@ -1,7 +1,0 @@
-@layer components {
-  .corner-label {
-    position: absolute;
-    padding: var(--inset);
-    background: var(--board);
-  }
-}
