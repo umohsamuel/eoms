@@ -1,10 +1,10 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CourierMarker } from "@/components/domain/courier-marker";
 import { CourierPin } from "@/components/domain/courier-pin";
 import { StreetMap } from "@/components/map/street-map";
-import { ButtonLink } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/error-state";
 import { Panel } from "@/components/ui/panel";
 import { SERVICE_AREA } from "@/constants/map";
@@ -19,6 +19,7 @@ const GROUPS: { status: ProviderStatus; label: string }[] = [
   { status: "offline", label: "offline" },
 ];
 
+/** The whole map leads to the live map, and each provider on it to their own place there. */
 export function CrewPanel() {
   const query = useProviders();
   const { data: providers } = query;
@@ -39,11 +40,6 @@ export function CrewPanel() {
             ))}
           </ul>
         )
-      }
-      aside={
-        <ButtonLink href={ROUTES.live} variant="secondary">
-          Open live map
-        </ButtonLink>
       }
       className="flex flex-col"
     >
@@ -67,6 +63,12 @@ export function CrewPanel() {
             </Link>
           </CourierMarker>
         ))}
+        <Link href={ROUTES.live} className="map-link">
+          <span className="map-link-label">
+            Open live map
+            <ArrowRight aria-hidden className="size-4" />
+          </span>
+        </Link>
       </StreetMap>
     </Panel>
   );

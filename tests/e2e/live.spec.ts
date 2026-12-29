@@ -282,4 +282,16 @@ test.describe("on a phone", () => {
     );
     expect(onTop).toBe(true);
   });
+
+  test("the map on the overview opens the live map, wherever it is tapped", async ({ page }) => {
+    await signIn(page, "viewer");
+    const map = page.getByRole("link", { name: "Open live map" });
+    await map.scrollIntoViewIfNeeded();
+    await map.click({ position: { x: 20, y: 20 } });
+    await expect(page).toHaveURL("/live");
+
+    await page.goBack();
+    await page.getByRole("link", { name: /Nadia Osei.*Show on the live map/ }).click();
+    await expect(page).toHaveURL("/live?provider=PRV-01");
+  });
 });

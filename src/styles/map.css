@@ -53,6 +53,37 @@
     top: calc(100% + 0.5rem);
     left: 0;
   }
+
+  /* Covers the map, below the markers, which lead somewhere of their own. */
+  .map-link {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-inner);
+  }
+  .map-link:focus-visible {
+    outline-offset: -4px;
+  }
+  .map-link-label {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    height: var(--control);
+    padding-inline: 1rem;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: var(--map-shadow);
+    color: var(--ground);
+    font-weight: 600;
+  }
+  .map-link-label svg {
+    transition: translate 200ms var(--ease-out);
+  }
+  .map-link:hover .map-link-label svg {
+    translate: 0.25rem 0;
+  }
   .map-notice {
     position: absolute;
     top: 50%;
@@ -190,9 +221,12 @@
 .street-map[data-streets="shown"] .maplibregl-canvas {
   opacity: 1;
 }
-.street-map .maplibregl-marker:is(:hover, :focus-within) {
+.street-map:has(> .map-link) .maplibregl-marker {
   z-index: 1;
 }
-.street-map .maplibregl-marker:has([aria-pressed="true"]) {
+.street-map .maplibregl-marker:is(:hover, :focus-within) {
   z-index: 2;
+}
+.street-map .maplibregl-marker:has([aria-pressed="true"]) {
+  z-index: 3;
 }
