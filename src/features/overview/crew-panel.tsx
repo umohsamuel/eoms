@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { CourierMarker } from "@/components/domain/courier-marker";
 import { CourierPin } from "@/components/domain/courier-pin";
-import { MapCredit } from "@/components/map/map-credit";
 import { StreetMap } from "@/components/map/street-map";
 import { ButtonLink } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/error-state";
@@ -68,7 +67,6 @@ export function CrewPanel() {
             </Link>
           </CourierMarker>
         ))}
-        <MapCredit />
       </StreetMap>
     </Panel>
   );

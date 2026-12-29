@@ -24,22 +24,34 @@
     box-shadow: var(--map-shadow);
     pointer-events: auto;
   }
-  .map-credit {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 1rem;
-    display: flex;
-    gap: 0.3em;
-    padding: 0.125rem 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
-    font-size: clamp(0.5625rem, 2.9cqw, 0.75rem);
-    white-space: nowrap;
-    color: var(--ink-soft);
+  .map-credit summary {
+    list-style: none;
+    cursor: pointer;
   }
-  .map-credit a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .map-credit summary::-webkit-details-marker {
+    display: none;
+  }
+  .map-credit[open] .icon-button {
+    background: var(--ink);
+    color: var(--panel);
+  }
+  .map-credit p {
+    position: absolute;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: min(24rem, 100cqw - 7rem);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .map-credit[data-opens="up"] p {
+    left: 0;
+    bottom: calc(100% + 0.5rem);
+  }
+  .map-credit[data-opens="down"] p {
+    top: calc(100% + 0.5rem);
+    left: 0;
   }
   .map-notice {
     position: absolute;

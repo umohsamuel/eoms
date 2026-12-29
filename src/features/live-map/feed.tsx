@@ -15,7 +15,10 @@ export function PauseButton() {
   return (
     <Button variant="quiet" onClick={paused ? resume : pause} className="map-bar min-h-[3.25rem] px-4">
       <Icon aria-hidden className="size-4" />
-      {paused ? "Resume updates" : "Pause updates"}
+      <span>
+        {paused ? "Resume" : "Pause"}
+        <span className="max-sm:sr-only"> updates</span>
+      </span>
     </Button>
   );
 }

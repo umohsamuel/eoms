@@ -60,11 +60,13 @@ export function LivePage({ initialProviderId = null }: { initialProviderId?: str
           <h1 className="display live-title text-page">
             <Words text="Live map" />
           </h1>
-          <div className="absolute bottom-12 left-4 flex flex-wrap items-center gap-2">
-            <MapControls />
-            <PauseButton />
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end gap-2 *:pointer-events-auto max-sm:justify-between">
+            <MapControls className="max-sm:order-last max-sm:flex-col" />
+            <div className="relative flex gap-2">
+              <PauseButton />
+              <MapCredit opens="up" />
+            </div>
           </div>
-          <MapCredit />
         </StreetMap>
       </div>
 
@@ -100,6 +102,6 @@ function toSubject(selected: Provider | undefined, jobPlaces: Coordinates[] | nu
 
 function mapPadding(width: number) {
   return width >= LIST_BESIDE_MAP_FROM
-    ? { top: 104, right: 424, bottom: 108, left: 56 }
-    : { top: 88, right: 32, bottom: 112, left: 32 };
+    ? { top: 104, right: 424, bottom: 92, left: 56 }
+    : { top: 88, right: 88, bottom: 92, left: 32 };
 }
