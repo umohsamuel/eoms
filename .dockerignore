@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+.next
+node_modules
+tests
+test-results
+playwright-report
+coverage
+.env*
+*.md
+*.tsbuildinfo
+Dockerfile
+compose.yaml

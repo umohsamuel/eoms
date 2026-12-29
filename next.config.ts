@@ -20,6 +20,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Dockerfile sets this. `next start` does not work with it.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   typedRoutes: true,
   devIndicators: { position: "bottom-right" },
   turbopack: {
