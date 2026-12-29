@@ -55,8 +55,14 @@ const PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
       await page.goto("/providers");
       await expect(page.getByRole("heading", { name: "Nadia Osei" })).toBeVisible();
       await check(page);
+      const menu = page.getByRole("button", { name: "Menu", exact: true });
+      if (await menu.isVisible()) {
+        await menu.click();
+        await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+        await check(page);
+      }
       await page.getByRole("button", { name: "Find a request" }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByRole("dialog", { name: "Find a request or page" })).toBeVisible();
     },
   },
 ];

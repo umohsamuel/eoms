@@ -6,8 +6,8 @@ import { useParams } from "next/navigation";
 import { Wordmark } from "@/components/brand/wordmark";
 import { IconButton } from "@/components/ui/icon-button";
 import { PAGES } from "@/constants/pages";
+import { Burger } from "./burger";
 import { ConnectionLabel } from "./connection-label";
-import { SignOut } from "./sign-out";
 import { StatusCounts } from "./status-counts";
 import { ThemeToggle } from "./theme-toggle";
 import { useActivePage } from "./use-active-page";
@@ -15,10 +15,12 @@ import { useActivePage } from "./use-active-page";
 type Props = {
   onToggleRail: () => void;
   onSearch: () => void;
+  onMenu: () => void;
+  menuOpen: boolean;
   showCounts: boolean;
 };
 
-export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
+export function TopBar({ onToggleRail, onSearch, onMenu, menuOpen, showCounts }: Props) {
   return (
     <header className="top-bar sticky top-0 z-30 flex h-top-bar items-center gap-2 md:pt-4">
       <IconButton label="Toggle sidebar width" onClick={onToggleRail} className="-ml-2 max-md:hidden">
@@ -29,9 +31,6 @@ export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
       <StatusCounts shown={showCounts} />
 
       <div className="ml-auto flex items-center gap-1">
-        <div className="mr-2 md:hidden">
-          <ConnectionLabel />
-        </div>
         <button
           type="button"
           onClick={onSearch}
@@ -44,12 +43,24 @@ export function TopBar({ onToggleRail, onSearch, showCounts }: Props) {
             Ctrl K
           </kbd>
         </button>
-        <IconButton label="Find a request" onClick={onSearch} className="lg:hidden">
+        <IconButton label="Find a request" onClick={onSearch} className="max-md:hidden lg:hidden">
           <Search aria-hidden className="size-5" />
         </IconButton>
-        <ThemeToggle />
-        <div className="md:hidden">
-          <SignOut compact />
+        <div className="max-md:hidden">
+          <ThemeToggle />
+        </div>
+        <IconButton
+          label="Menu"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          onClick={onMenu}
+          className="md:hidden"
+        >
+          <Burger />
+        </IconButton>
+        {/* The menu shows this. Here it only tells screen readers when the connection changes. */}
+        <div className="sr-only md:hidden">
+          <ConnectionLabel />
         </div>
       </div>
     </header>

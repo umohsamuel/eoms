@@ -2,12 +2,12 @@
 
 import { LogOut } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "@/components/ui/icon-button";
 import { Notice } from "@/components/ui/notice";
 import { goToLogin } from "@/lib/navigation";
 import { authService } from "@/services/auth-service";
+import { ActionRow } from "./action-row";
 
-export function SignOut({ compact = false }: { compact?: boolean }) {
+export function SignOut() {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   const busy = state === "busy";
 
@@ -23,22 +23,12 @@ export function SignOut({ compact = false }: { compact?: boolean }) {
 
   return (
     <>
-      {compact ? (
-        <IconButton label="Sign out" onClick={signOut} disabled={busy}>
-          <LogOut aria-hidden className="size-5" />
-        </IconButton>
-      ) : (
-        <button
-          type="button"
-          onClick={signOut}
-          disabled={busy}
-          title="Sign out"
-          className="flex h-control w-full items-center gap-4 rounded-full px-4 font-medium text-soft transition-colors hover:text-ink disabled:opacity-50"
-        >
-          <LogOut aria-hidden className="h-5 w-5.5 shrink-0" />
-          <span className="rail-label">{busy ? "Signing out…" : "Sign out"}</span>
-        </button>
-      )}
+      <ActionRow
+        icon={LogOut}
+        label={busy ? "Signing out…" : "Sign out"}
+        onClick={signOut}
+        disabled={busy}
+      />
       {state === "failed" && (
         <Notice
           tone="attention"

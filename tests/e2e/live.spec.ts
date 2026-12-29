@@ -295,6 +295,32 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL("/live?provider=PRV-01");
   });
 
+  test("the menu holds the connection, the search, the theme and signing out", async ({ page }) => {
+    await signIn(page, "admin");
+    const open = page.getByRole("button", { name: "Menu", exact: true });
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await open.click();
+    await expect(menu.getByText("This screen updates by itself.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.click();
+    const theme = menu.getByRole("button", { name: /^Use (dark|light) theme$/ });
+    const before = await theme.textContent();
+    await theme.click();
+    await expect(theme).not.toHaveText(before!);
+
+    await menu.getByRole("button", { name: "Find a request" }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    await open.click();
+    await menu.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("the map fills the screen and goes back, with everything still in reach", async ({ page }) => {
     await signIn(page, "viewer", "/live");
     const map = page.locator(".street-map");

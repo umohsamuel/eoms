@@ -96,7 +96,7 @@ export default function CommandMenu({ open, onOpenChange }: Props) {
                       onSelect={choose(() => router.push(requestRoute(item.id)))}
                     >
                       <RequestGlyph status={item.status} />
-                      <span className="font-semibold tabular-nums">{item.id}</span>
+                      <span className="shrink-0 font-semibold tabular-nums">{item.id}</span>
                       <span className="truncate">{item.customer}</span>
                       <span className="ml-auto text-sm text-soft">
                         {REQUEST_STATUS_LABELS[item.status]}

@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
-import { ROLE_LABELS } from "@/constants/roles";
 import { HOME_ROUTE } from "@/constants/routes";
-import { initials } from "@/lib/format";
 import type { User } from "@/types/auth";
 import { LivePanel } from "./live-panel";
 import { Navigation } from "./navigation";
 import { SignOut } from "./sign-out";
+import { SignedInAs } from "./signed-in-as";
 
 export function Rail({ user }: { user: User }) {
   return (
@@ -25,18 +24,7 @@ export function Rail({ user }: { user: User }) {
 
       <div className="mt-auto space-y-3">
         <LivePanel />
-        <div className="flex items-center gap-3 pl-4">
-          <span
-            aria-hidden
-            className="rail-avatar grid size-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-board"
-          >
-            {initials(user.name)}
-          </span>
-          <div className="rail-label min-w-0 leading-tight whitespace-nowrap">
-            <p className="font-semibold">{user.name}</p>
-            <p className="text-sm text-soft">{ROLE_LABELS[user.role]}</p>
-          </div>
-        </div>
+        <SignedInAs user={user} />
         <SignOut />
       </div>
     </aside>

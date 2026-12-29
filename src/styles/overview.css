@@ -17,7 +17,14 @@
   .stat-value > span {
     display: inline-block;
   }
+  /* Side by side, the figures line up even where the text below one of them wraps. */
+  @media (max-width: 40rem) {
+    .stat-value {
+      margin-top: 0.5rem;
+    }
+  }
   .stat-arrow {
+    flex: none;
     width: 1.25rem;
     height: 1.25rem;
     margin-left: auto;

@@ -17,7 +17,7 @@ export function StatusCards({ lives, time }: { lives: Life[]; time: number }) {
       {REQUEST_STATUSES.map((status, index) => (
         <li key={status} className="rise" style={{ "--i": index } as CSSProperties}>
           <Link href={requestsRoute({ status })} className="status-block stat-card group" data-status={status}>
-            <span className="flex items-center gap-2 font-semibold">
+            <span className="flex items-center gap-2 font-semibold max-sm:gap-1">
               <RequestGlyph status={status} />
               {REQUEST_STATUS_LABELS[status]}
               <ArrowRight aria-hidden className="stat-arrow" />

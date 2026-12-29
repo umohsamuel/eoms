@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROUTES } from "@/constants/routes";
+import { SECOND } from "@/constants/time";
 import { useCurrentUser } from "@/hooks/use-session";
 import type { User } from "@/types/auth";
 import { BootLoader } from "./boot-loader";
@@ -15,17 +16,29 @@ import { TopBar } from "./top-bar";
 import { useCommandMenu } from "./use-command-menu";
 import { useScrolledPast } from "./use-scrolled-past";
 
+/** Where the sidebar is hidden. */
+const PHONE = "(max-width: 47.99rem)";
 const PAGES_WITH_COUNTS: string[] = [ROUTES.overview, ROUTES.requests];
 
 const loadCommandMenu = () => import("./command-menu");
 const CommandMenu = dynamic(loadCommandMenu, { ssr: false });
+const loadPhoneMenu = () => import("./phone-menu");
+const PhoneMenu = dynamic(loadPhoneMenu, { ssr: false });
 
 export function AppShell({ user: initialUser, children }: { user: User; children: ReactNode }) {
   const pathname = usePathname();
   const { data: user = initialUser } = useCurrentUser(initialUser);
   const menu = useCommandMenu(loadCommandMenu);
+  const [phoneMenu, setPhoneMenu] = useState<"unused" | "open" | "closed">("unused");
   const content = useRef<HTMLDivElement>(null);
   const [pageCounts, scrolledPast] = useScrolledPast();
+
+  // Ready before the first tap, without holding up the page.
+  useEffect(() => {
+    if (!window.matchMedia(PHONE).matches) return;
+    const timer = setTimeout(loadPhoneMenu, 2 * SECOND);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="shell">
@@ -41,6 +54,8 @@ export function AppShell({ user: initialUser, children }: { user: User; children
         <TopBar
           onToggleRail={() => content.current && toggleRail(content.current)}
           onSearch={() => menu.setOpen(true)}
+          onMenu={() => setPhoneMenu("open")}
+          menuOpen={phoneMenu === "open"}
           showCounts={scrolledPast || !PAGES_WITH_COUNTS.includes(pathname)}
         />
         <ConnectionBanner />
@@ -48,9 +63,19 @@ export function AppShell({ user: initialUser, children }: { user: User; children
           {children}
         </main>
       </div>
-      <div className="board fixed inset-x-4 bottom-4 z-40 rounded-full p-1 md:hidden">
-        <Navigation layout="bottom" />
+      <div className="bottom-bar md:hidden">
+        <div className="board rounded-full p-1">
+          <Navigation layout="bottom" />
+        </div>
       </div>
+      {phoneMenu !== "unused" && (
+        <PhoneMenu
+          user={user}
+          open={phoneMenu === "open"}
+          onOpenChange={(open) => setPhoneMenu(open ? "open" : "closed")}
+          onSearch={() => menu.setOpen(true)}
+        />
+      )}
       {menu.used && <CommandMenu open={menu.open} onOpenChange={menu.setOpen} />}
       <BootLoader />
     </div>
