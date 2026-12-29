@@ -14,6 +14,10 @@
     border-radius: 0 var(--radius-panel) var(--radius-panel);
   }
 
+  .live-map:has([data-full-screen]) {
+    z-index: 60;
+  }
+
   .live-list {
     display: flex;
     flex-direction: column;
@@ -55,6 +59,10 @@
     border-bottom-right-radius: var(--radius-panel);
     background: var(--ground);
     pointer-events: none;
+  }
+
+  [data-full-screen] .live-title {
+    padding: 1rem var(--inset);
   }
 
   .provider-row {

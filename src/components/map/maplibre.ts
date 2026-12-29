@@ -117,6 +117,10 @@ export function openMap(container: HTMLElement, options: MapEngineOptions): MapE
       following = true;
       frame(CAMERA_MS);
     },
+    setCooperative: (on) => {
+      if (on) map.cooperativeGestures.enable();
+      else map.cooperativeGestures.disable();
+    },
     createMarker: (position, anchor) => createMarker(map, position, anchor),
     remove: () => map.remove(),
   };

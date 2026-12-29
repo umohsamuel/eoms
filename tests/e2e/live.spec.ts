@@ -294,4 +294,24 @@ test.describe("on a phone", () => {
     await page.getByRole("link", { name: /Nadia Osei.*Show on the live map/ }).click();
     await expect(page).toHaveURL("/live?provider=PRV-01");
   });
+
+  test("the map fills the screen and goes back, with everything still in reach", async ({ page }) => {
+    await signIn(page, "viewer", "/live");
+    const map = page.locator(".street-map");
+    const before = (await map.boundingBox())!;
+    const controls = ["Zoom in", "Zoom out", "Recentre", "Pause updates"];
+
+    await page.getByRole("button", { name: "Full screen", exact: true }).click();
+    await expect.poll(async () => (await map.boundingBox())!.width).toBeGreaterThan(before.width);
+    const screen = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+    expect(await map.boundingBox()).toEqual({ x: 0, y: 0, ...screen });
+    for (const name of controls) {
+      await map.getByRole("button", { name }).click({ trial: true });
+    }
+    await map.getByTitle("About the map data").click({ trial: true });
+    await page.getByTestId("provider-marker").first().click({ trial: true });
+
+    await page.getByRole("button", { name: "Leave full screen" }).click();
+    await expect.poll(() => map.boundingBox()).toEqual(before);
+  });
 });

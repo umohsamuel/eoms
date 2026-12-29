@@ -21,6 +21,8 @@ export type MapEngine = {
   zoomIn: () => void;
   zoomOut: () => void;
   recentre: () => void;
+  /** Whether scrolling and dragging with one finger move the page instead of the map. */
+  setCooperative: (on: boolean) => void;
   remove: () => void;
 };
 

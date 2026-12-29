@@ -10,6 +10,15 @@
     background: var(--map-land);
   }
 
+  .street-map[data-full-screen] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+  html:has([data-full-screen]) {
+    overflow: hidden;
+  }
+
   .map-bar {
     display: flex;
     padding: 0.25rem;

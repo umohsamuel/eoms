@@ -17,6 +17,7 @@ import {
   type Padding,
   type StreetsState,
 } from "./map-engine";
+import { FullScreenContext, useFullScreen } from "./use-full-screen";
 
 /** Start loading shortly before the map scrolls into view. */
 const LOAD_AHEAD = "400px";
@@ -46,7 +47,9 @@ export function StreetMap({
   className,
   children,
 }: Props) {
+  const frame = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
+  const fullScreen = useFullScreen(frame);
   const [map, setMap] = useState<MapEngine | null>(null);
   const [streets, setStreets] = useState<StreetsState>("loading");
   const theme = useTheme();
@@ -83,11 +86,21 @@ export function StreetMap({
   }, [map, subjectKey]);
   useEffect(() => map?.setRoute(JSON.parse(routeKey)), [map, routeKey]);
   useEffect(() => map?.setTheme(theme), [map, theme]);
+  // With no page around the map, there is no scrolling to leave to it.
+  const cooperative = gestures === "cooperative" && !fullScreen.on;
+  useEffect(() => map?.setCooperative(cooperative), [map, cooperative]);
 
   return (
-    <div className={clsx("street-map", className)} data-streets={streets}>
+    <div
+      ref={frame}
+      className={clsx("street-map", !fullScreen.on && className)}
+      data-streets={streets}
+      data-full-screen={fullScreen.on || undefined}
+    >
       <div ref={container} className="size-full" />
-      <MapContext value={map}>{children}</MapContext>
+      <FullScreenContext value={fullScreen}>
+        <MapContext value={map}>{children}</MapContext>
+      </FullScreenContext>
       {streets === "failed" && (
         <Notice tone="info" role="status" className="map-notice">
           <p>
